@@ -37,9 +37,9 @@
   font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg);
   letter-spacing: -0.01em; white-space: nowrap; text-decoration: none; }
 .mark { width: 26px; height: 26px; flex: none; }
-.mark__a { stroke: var(--color-ink); }
-.mark__b { stroke: var(--color-accent); }
-.mark path { fill: none; stroke-width: 2.4; stroke-linecap: round; }
+.mark__edge { stroke: var(--color-ink); fill: none; stroke-width: 2; stroke-linecap: round; }
+.mark__one { fill: var(--color-ink); }
+.mark__two { fill: var(--color-accent); }
 @media (max-width: 30rem) { .nav__mark span { display: none; } }
 .nav__links { display: flex; gap: var(--space-lg); margin-left: auto; font-size: var(--text-sm); }
 .nav__links a { white-space: nowrap; }
