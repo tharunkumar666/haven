@@ -1,0 +1,164 @@
+# Architecture
+
+The React frontend is served by Cloudflare Pages. Everything else runs serverless on AWS in **ap-south-1 (Mumbai)**, deployed from one AWS SAM template. Nothing runs all the time, so idle cost is near zero.
+
+```
+Cloudflare (free)                      AWS — ap-south-1 (Mumbai)
+┌───────────────────────┐   HTTPS   ┌──────────────────────────────────────────────┐
+│ Pages: React + Vite   │──────────▶│ API Gateway HTTP API (JWT authorizer=Cognito)│
+│ DNS + CDN + SSL       │           │        └─▶ Lambda: api (Node 22, TS)         │
+│ Turnstile on signup   │◀── WSS ───│ API Gateway WebSocket ─▶ Lambda: ws          │
+└───────────────────────┘           │ DynamoDB: single table "SaathHome"           │
+                                    │ Cognito User Pool (email sign-up)            │
+                                    │ S3: avatars (presigned PUT)                  │
+                                    │ EventBridge Scheduler: one-time per trip     │
+                                    │   at departure−3h ─▶ Lambda: fogCheck        │
+                                    │   ─▶ Open-Meteo ─▶ SNS + WebSocket push      │
+                                    │ Bedrock (Nova Lite) via Strands Agents       │
+                                    │ CloudWatch Logs · AWS Budgets                │
+                                    └──────────────────────────────────────────────┘
+                              Infrastructure: AWS SAM (sam build && sam deploy)
+```
+
+## Components
+
+| Component | Service | Responsibility |
+|---|---|---|
+| Web app | Cloudflare Pages | Serves the React SPA over the CDN with SSL |
+| Bot check | Cloudflare Turnstile | Blocks scripted sign-ups; token verified in a Cognito pre-sign-up Lambda |
+| Identity | Cognito User Pool | Email sign-up with verification code, JWTs |
+| REST API | API Gateway HTTP API | Routes `/v1/*`, validates the Cognito JWT, CORS locked to our origins |
+| API logic | Lambda `api` (Node 22, TS) | All trip, request, profile and alert logic behind a small router |
+| Realtime | API Gateway WebSocket API | Group chat and live alert push |
+| Realtime logic | Lambda `ws` | `$connect`, `$disconnect`, `joinTrip`, `sendMessage`, fan-out |
+| Database | DynamoDB `SaathHome` (on-demand) | All data, one table, two indexes, TTL on connections |
+| Scheduler | EventBridge Scheduler | One one-time schedule per trip at departure − 3h |
+| Fog check | Lambda `fogCheck` | Fetches forecast, applies rules, saves and sends alerts |
+| Notifications | SNS + email subscriptions | Email alerts; in-app alerts go over the WebSocket |
+| AI assistant | Lambda `assistant` (Python) + Bedrock | "When should I leave, and who with?" |
+| File storage | S3 | Profile photos via presigned URLs; bucket blocks public access |
+| Weather | Open-Meteo | Hourly visibility and temperature; free, no key |
+| Monitoring | CloudWatch + Budgets | 7-day log retention; budget alarms live |
+
+## Authentication
+
+1. Sign-up form collects email, password and a Turnstile token, then calls Cognito `SignUp`.
+2. A Cognito **pre-sign-up Lambda** verifies the Turnstile token with Cloudflare and rejects the sign-up if it fails.
+3. Cognito emails a 6-digit code to confirm.
+4. After login the ID token is held in memory, the refresh token in local storage, refreshed before the 1-hour expiry.
+5. REST calls send `Authorization: Bearer <id token>`. API Gateway's JWT authorizer validates it; the Lambda reads only `sub` and `email` from verified claims.
+6. The WebSocket connects with `?token=<id token>`; `$connect` verifies it with `aws-jwt-verify` and rejects bad tokens with 401.
+
+**Authorisation is always server-side.** Owner-only and member-only checks run in the Lambda on every call, from the verified `sub` — never from anything the client sends.
+
+## Data model
+
+One DynamoDB table, `SaathHome`, partition key `PK`, sort key `SK`, both strings.
+
+| Entity | PK | SK | Key attributes |
+|---|---|---|---|
+| User profile | `USER#<sub>` | `PROFILE` | name, email, college, homeCity, avatarKey |
+| Trip | `TRIP#<tripId>` | `META` | ownerId, fromCity, toCity, date, departStart, departEnd, mode, seatsTotal, seatsTaken, status, scheduleName |
+| Trip member | `TRIP#<tripId>` | `MEMBER#<sub>` | name, role, joinedAt, reachedAt |
+| Join request | `TRIP#<tripId>` | `REQ#<sub>` | name, message, status, createdAt |
+| Chat message | `TRIP#<tripId>` | `MSG#<ISO>#<id>` | senderId, senderName, text |
+| Alert | `TRIP#<tripId>` | `ALERT#<ISO>` | level, kind, visibilityM, tempC, message |
+| WS connection | `CONN#<connId>` | `META` | userId, tripId, ttl (2h) |
+| Trip connections | `TRIP#<tripId>` | `CONN#<connId>` | userId, ttl (2h) |
+| Assistant quota | `USER#<sub>` | `QUOTA#<yyyy-mm-dd>` | count, ttl (2 days) |
+
+**GSI1 — route search** (trip items only)
+- `GSI1PK = ROUTE#<fromSlug>#<toSlug>#<date>` e.g. `ROUTE#delhi#lucknow#2026-12-22`
+- `GSI1SK = <departStart HH:mm>#<tripId>`
+- Query `GSI1PK = :route AND GSI1SK BETWEEN :start AND :end~` returns every trip on that route and day in the window.
+
+**GSI2 — my trips** (member items)
+- `GSI2PK = USER#<sub>`, `GSI2SK = TRIP#<date>#<tripId>`
+
+City slugs come from the fixed list in `shared/src/cities.ts`. That keeps route keys exact and supplies lat/lon to the fog check.
+
+### Access patterns
+
+| Screen or action | Operation |
+|---|---|
+| Search trips | Query GSI1 by route, date, time range |
+| My trips | Query GSI2 by user |
+| Trip page | Query `PK = TRIP#<id>` — one call returns trip, members, requests, alerts |
+| Chat history | Query `PK = TRIP#<id> AND begins_with(SK, "MSG#")`, newest 50 |
+| Accept request | **Transaction**: update request, put member, increment `seatsTaken` with condition `seatsTaken < seatsTotal` |
+| Fan out a message | Query `PK = TRIP#<id> AND begins_with(SK, "CONN#")` |
+
+The accept transaction is what stops two simultaneous accepts overbooking a trip. It is a correctness requirement, not an optimisation.
+
+## REST API
+
+Base path `/v1`. Everything except `/health` requires a valid token. Bodies validated with the zod schemas in `shared/`. Errors return `{ "error": { "code", "message" } }`.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/health` | Unauthenticated |
+| GET · PUT | `/me` | Profile; 404 until onboarding |
+| POST | `/uploads/avatar` | Presigned S3 PUT, 5-min expiry, images only, 2 MB cap |
+| POST | `/trips` | Creates trip + owner member + EventBridge schedule |
+| GET | `/trips/search` | GSI1 query; excludes full and cancelled |
+| GET | `/trips/mine` | GSI2 query |
+| GET | `/trips/{id}` | Members-only detail; requests owner-only |
+| PATCH · DELETE | `/trips/{id}` | Owner only; moves or deletes the schedule |
+| POST | `/trips/{id}/requests` | One pending request per user per trip |
+| POST | `/trips/{id}/requests/{userId}/accept` · `/decline` | Owner only |
+| DELETE | `/trips/{id}/members/me` | Leave; frees a seat |
+| GET | `/trips/{id}/messages` | Paged, 50 per page |
+| POST | `/trips/{id}/checkin` | Marks reached home |
+| POST | `/trips/{id}/fog-check` | Owner only — the "Run check now" button |
+| POST | `/assistant` | 10 calls per user per day |
+
+## WebSocket
+
+`wss://<api-id>.execute-api.ap-south-1.amazonaws.com/prod?token=<id token>`
+
+| Direction | Message |
+|---|---|
+| → server | `{ action: "joinTrip", tripId }` — membership checked server-side |
+| → server | `{ action: "sendMessage", tripId, text }` — saved then broadcast |
+| → server | `{ action: "ping" }` — every 5 min; API Gateway drops idle connections at 10 |
+| ← client | `{ type: "message" \| "alert" \| "member", ... }` |
+
+On `PostToConnection` 410 Gone, the connection's items are deleted. The client reconnects with backoff (1, 2, 4, then 8s) and re-sends `joinTrip`.
+
+## Fog and cold check
+
+1. `POST /trips` creates an EventBridge schedule `trip-<tripId>`, expression `at(<departure − 3h UTC>)`, target `fogCheck`, `ActionAfterCompletion: DELETE`. Departure under 3h away runs the check immediately.
+2. `fogCheck` loads the trip, looks up both cities' coordinates, calls Open-Meteo for hourly `visibility` and `temperature_2m` with `timezone=Asia/Kolkata`.
+3. Evaluates from departure start to 2h after departure end, **at both ends of the route**, keeping the worst values.
+4. Rules:
+   - visibility < 200 m → **severe**: dense fog, consider leaving later
+   - visibility 200–1000 m → **warning**: fog likely, allow extra time
+   - temperature < 8 °C → **warning** (cold)
+   - otherwise → **info**: conditions look clear
+5. Writes an `ALERT#` item, pushes over WebSocket, and publishes one SNS message per member with a `userId` attribute. Each member's email subscription filters on `{ "userId": ["<sub>"] }`.
+6. Scheduler retries twice; failures go to a DLQ and show in CloudWatch.
+
+## AI assistant
+
+- Python 3.12 Lambda, Strands Agents, Amazon Nova Lite on Bedrock.
+- **Model ID: `apac.amazon.nova-lite-v1:0`.** Nova Lite is *not* callable in-region from ap-south-1 — AWS's region table marks Mumbai not-supported in-region and supported via Geo, so the APAC inference profile is required, not a fallback.
+- **No model-access request exists any more.** AWS enables most models on first use and starts the subscription automatically. What it needs: `aws-marketplace:Subscribe`, `Unsubscribe` and `ViewSubscriptions` on the role, a valid payment method, and a **Paid** account plan.
+- Tools: `get_forecast(city, date)` (Open-Meteo), `find_trips(from, to, date)` (GSI1).
+- Limits: ~500 output tokens, 10 calls per user per day, 20s timeout.
+
+## Security
+
+- One IAM role per Lambda, scoped to the actions it needs on one table, topic or bucket.
+- CORS allows only the production origin and `localhost:5173`.
+- API Gateway throttling: 20 rps steady, 40 burst per route.
+- The Turnstile **secret key** lives in SSM Parameter Store as SecureString. The repo holds `.env.example` only.
+- Chat text is rendered as plain text, never HTML.
+- S3 blocks all public access; photos served via short-lived presigned GETs.
+
+## Cost guardrails
+
+Serverless only — nothing always-on, no EC2, RDS or NAT Gateway. Log retention 7 days. Bedrock is the only metered piece, capped by the per-user daily quota. Two AWS Budgets alarms are live: a zero-spend budget at $0.01 and a $10 budget at 80%, both measured on **unblended** cost so credits don't mask real spend.
+
+## Known blocker
+
+The AWS account is on the **Free plan**, which blocks IAM and almost certainly Bedrock. See `docs/RULES.md` and the spec for detail. Until it is upgraded to Paid there is no IAM user, no access key, no `aws configure`, no `sam deploy` and no Bedrock. Everything else — the whole frontend, the shared layer, the handlers and the SAM template — can be written and tested locally in the meantime.
