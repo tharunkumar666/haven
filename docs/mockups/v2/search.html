@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find people</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="stage-head">
+    <h1>Find people</h1>
+    <p>One job on this page: who else is on your route that morning. Results are ordered by
+       how closely their departure window overlaps yours, and each row says so in plain words
+       rather than a score.</p>
+    <div class="navbar">
+      <a href="index.html">Landing</a>
+      <a href="home.html">Home</a>
+      <a class="on" href="search.html">Find people</a>
+      <a href="trip.html">A trip</a>
+    </div>
+  </div>
+
+  <div class="device">
+    <div class="statusbar"><span>9:41</span><span>▮▮▮</span></div>
+
+    <div class="appbar">
+      <h2>Delhi to Lucknow</h2>
+      <div class="sub">Tuesday 22 December, leaving between 05:00 and 07:00</div>
+    </div>
+
+    <div class="filters">
+      <button class="on">Any way</button>
+      <button>Train</button>
+      <button>Cab</button>
+      <button>Bus</button>
+      <button>Flight</button>
+    </div>
+
+    <div class="screen">
+      <div class="board-head"><h3>Two going your way</h3><span class="count">Closest first</span></div>
+      <div class="board">
+
+        <div class="row" style="grid-template-columns:1fr">
+          <div class="what">
+            <div class="person">
+              <div class="face" style="width:40px;height:40px;font-size:14px;border:none">P</div>
+              <div>
+                <div class="nm">Priya Sharma</div>
+                <div class="at">IIIT Delhi, second year</div>
+              </div>
+            </div>
+            <div class="offset">Leaves 20 minutes after you</div>
+            <div class="line2" style="margin-top:6px;font-size:var(--fs-sm);color:var(--ink-2)">
+              <span class="num">05:20</span><span class="sep"></span>Train<span class="sep"></span>2 seats left
+            </div>
+            <div class="cond poor">
+              <span class="pip"></span>Dense fog around 05:00
+              <span class="reading num">150 m</span>
+            </div>
+            <div style="margin-top:13px"><button class="btn small">Ask to join</button></div>
+          </div>
+        </div>
+
+        <div class="row" style="grid-template-columns:1fr">
+          <div class="what">
+            <div class="person">
+              <div class="face v3" style="width:40px;height:40px;font-size:14px;border:none">A</div>
+              <div>
+                <div class="nm">Arjun Mehta</div>
+                <div class="at">IIIT Delhi, final year</div>
+              </div>
+            </div>
+            <div class="offset">Leaves 45 minutes before you</div>
+            <div class="line2" style="margin-top:6px;font-size:var(--fs-sm);color:var(--ink-2)">
+              <span class="num">04:15</span><span class="sep"></span>Cab<span class="sep"></span>3 seats left
+            </div>
+            <div class="cond poor">
+              <span class="pip"></span>Dense fog around 05:00
+              <span class="reading num">150 m</span>
+            </div>
+            <div style="margin-top:13px"><button class="btn small">Ask to join</button></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="empty">
+        <h4>That is everyone for now</h4>
+        <p>Your trip is on the board, so anyone who posts this route later will see you.</p>
+      </div>
+    </div>
+
+    <nav class="tabbar">
+      <a href="home.html"><span class="glyph">⌂</span>Home</a>
+      <a class="on" href="search.html"><span class="glyph">⌕</span>Find</a>
+      <a class="new" href="#"><span class="glyph">+</span>Post</a>
+      <a href="#"><span class="glyph">✦</span>Ask</a>
+      <a href="#"><span class="glyph">◌</span>You</a>
+    </nav>
+  </div>
+</div>
+</body>
+</html>

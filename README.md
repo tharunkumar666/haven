@@ -2,15 +2,15 @@
 
 **Nobody should travel home alone at 5 AM in fog.**
 
-Saath Home helps college students get home safely for winter break. Post your trip, find classmates going the same way — by train, bus or cab — travel together, and get warned before fog or cold disrupts the journey.
+Saath Home helps college students get home safely for winter break. Post your trip and find classmates going the same way by train, bus or cab. Travel together, and know what the morning looks like before you leave.
 
-Built for [WinterHacks](https://www.wemakedevs.org/aws/winter) (WeMakeDevs × AWS Builder Center), 17–20 December 2026.
+Built for [WinterHacks](https://www.wemakedevs.org/aws/winter) (WeMakeDevs × AWS Builder Center), 17 to 20 December 2026.
 
 ---
 
 ## The problem
 
-Winter break sends students home in the same few days, often on 5 AM trains and cabs. Fog across North India delays journeys and makes travelling alone at night unsafe, and a solo cab costs full fare. Classmates are going the same way — there's just no way to find them.
+Winter break sends students home in the same few days, often on 5 AM trains and cabs. Fog across North India delays journeys and makes travelling alone at night unsafe, and a solo cab costs full fare. Classmates are going the same way. There is just no way to find them.
 
 ## What it does
 
@@ -25,7 +25,7 @@ Winter break sends students home in the same few days, often on 5 AM trains and 
 
 ## Why it isn't a carpool app
 
-Commute carpool apps match a car owner with a passenger for a daily city commute. Saath Home matches *travellers* — including two students on the same train who just want company and to split the auto to the station — for a once-a-season intercity journey, inside a single college's verified community. No payments, no drivers.
+Commute carpool apps match a car owner with a passenger for a daily city commute. Saath Home matches travellers on a once-a-season intercity journey, inside a single college's verified community. That includes two students booked on the same train who simply want company and someone to split the auto to the station with. No payments, no drivers.
 
 ---
 
@@ -49,7 +49,7 @@ Infrastructure is defined in `backend/template.yaml` and deployed with the AWS S
 ```
 web/        React + Vite frontend, organised by feature
 backend/    SAM template and Lambda handlers
-shared/     zod schemas, types, city list — used by both
+shared/     zod schemas, types, city list, used by both
 docs/       rules compliance, architecture notes
 ```
 
@@ -70,8 +70,8 @@ Copy `.env.example` to `.env.local` and fill it in. **Never commit `.env`.**
 
 Required disclosure under the hackathon rules ("You can use AI coding tools. List the ones you used in your writeup."):
 
-- **Claude (Anthropic)**, via Claude Code — architecture and planning, rules research, AWS and Cloudflare setup, and code written during the event.
-- **GitHub Spec-Kit** (`specify` CLI) — spec-driven development workflow: specification, planning, task breakdown and implementation loop.
+- **Claude (Anthropic)**, via Claude Code. Architecture and planning, rules research, AWS and Cloudflare setup, and code written during the event.
+- **GitHub Spec-Kit** (`specify` CLI). Spec-driven development workflow: specification, planning, task breakdown and implementation loop.
 
 ## Licence
 

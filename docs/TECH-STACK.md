@@ -17,7 +17,7 @@ TypeScript end to end, except the AI assistant which is Python for Strands Agent
 | aws-amplify (Auth only) | 6 | Cognito sign-up, confirm, login, token refresh |
 | lucide-react | latest | Icons |
 | date-fns | 3 | IST formatting |
-| Turnstile widget | — | Bot check on sign-up |
+| Turnstile widget | script tag | Bot check on sign-up |
 
 ## Backend
 
@@ -42,7 +42,7 @@ TypeScript end to end, except the AI assistant which is Python for Strands Agent
 | EventBridge Scheduler | Fog-check timing | 14M invocations/month free |
 | SNS | Email alerts | 1,000 email notifications/month free |
 | S3 | Profile photos | 5 GB free tier |
-| **Bedrock (Nova Lite)** | AI assistant | **Metered — the only real cost.** Needs `apac.amazon.nova-lite-v1:0` and a **Paid** account plan |
+| **Bedrock (Nova Lite)** | AI assistant | **Metered, the only real cost.** Needs `apac.amazon.nova-lite-v1:0` and a **Paid** account plan |
 | CloudWatch | Logs and alarms | 5 GB logs, 10 alarms free |
 | SSM Parameter Store | Turnstile secret | Standard parameters free |
 | AWS Budgets | Cost alarms | 2 budgets free |
@@ -51,8 +51,8 @@ TypeScript end to end, except the AI assistant which is Python for Strands Agent
 
 | Service | Used for | Status |
 |---|---|---|
-| Pages | Hosting the built frontend, preview per branch | Not yet created — needs the repo |
-| Turnstile | Bot check on sign-up | **Done** — widget `saath-home`, Managed mode, hostname `localhost` |
+| Pages | Hosting the built frontend, preview per branch | Not yet created, needs the repo |
+| Turnstile | Bot check on sign-up | **Done**, widget `saath-home`, Managed mode, hostname `localhost` |
 | DNS + SSL | `*.pages.dev`, or a custom domain | Free |
 
 > When the Pages project is created, **add its `*.pages.dev` hostname to the Turnstile widget**. Turnstile rejects challenges from hostnames not on its list, so skipping this breaks signup on the deployed site.
@@ -68,7 +68,7 @@ TypeScript end to end, except the AI assistant which is Python for Strands Agent
 | Tool | Status |
 |---|---|
 | AWS CLI v2 | Installed (2.44.1) |
-| AWS SAM CLI | Installed (1.175.0) — also on the hackathon's open-source tool list |
+| AWS SAM CLI | Installed (1.175.0), also on the hackathon's open-source tool list |
 | Node | Installed (v22.12.0) |
 | Python | Installed (3.13.1) |
 | npm workspaces | One repo: `shared`, `web`, `backend` |
@@ -79,12 +79,12 @@ TypeScript end to end, except the AI assistant which is Python for Strands Agent
 
 ```
 saath-home/
-  web/        React app — routes, features, shadcn components, api/ws clients
+  web/        React app, routes, features, shadcn components, api/ws clients
   backend/
     template.yaml   SAM: every AWS resource
     src/api/  src/ws/  src/fogCheck/  src/preSignUp/  src/lib/
     assistant/       Python Strands agent
-  shared/     zod schemas, types, city list — imported by both sides
+  shared/     zod schemas, types, city list, imported by both sides
   docs/       RULES.md, ARCHITECTURE.md, TECH-STACK.md, FRONTEND.md, UI-UX.md
 ```
 

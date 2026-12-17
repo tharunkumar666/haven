@@ -30,7 +30,7 @@ Dark mode follows the system setting via Tailwind CSS variables.
 
 ## Navigation
 
-Mobile: bottom bar — Home, Search, **Post** (raised centre), Assistant, Profile.
+Mobile: a bottom bar with Home, Search, **Post** (raised centre), Assistant and Profile.
 Desktop: the same items in a left sidebar.
 
 ## Screens
@@ -40,21 +40,21 @@ Desktop: the same items in a left sidebar.
 - Subline: find classmates going your way by train, bus or cab, and get warned before the weather turns.
 - Button: "Find my travel buddy".
 - Three feature rows, **fog alerts first**, then Match, then Chat.
-- A sample trip card showing a fog warning — the value lands before sign-up.
+- A sample trip card showing a fog warning, the value lands before sign-up.
 
 **Sign up / verify**
 - Email, password (show toggle, rules listed), Turnstile widget.
 - Then a 6-box code input, "Resend code" after 30s.
 - Plain-language errors: "That code has expired. We sent a new one."
 
-**Onboarding** — one screen: name, college (searchable, free text allowed), home city (from the city list). Email-alert opt-in ticked by default.
+**Onboarding**, one screen: name, college (searchable, free text allowed), home city (from the city list). Email-alert opt-in ticked by default.
 
 **Home**
 - Greeting with days until the next trip.
 - Trip cards: route, date, time window, mode icon, member avatars, seats left, weather badge.
 - Empty state: snowy illustration, "No trips yet", button "Post your trip home".
 
-**Post a trip** — bottom sheet on mobile. From (defaults to college city), To (defaults to home city), Date, two time pickers, Mode as four icon toggles, Seats stepper 1–6, optional 200-char note. After posting, go straight to search results with your trip pinned on top.
+**Post a trip**, bottom sheet on mobile. From (defaults to college city), To (defaults to home city), Date, two time pickers, Mode as four icon toggles, Seats stepper 1 to 6, optional 200-char note. After posting, go straight to search results with your trip pinned on top.
 
 **Find travel buddies**
 - Filters: from, to, date, time window, mode.
@@ -69,7 +69,7 @@ Desktop: the same items in a left sidebar.
 - Fare split: total input, per-person share.
 - Chat below on mobile, right panel on desktop. Alerts also appear in chat as system messages.
 
-**Assistant** — text box with three example chips, answer card, suggested trips as trip cards, and "7 of 10 questions left today".
+**Assistant**, text box with three example chips, answer card, suggested trips as trip cards, and "7 of 10 questions left today".
 
 ## Components
 
@@ -93,5 +93,5 @@ Desktop: the same items in a left sidebar.
 - **Optimistic**: chat messages show immediately with a sending mark; join requests flip to "Requested" at once.
 - **Connection**: chat header shows Live / Reconnecting / Offline.
 - **Accessibility**: WCAG AA contrast, visible focus rings, labels on all inputs, 44px tap targets, keyboard-usable Radix dialogs.
-- **Colour is never the only signal** for fog level — every badge pairs an icon and a word with its colour.
+- **Colour is never the only signal** for fog level, every badge pairs an icon and a word with its colour.
 - **Times** always in IST with the day: "Tue 22 Dec, 05:00".

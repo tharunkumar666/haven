@@ -1,7 +1,7 @@
 import type { AlertKind, AlertLevel, TripMode, TripStatus } from './schemas.js';
 
 /**
- * Shapes the API returns. These are the wire format, not the DynamoDB items —
+ * Shapes the API returns. These are the wire format, not the DynamoDB items.
  * PK/SK and other storage details are stripped before anything leaves a Lambda.
  */
 

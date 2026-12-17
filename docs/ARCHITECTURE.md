@@ -3,7 +3,7 @@
 The React frontend is served by Cloudflare Pages. Everything else runs serverless on AWS in **ap-south-1 (Mumbai)**, deployed from one AWS SAM template. Nothing runs all the time, so idle cost is near zero.
 
 ```
-Cloudflare (free)                      AWS — ap-south-1 (Mumbai)
+Cloudflare (free)                      AWS ap-south-1 (Mumbai)
 ┌───────────────────────┐   HTTPS   ┌──────────────────────────────────────────────┐
 │ Pages: React + Vite   │──────────▶│ API Gateway HTTP API (JWT authorizer=Cognito)│
 │ DNS + CDN + SSL       │           │        └─▶ Lambda: api (Node 22, TS)         │
@@ -49,7 +49,7 @@ Cloudflare (free)                      AWS — ap-south-1 (Mumbai)
 5. REST calls send `Authorization: Bearer <id token>`. API Gateway's JWT authorizer validates it; the Lambda reads only `sub` and `email` from verified claims.
 6. The WebSocket connects with `?token=<id token>`; `$connect` verifies it with `aws-jwt-verify` and rejects bad tokens with 401.
 
-**Authorisation is always server-side.** Owner-only and member-only checks run in the Lambda on every call, from the verified `sub` — never from anything the client sends.
+**Authorisation is always server-side.** Owner-only and member-only checks run in the Lambda on every call, from the verified `sub`, never from anything the client sends.
 
 ## Data model
 
@@ -67,12 +67,12 @@ One DynamoDB table, `SaathHome`, partition key `PK`, sort key `SK`, both strings
 | Trip connections | `TRIP#<tripId>` | `CONN#<connId>` | userId, ttl (2h) |
 | Assistant quota | `USER#<sub>` | `QUOTA#<yyyy-mm-dd>` | count, ttl (2 days) |
 
-**GSI1 — route search** (trip items only)
+**GSI1, route search** (trip items only)
 - `GSI1PK = ROUTE#<fromSlug>#<toSlug>#<date>` e.g. `ROUTE#delhi#lucknow#2026-12-22`
 - `GSI1SK = <departStart HH:mm>#<tripId>`
 - Query `GSI1PK = :route AND GSI1SK BETWEEN :start AND :end~` returns every trip on that route and day in the window.
 
-**GSI2 — my trips** (member items)
+**GSI2, my trips** (member items)
 - `GSI2PK = USER#<sub>`, `GSI2SK = TRIP#<date>#<tripId>`
 
 City slugs come from the fixed list in `shared/src/cities.ts`. That keeps route keys exact and supplies lat/lon to the fog check.
@@ -83,7 +83,7 @@ City slugs come from the fixed list in `shared/src/cities.ts`. That keeps route 
 |---|---|
 | Search trips | Query GSI1 by route, date, time range |
 | My trips | Query GSI2 by user |
-| Trip page | Query `PK = TRIP#<id>` — one call returns trip, members, requests, alerts |
+| Trip page | Query `PK = TRIP#<id>`, one call returns trip, members, requests, alerts |
 | Chat history | Query `PK = TRIP#<id> AND begins_with(SK, "MSG#")`, newest 50 |
 | Accept request | **Transaction**: update request, put member, increment `seatsTaken` with condition `seatsTaken < seatsTotal` |
 | Fan out a message | Query `PK = TRIP#<id> AND begins_with(SK, "CONN#")` |
@@ -109,7 +109,7 @@ Base path `/v1`. Everything except `/health` requires a valid token. Bodies vali
 | DELETE | `/trips/{id}/members/me` | Leave; frees a seat |
 | GET | `/trips/{id}/messages` | Paged, 50 per page |
 | POST | `/trips/{id}/checkin` | Marks reached home |
-| POST | `/trips/{id}/fog-check` | Owner only — the "Run check now" button |
+| POST | `/trips/{id}/fog-check` | Owner only, the "Run check now" button |
 | POST | `/assistant` | 10 calls per user per day |
 
 ## WebSocket
@@ -118,9 +118,9 @@ Base path `/v1`. Everything except `/health` requires a valid token. Bodies vali
 
 | Direction | Message |
 |---|---|
-| → server | `{ action: "joinTrip", tripId }` — membership checked server-side |
-| → server | `{ action: "sendMessage", tripId, text }` — saved then broadcast |
-| → server | `{ action: "ping" }` — every 5 min; API Gateway drops idle connections at 10 |
+| → server | `{ action: "joinTrip", tripId }`, membership checked server-side |
+| → server | `{ action: "sendMessage", tripId, text }`, saved then broadcast |
+| → server | `{ action: "ping" }`, every 5 min; API Gateway drops idle connections at 10 |
 | ← client | `{ type: "message" \| "alert" \| "member", ... }` |
 
 On `PostToConnection` 410 Gone, the connection's items are deleted. The client reconnects with backoff (1, 2, 4, then 8s) and re-sends `joinTrip`.
@@ -132,7 +132,7 @@ On `PostToConnection` 410 Gone, the connection's items are deleted. The client r
 3. Evaluates from departure start to 2h after departure end, **at both ends of the route**, keeping the worst values.
 4. Rules:
    - visibility < 200 m → **severe**: dense fog, consider leaving later
-   - visibility 200–1000 m → **warning**: fog likely, allow extra time
+   - visibility 200 to 1000 m → **warning**: fog likely, allow extra time
    - temperature < 8 °C → **warning** (cold)
    - otherwise → **info**: conditions look clear
 5. Writes an `ALERT#` item, pushes over WebSocket, and publishes one SNS message per member with a `userId` attribute. Each member's email subscription filters on `{ "userId": ["<sub>"] }`.
@@ -141,7 +141,7 @@ On `PostToConnection` 410 Gone, the connection's items are deleted. The client r
 ## AI assistant
 
 - Python 3.12 Lambda, Strands Agents, Amazon Nova Lite on Bedrock.
-- **Model ID: `apac.amazon.nova-lite-v1:0`.** Nova Lite is *not* callable in-region from ap-south-1 — AWS's region table marks Mumbai not-supported in-region and supported via Geo, so the APAC inference profile is required, not a fallback.
+- **Model ID: `apac.amazon.nova-lite-v1:0`.** Nova Lite is *not* callable in-region from ap-south-1, AWS's region table marks Mumbai not-supported in-region and supported via Geo, so the APAC inference profile is required, not a fallback.
 - **No model-access request exists any more.** AWS enables most models on first use and starts the subscription automatically. What it needs: `aws-marketplace:Subscribe`, `Unsubscribe` and `ViewSubscriptions` on the role, a valid payment method, and a **Paid** account plan.
 - Tools: `get_forecast(city, date)` (Open-Meteo), `find_trips(from, to, date)` (GSI1).
 - Limits: ~500 output tokens, 10 calls per user per day, 20s timeout.
@@ -157,8 +157,8 @@ On `PostToConnection` 410 Gone, the connection's items are deleted. The client r
 
 ## Cost guardrails
 
-Serverless only — nothing always-on, no EC2, RDS or NAT Gateway. Log retention 7 days. Bedrock is the only metered piece, capped by the per-user daily quota. Two AWS Budgets alarms are live: a zero-spend budget at $0.01 and a $10 budget at 80%, both measured on **unblended** cost so credits don't mask real spend.
+Serverless only, nothing always-on, no EC2, RDS or NAT Gateway. Log retention 7 days. Bedrock is the only metered piece, capped by the per-user daily quota. Two AWS Budgets alarms are live: a zero-spend budget at $0.01 and a $10 budget at 80%, both measured on **unblended** cost so credits don't mask real spend.
 
 ## Known blocker
 
-The AWS account is on the **Free plan**, which blocks IAM and almost certainly Bedrock. See `docs/RULES.md` and the spec for detail. Until it is upgraded to Paid there is no IAM user, no access key, no `aws configure`, no `sam deploy` and no Bedrock. Everything else — the whole frontend, the shared layer, the handlers and the SAM template — can be written and tested locally in the meantime.
+The AWS account is on the **Free plan**, which blocks IAM and almost certainly Bedrock. See `docs/RULES.md` and the spec for detail. Until it is upgraded to Paid there is no IAM user, no access key, no `aws configure`, no `sam deploy` and no Bedrock. Everything else, the whole frontend, the shared layer, the handlers and the SAM template, can be written and tested locally in the meantime.

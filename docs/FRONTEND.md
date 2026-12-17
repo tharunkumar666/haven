@@ -5,7 +5,7 @@ Mobile-first React SPA. Students plan trips on their phones; desktop is the seco
 ## Principles
 
 1. **Pages never call `fetch` directly.** They compose components and call feature hooks. Every network call lives in a feature's `api.ts`.
-2. **One source of truth for validation.** Forms use the zod schemas from `@saath-home/shared` — the same objects the Lambdas validate against.
+2. **One source of truth for validation.** Forms use the zod schemas from `@saath-home/shared`, the same objects the Lambdas validate against.
 3. **No polling.** Live data arrives over the WebSocket and updates the TanStack Query cache.
 4. **Nothing secret in the bundle.** Every `VITE_*` value is public by definition.
 
@@ -35,7 +35,7 @@ web/src/
     format.ts           IST dates and times
 ```
 
-Each feature folder holds `api.ts`, `hooks.ts`, `components/` and, where needed, local types. Nothing imports across features — shared pieces move to `components/` or `lib/`.
+Each feature folder holds `api.ts`, `hooks.ts`, `components/` and, where needed, local types. Nothing imports across features; shared pieces move to `components/` or `lib/`.
 
 ## Routes
 
@@ -63,7 +63,7 @@ Two guards: `RequireAuth` sends logged-out users to `/login`; `RequireProfile` s
 **WebSocket client** (`lib/ws.ts`)
 - One connection per session, opened after login.
 - Reconnect backoff 1s, 2s, 4s, then every 8s. Re-sends `joinTrip` on reconnect.
-- Keep-alive ping every 5 minutes — API Gateway drops idle connections at 10.
+- Keep-alive ping every 5 minutes, because API Gateway drops idle connections at 10.
 - Incoming events write straight into the query cache:
   - `message` → append to `['messages', tripId]`
   - `alert` → prepend to `['trip', tripId].alerts` and update the badge
@@ -97,7 +97,7 @@ VITE_COGNITO_CLIENT_ID
 VITE_TURNSTILE_SITE_KEY
 ```
 
-All public — they ship in the bundle. The Turnstile **secret** key is backend-only and lives in SSM. See `.env.example`.
+All of these are public; they ship in the bundle. The Turnstile **secret** key is backend-only and lives in SSM. See `.env.example`.
 
 ## Build and deploy
 
