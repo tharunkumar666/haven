@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naming round two</title>
+<meta name="description" content="Eight English names for the trip-sharing product, each with a mark drawn for that name, shown at 72, 32 and 24px, reversed on ink, and as a one-colour tile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="page.css">
+<style>
+  /* Same specimen grid as logo.html: fixed cell widths so every mark's 24px
+     sits in one column. Comparing them any other way is flattery. The lockup
+     sits under the strip rather than in a sixth cell, because Alongside and
+     Homebound would push the 24px column off the row. */
+  .legend { font-size: var(--text-sm); color: var(--color-ink-2); max-width: 62ch;
+    margin-top: var(--space-md); }
+
+  .row { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    gap: var(--space-xl); align-items: start;
+    border-top: var(--rule-bar) solid var(--color-ink); padding-block: var(--space-lg); }
+  @media (max-width: 60rem) { .row { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); } }
+  .row h3 { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg); }
+  .pron { font-size: var(--text-xs); color: var(--color-muted); margin-top: var(--space-3xs); }
+  .row p { font-size: var(--text-sm); color: var(--color-ink-2); max-width: 48ch;
+    margin-top: var(--space-2xs); }
+  .judge { margin-top: var(--space-xs); }
+  .judge b { color: var(--color-ink); font-weight: 600; }
+  .row .verdict { font-size: var(--text-sm); font-weight: 600; margin-top: var(--space-xs); }
+  .verdict--keep { color: var(--color-success); }
+  .verdict--drop { color: var(--color-error); }
+  .check { font-size: var(--text-xs); color: var(--color-muted); max-width: 48ch;
+    margin-top: var(--space-xs); }
+
+  .strip { display: grid; grid-template-columns: 72px 32px 24px 56px 48px;
+    gap: var(--space-xl); align-items: end; }
+  @media (max-width: 40rem) { .strip { gap: var(--space-md); } }
+  .cell { display: grid; justify-items: start; gap: var(--space-2xs); }
+  .cell > span { font-size: var(--text-xs); color: var(--color-muted);
+    font-variant-numeric: tabular-nums; }
+  .m { flex: none; }
+  .m--72 { width: 72px; height: 72px; }
+  .m--48 { width: 48px; height: 48px; }
+  .m--32 { width: 32px; height: 32px; }
+  .m--24 { width: 24px; height: 24px; }
+
+  /* Every mark draws in --mark-a and --mark-b. Each context reassigns them;
+     class selectors cannot reach inside a <use> instance, inherited custom
+     properties can. The tile sets both to one value, so it is the monochrome
+     test as well as the app icon. */
+  .row, .lock, .sprite, .nav__mark { --mark-a: var(--color-ink); --mark-b: var(--color-accent); }
+  .rev { background: var(--color-ink); color: var(--color-paper);
+    padding: var(--space-xs); --mark-a: var(--color-paper); }
+  .tile { background: var(--color-accent); border-radius: 22%;
+    display: grid; place-items: center;
+    --mark-a: var(--color-accent-ink); --mark-b: var(--color-accent-ink); }
+  .tile .m { width: 30px; height: 30px; }
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  .shelf { display: grid; gap: var(--space-lg); }
+  .lock { display: flex; align-items: center; gap: var(--space-xs); }
+  .word { font-family: var(--font-body); font-weight: 600; font-size: var(--text-xl);
+    letter-spacing: -0.02em; line-height: 1; }
+
+  a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+
+  <!-- Berth: a lowercase b whose bowl is the nook you lie in -->
+  <symbol id="m-berth" viewBox="0 0 24 24">
+    <path d="M7 3v17" fill="none" stroke="var(--mark-a)" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M7 11h7a4.5 4.5 0 0 1 0 9H7Z" fill="var(--mark-b)"/>
+  </symbol>
+
+  <!-- Alongside: one line folded so that it travels beside itself -->
+  <symbol id="m-along" viewBox="0 0 24 24">
+    <path d="M5 7h9a5 5 0 0 1 0 10" fill="none" stroke="var(--mark-a)" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M14 17H5" fill="none" stroke="var(--mark-b)" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Lantern: a hung lamp and the one wedge of light it throws down -->
+  <symbol id="m-lantern" viewBox="0 0 24 24">
+    <path d="M9 3h6M12 3v4" fill="none" stroke="var(--mark-a)" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M12 7l8 13H4Z" fill="var(--mark-b)"/>
+  </symbol>
+
+  <!-- Haven: an arch, shelter you walk into rather than a roof you look at -->
+  <symbol id="m-haven" viewBox="0 0 24 24">
+    <path d="M4 21v-9a8 8 0 0 1 16 0" fill="none" stroke="var(--mark-a)" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M20 12v9" fill="none" stroke="var(--mark-b)" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Wayhome: the window with the light left on in it -->
+  <symbol id="m-wayhome" viewBox="0 0 24 24">
+    <rect x="4" y="4" width="16" height="16" rx="1.5" fill="none" stroke="var(--mark-a)" stroke-width="2.4"/>
+    <rect x="5.2" y="11.8" width="6" height="7" fill="var(--mark-b)"/>
+  </symbol>
+
+  <!-- Firstlight: the dome of light that comes up off the horizon -->
+  <symbol id="m-first" viewBox="0 0 24 24">
+    <path d="M5 18a7 7 0 0 1 14 0Z" fill="var(--mark-b)"/>
+    <path d="M2 18h20" fill="none" stroke="var(--mark-a)" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Bound: one band closed around two, each half drawing its own side -->
+  <symbol id="m-bound" viewBox="0 0 24 24">
+    <path d="M12 3.5a8.5 8.5 0 0 1 0 17" fill="none" stroke="var(--mark-a)" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M12 20.5a8.5 8.5 0 0 1 0-17" fill="none" stroke="var(--mark-b)" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Caravan: one line carrying a train of travellers over the same ground -->
+  <symbol id="m-caravan" viewBox="0 0 24 24">
+    <path d="M1.5 17q3.5-9 7 0t7 0" fill="none" stroke="var(--mark-a)" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M15.5 17q3.5-9 7 0" fill="none" stroke="var(--mark-b)" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+
+</defs></svg>
+
+<header class="nav">
+  <div class="container nav__in">
+    <a class="nav__mark" href="index.html">
+      <span>Naming</span>
+    </a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="logo.html">Round one</a>
+      <a href="index.html">Home</a>
+    </nav>
+    <a class="btn btn--primary btn--small" href="logo.html">Round one</a>
+  </div>
+</header>
+
+<main>
+
+  <section class="container hero hero--inner">
+    <h1>Eight names, eight marks</h1>
+    <p class="lead">English only, and a drawing made for each name.</p>
+    <p class="legend">Every row runs 72, 32 and 24px, then reversed on ink, then a 48px app tile.
+      The tile draws in one colour, so it doubles as the monochrome test. Each name is judged three
+      times: does the mark survive 24px, does the name survive being said across a noisy corridor,
+      and what is wrong with it. Most of these do not survive.</p>
+    <p class="legend">One web search per name, not a trademark clearance. The finding worth
+      reporting up front: plain English travel words are crowded. Every name I searched already has
+      software on it somewhere, which is an argument for a compound or a coinage rather than a
+      dictionary word.</p>
+  </section>
+
+  <section class="container sec" aria-labelledby="place-h" style="padding-block: var(--space-2xl) 0">
+    <h2 id="place-h">A place kept for you</h2>
+
+    <div class="row">
+      <div>
+        <h3>1. Berth</h3>
+        <p class="pron">Said burth</p>
+        <p>The sleeping shelf on a train, and a place that is yours. The mark is the lowercase b
+          built as a nook: one upright, one solid bowl to lie in.</p>
+        <p class="judge"><b>24px.</b> Holds. An upright and a filled bowl, no counter under 4px,
+          and the tile keeps it when both colours become one.</p>
+        <p class="judge"><b>Corridor.</b> Fails. Shouted down a hostel landing it is heard as
+          birth, and outside the Commonwealth a berth is not a word students use daily.</p>
+        <p class="judge"><b>Wrong with it.</b> The mark is a letterform, so it carries no meaning
+          away from the wordmark. An app icon has to work with the label hidden.</p>
+        <div class="verdict verdict--drop">Drop the name, keep the drawing on file.</div>
+        <p class="check">Checked: one search. The word is working in marine and port software, among them
+          a berth allocation platform and a berth rental marketplace. Different audience, same word.</p>
+      </div>
+      <div class="shelf">
+        <div class="strip">
+          <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-berth"/></svg><span>72</span></div>
+          <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-berth"/></svg><span>32</span></div>
+          <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-berth"/></svg><span>24</span></div>
+          <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-berth"/></svg></div><span>ink</span></div>
+          <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-berth"/></svg></div><span>tile</span></div>
+        </div>
+        <div class="lock">
+          <svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-berth"/></svg>
+          <span class="word">Berth</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <h3>2. Haven</h3>
+        <p class="pron">Said HAY-vn</p>
+        <p>A harbour you put into when the weather turns. The mark is an arch: shelter you walk
+          into, with the second leg in cobalt so arrival is the coloured half.</p>
+        <p class="judge"><b>24px.</b> Holds, and better than anything else here. Two strokes, one
+          span, nothing to silt up, and it is still an arch in one colour.</p>
+        <p class="judge"><b>Corridor.</b> Holds. Two syllables, one spelling, though it can be heard as
+          heaven across a landing.</p>
+        <p class="judge"><b>Wrong with it.</b> The name is already in our own category, and an arch
+          also reads as a bridge or a tunnel mouth, which is a journey cliche.</p>
+        <div class="verdict verdict--keep">Keep, with the conflict flagged.</div>
+        <p class="check">Checked: one search for Haven as a travel app. Found Haven Roots, a solo
+          travel startup with an SOS feature, and Triphaven, a social travel app. Too close.</p>
+      </div>
+      <div class="shelf">
+        <div class="strip">
+          <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-haven"/></svg><span>72</span></div>
+          <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-haven"/></svg><span>32</span></div>
+          <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-haven"/></svg><span>24</span></div>
+          <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-haven"/></svg></div><span>ink</span></div>
+          <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-haven"/></svg></div><span>tile</span></div>
+        </div>
+        <div class="lock">
+          <svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-haven"/></svg>
+          <span class="word">Haven</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container sec" aria-labelledby="two-h" style="padding-block: var(--space-2xl) 0">
+    <h2 id="two-h">Two moving as one</h2>
+
+    <div class="row">
+      <div>
+        <h3>3. Alongside</h3>
+        <p class="pron">Said uh-LONG-side</p>
+        <p>Beside you for the length of the trip. One line, folded at the far end, so the thing
+          travelling beside itself is a single stroke rather than two objects.</p>
+        <p class="judge"><b>24px.</b> Holds. The fold stays open because the turn is a 5px radius,
+          not a 2px counter.</p>
+        <p class="judge"><b>Corridor.</b> Holds. Nothing to mishear, but three syllables is a long
+          thing to shout, and the wordmark is nine letters wide next to a 32px mark.</p>
+        <p class="judge"><b>Wrong with it.</b> The mark is a bracket. At 24px it is punctuation,
+          and a bracket is what a quote sits in, not what a journey looks like.</p>
+        <div class="verdict verdict--drop">Drop.</div>
+        <p class="check">Not conflict checked. Alongside is too common a word for one search to clear, and
+          that is itself the finding: a word this plain is hard to own.</p>
+      </div>
+      <div class="shelf">
+        <div class="strip">
+          <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-along"/></svg><span>72</span></div>
+          <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-along"/></svg><span>32</span></div>
+          <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-along"/></svg><span>24</span></div>
+          <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-along"/></svg></div><span>ink</span></div>
+          <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-along"/></svg></div><span>tile</span></div>
+        </div>
+        <div class="lock">
+          <svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-along"/></svg>
+          <span class="word">Alongside</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <h3>4. Bound</h3>
+        <p class="pron">Said bownd</p>
+        <p>Both meanings at once: bound for home, and bound to each other. The mark is one band
+          closed around the pair, each half of the ring drawn in its own colour.</p>
+        <p class="judge"><b>24px.</b> The ring holds, but the idea does not. Collapsed to one
+          colour on the tile it is a plain circle, and the two halves were the whole point.</p>
+        <p class="judge"><b>Corridor.</b> Holds. One syllable, spells itself, no near neighbour.</p>
+        <p class="judge"><b>Wrong with it.</b> Bound also means tied up and out of bounds, and an
+          open ring on a dark tile is the loading spinner every student already ignores.</p>
+        <div class="verdict verdict--drop">Drop. It is the only mark here that fails the one colour test.</div>
+        <p class="check">Checked: one search. Nothing holds Bound on its own, but travel apps are stacked up
+          behind it, Cruisebound and Travelbound among them, so the word is a suffix, not a brand.</p>
+      </div>
+      <div class="shelf">
+        <div class="strip">
+          <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-bound"/></svg><span>72</span></div>
+          <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-bound"/></svg><span>32</span></div>
+          <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-bound"/></svg><span>24</span></div>
+          <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-bound"/></svg></div><span>ink</span></div>
+          <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-bound"/></svg></div><span>tile</span></div>
+        </div>
+        <div class="lock">
+          <svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-bound"/></svg>
+          <span class="word">Bound</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <h3>5. Caravan</h3>
+        <p class="pron">Said KA-ra-van</p>
+        <p>A group crossing hard country together because nobody crosses it alone. The mark is one
+          line carrying a train of travellers over the same ground, the last one in cobalt.</p>
+        <p class="judge"><b>24px.</b> Holds as a drawing and fails as an idea. Three humps at 24px
+          are a wave, and a wave is water or sound, not company.</p>
+        <p class="judge"><b>Corridor.</b> Holds, and spells itself on first hearing.</p>
+        <p class="judge"><b>Wrong with it.</b> In Britain and Australia a caravan is a towed holiday
+          home, so the name hands half our audience the wrong picture before we say anything.</p>
+        <div class="verdict verdict--drop">Drop.</div>
+        <p class="check">Checked: one search. The first page is caravan owner apps for towed homes, plus
+          dispatch software for shuttle operators. None of it is about travelling together.</p>
+      </div>
+      <div class="shelf">
+        <div class="strip">
+          <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-caravan"/></svg><span>72</span></div>
+          <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-caravan"/></svg><span>32</span></div>
+          <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-caravan"/></svg><span>24</span></div>
+          <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-caravan"/></svg></div><span>ink</span></div>
+          <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-caravan"/></svg></div><span>tile</span></div>
+        </div>
+        <div class="lock">
+          <svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-caravan"/></svg>
+          <span class="word">Caravan</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container sec" aria-labelledby="light-h" style="padding-block: var(--space-2xl) 0">
+    <h2 id="light-h">A light in bad weather</h2>
+
+    <div class="row">
+      <div>
+        <h3>6. Lantern</h3>
+        <p class="pron">Said LAN-tern</p>
+        <p>What you carry when you cannot see far. The mark is a hung lamp and the one wedge of
+          light it throws down, which is also the reading the app sends three hours out.</p>
+        <p class="judge"><b>24px.</b> Holds easily. A solid wedge and a 2.4px bail, nothing to
+          close up, and the tile loses nothing.</p>
+        <p class="judge"><b>Corridor.</b> Holds best of the eight. Two syllables, one spelling, no
+          homophone, and it is a word a student in any country already owns.</p>
+        <p class="judge"><b>Wrong with it.</b> The wedge is a cone, and a cone is a taper, the
+          shape this round ruled out: at 24px it is a funnel or a goblet, which is the tea stall problem
+          in another costume. The bail also shortens to a crossbar at that size, so the mark can be taken
+          for a drawing pin.</p>
+        <div class="verdict verdict--drop">Drop. The best name on the page, drawn in the one shape we are not allowed.</div>
+        <p class="check">Checked: one search for Lantern as an app name. The best known is a VPN and
+          censorship tool from a nonprofit, and the list also holds Lantern: Dating Safety, a safety
+          companion app. Safety is our pitch, so that one is not adjacent, it is next door.</p>
+      </div>
+      <div class="shelf">
+        <div class="strip">
+          <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-lantern"/></svg><span>72</span></div>
+          <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-lantern"/></svg><span>32</span></div>
+          <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-lantern"/></svg><span>24</span></div>
+          <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-lantern"/></svg></div><span>ink</span></div>
+          <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-lantern"/></svg></div><span>tile</span></div>
+        </div>
+        <div class="lock">
+          <svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-lantern"/></svg>
+          <span class="word">Lantern</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <h3>7. Firstlight</h3>
+        <p class="pron">Said FURST-lite</p>
+        <p>The hour the 5am trains actually leave in. The mark is the dome of light coming up off
+          the horizon, the ground line in ink.</p>
+        <p class="judge"><b>24px.</b> Holds. A filled dome on a rule holds at any size, and it
+          survives one colour.</p>
+        <p class="judge"><b>Corridor.</b> Half holds. People hear it, then write it as two words,
+          and First Light and Firstlight will split every search we ever buy.</p>
+        <p class="judge"><b>Wrong with it.</b> A dome over a horizon is the sunrise glyph in every
+          weather app on the phone, so the mark reads as the forecast, not as the product.</p>
+        <div class="verdict verdict--drop">Drop.</div>
+        <p class="check">Checked: one search. Filmic Firstlight is a published camera app and
+          FirstLight is a US telecoms company, so the one word spelling is already working.</p>
+      </div>
+      <div class="shelf">
+        <div class="strip">
+          <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-first"/></svg><span>72</span></div>
+          <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-first"/></svg><span>32</span></div>
+          <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-first"/></svg><span>24</span></div>
+          <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-first"/></svg></div><span>ink</span></div>
+          <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-first"/></svg></div><span>tile</span></div>
+        </div>
+        <div class="lock">
+          <svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-first"/></svg>
+          <span class="word">Firstlight</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container sec" aria-labelledby="home-h" style="padding-block: var(--space-2xl) 0">
+    <h2 id="home-h">Going home</h2>
+
+    <div class="row">
+      <div>
+        <h3>8. Wayhome</h3>
+        <p class="pron">Said WAY-home</p>
+        <p>The whole product in two syllables: the way, and home. The mark is the window with
+          the light left on in it, which is what the last hour of a journey is actually about.</p>
+        <p class="judge"><b>24px.</b> Holds. The lit pane sits in the corner of the frame rather than
+          floating inside it, so there is no thin counter to close. The price is paid on the tile: in one
+          colour the pane fuses with the frame and you read a notched square, a window with the light
+          taken out of it.</p>
+        <p class="judge"><b>Corridor.</b> Holds. Two syllables, both of them words, spells itself
+          first time, works in any accent.</p>
+        <p class="judge"><b>Wrong with it.</b> A square with one filled corner is also the panel icon
+          in every editor sidebar, and the name is already a home ownership company, so it reads as
+          property before it reads as travel.</p>
+        <div class="verdict verdict--keep">Keep. Runner up, and the cleanest name of the eight.</div>
+        <p class="check">Checked: one search for Wayhome as a company. Found a UK gradual home
+          ownership company trading as Wayhome, and a Cambodian rental platform. Both property, neither travel.</p>
+      </div>
+      <div class="shelf">
+        <div class="strip">
+          <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-wayhome"/></svg><span>72</span></div>
+          <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-wayhome"/></svg><span>32</span></div>
+          <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-wayhome"/></svg><span>24</span></div>
+          <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-wayhome"/></svg></div><span>ink</span></div>
+          <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-wayhome"/></svg></div><span>tile</span></div>
+        </div>
+        <div class="lock">
+          <svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-wayhome"/></svg>
+          <span class="word">Wayhome</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container sec" aria-labelledby="pick-h" style="padding-block: var(--space-2xl) var(--space-3xl)">
+    <h2 id="pick-h">The pick</h2>
+    <p class="legend">Haven, with the arch. Of the eight drawings it is the one with the fewest
+      ways to go wrong: two strokes, one span, no counter to close, nothing tapered, and it is still
+      an arch on the tile when both colours become one. The name is two syllables with one spelling,
+      and its worst misreadings, a bridge and a tunnel mouth, are at least about going somewhere.</p>
+    <p class="legend">What it has to clear first: a solo travel startup and a social travel app are
+      already using the word. That is the kind of conflict that took Flock off the list, so this is a
+      recommendation on condition, not a decision.</p>
+    <p class="legend">Runner up: Wayhome with the lit window. On one search the only users found were
+      property companies, which makes it the cleanest name here, and the mark holds at 24px without
+      breaking a rule. It loses to Haven on the drawing, which has a sidebar panel icon sitting too
+      close to it.</p>
+    <div class="locks" style="display: grid; gap: var(--space-xl); margin-top: var(--space-xl); justify-items: start">
+      <div class="lock" style="gap: var(--space-sm)">
+        <svg class="m m--48" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-haven"/></svg>
+        <span class="word" style="font-size: var(--text-2xl)">Haven</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="foot__mark">Naming round two</div>
+    <div class="foot__links">
+      <a href="logo.html">Round one</a>
+      <a href="index.html">Home</a>
+      <a href="how.html">How it works</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

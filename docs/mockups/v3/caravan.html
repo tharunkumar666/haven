@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caravan marks</title>
+<meta name="description" content="Marks for Caravan, drawn so the vehicle still reads as a vehicle at 24 pixels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="page.css">
+<style>
+  .m { --mark-a: var(--color-ink); --mark-b: var(--color-accent); display: block; }
+  .m .a { fill: var(--mark-a); }
+  .m .b { fill: var(--mark-b); }
+  .m .sa { fill: none; stroke: var(--mark-a); stroke-linecap: round; stroke-linejoin: round; }
+  .m .cut { fill: var(--color-paper); }
+
+  .row { display: flex; align-items: flex-end; gap: var(--space-lg); flex-wrap: wrap;
+    margin-top: var(--space-md); }
+  .size { display: flex; flex-direction: column; align-items: center; gap: var(--space-2xs); }
+  .size span { font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .s72 .m { width: 72px; height: 72px; }
+  .s40 .m { width: 40px; height: 40px; }
+  .s24 .m { width: 24px; height: 24px; }
+  .s16 .m { width: 16px; height: 16px; }
+  .onink { background: var(--color-ink); padding: var(--space-xs); }
+  /* .m sets --mark-a on itself, so it must be reset on .m, not on the container,
+     or the C renders ink on ink and disappears. */
+  .onink .m { width: 28px; height: 28px; --mark-a: var(--color-paper); }
+  .onink .cut { fill: var(--color-ink); }
+  .tile { width: 48px; height: 48px; background: var(--color-accent); border-radius: 10px;
+    display: grid; place-items: center; }
+  .tile .m { width: 30px; height: 30px; --mark-a: var(--color-accent-ink); --mark-b: var(--color-accent-ink); }
+  .tile .cut { fill: var(--color-accent); }
+
+  .cand { border-top: var(--rule-bar) solid var(--color-ink); padding-block: var(--space-lg); }
+  .cand h3 { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg); }
+  .cand .why { font-size: var(--text-md); color: var(--color-ink-2); margin-top: var(--space-2xs);
+    max-width: 56ch; }
+  .cand .verdict { font-size: var(--text-sm); margin-top: var(--space-sm); max-width: 56ch; font-weight: 600; }
+  .cand .verdict.keep { color: var(--cond-clear); }
+  .cand .verdict.cut-v { color: var(--cond-poor); }
+  .cand .verdict em { font-style: normal; color: var(--color-ink-2); font-weight: 400; }
+
+  .lock { display: flex; align-items: center; gap: var(--space-sm); }
+  .lock .m { width: 36px; height: 36px; }
+  .lock b { font-weight: 600; font-size: var(--text-xl); letter-spacing: -0.02em; }
+  .locks { display: flex; gap: var(--space-2xl); flex-wrap: wrap; margin-top: var(--space-lg); }
+
+  .fixnote { background: var(--color-paper-2); padding: var(--space-lg);
+    border-left: var(--rule-bar) solid var(--color-accent); margin-top: var(--space-lg); }
+  .fixnote p { font-size: var(--text-md); color: var(--color-ink-2); max-width: 60ch; }
+  .fixnote p + p { margin-top: var(--space-sm); }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav__in">
+    <a class="nav__mark" href="index.html">
+      <svg class="m" viewBox="0 0 24 24" style="width:26px;height:26px" role="img" aria-label="Caravan">
+        <path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/>
+        <path class="b" d="M8 14.3v-3a.9.9 0 0 1 .9-.9h4.6l1.8 1.7h1.5a.8.8 0 0 1 .8.8v1.4z"/>
+        <circle class="a" cx="10.2" cy="15.1" r="1.3"/>
+        <circle class="a" cx="15.6" cy="15.1" r="1.3"/>
+      </svg>
+      <span>Caravan</span>
+    </a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="logo.html">Round two</a>
+      <a href="brand.html">Round one</a>
+    </nav>
+    <a class="btn btn--primary btn--small" href="index.html">Home</a>
+  </div>
+</header>
+
+<main>
+
+  <section class="container hero hero--inner">
+    <h1>Caravan, drawn properly</h1>
+    <p class="lead">The C stays. The box inside it becomes an actual vehicle.</p>
+  </section>
+
+  <section class="container" style="padding-block: var(--space-lg) var(--space-2xl)">
+    <div class="fixnote">
+      <p><b>What was wrong.</b> The first attempt put a rounded rectangle inside the C with two
+        circles centred underneath it. That is geometrically a box with dots, and at 24px that is
+        exactly what it looked like, because nothing in it said vehicle.</p>
+      <p><b>What makes a vehicle read.</b> Two things, and neither was there: a <b>stepped
+        roofline</b>, where the cab drops below the body and a windscreen rakes between them, and
+        <b>wheels that sit below the body</b> rather than inside its outline. Both survive being
+        shrunk, because both are changes to the silhouette.</p>
+    </div>
+  </section>
+
+  <section class="container" aria-labelledby="fixed-h">
+    <h2 id="fixed-h" style="font-size: var(--text-2xl); letter-spacing: -0.02em">The fixes</h2>
+
+    <!-- V1 -->
+    <div class="cand">
+      <h3>V1. Stepped van in the C</h3>
+      <p class="why">The same C, but the van now has a tall rear body dropping to a lower bonnet,
+        with the wheels hanging below the floor. The outline alone says vehicle.</p>
+      <div class="row">
+        <div class="size"><div class="s72"><svg class="m" viewBox="0 0 24 24" role="img" aria-label="V1 at 72 pixels"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M8 14.3v-3a.9.9 0 0 1 .9-.9h4.6l1.8 1.7h1.5a.8.8 0 0 1 .8.8v1.4z"/><circle class="a" cx="10.2" cy="15.1" r="1.3"/><circle class="a" cx="15.6" cy="15.1" r="1.3"/></svg></div><span>72</span></div>
+        <div class="size"><div class="s40"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M8 14.3v-3a.9.9 0 0 1 .9-.9h4.6l1.8 1.7h1.5a.8.8 0 0 1 .8.8v1.4z"/><circle class="a" cx="10.2" cy="15.1" r="1.3"/><circle class="a" cx="15.6" cy="15.1" r="1.3"/></svg></div><span>40</span></div>
+        <div class="size"><div class="s24"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M8 14.3v-3a.9.9 0 0 1 .9-.9h4.6l1.8 1.7h1.5a.8.8 0 0 1 .8.8v1.4z"/><circle class="a" cx="10.2" cy="15.1" r="1.3"/><circle class="a" cx="15.6" cy="15.1" r="1.3"/></svg></div><span>24</span></div>
+        <div class="size"><div class="onink"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M8 14.3v-3a.9.9 0 0 1 .9-.9h4.6l1.8 1.7h1.5a.8.8 0 0 1 .8.8v1.4z"/><circle class="a" cx="10.2" cy="15.1" r="1.3"/><circle class="a" cx="15.6" cy="15.1" r="1.3"/></svg></div><span>ink</span></div>
+        <div class="size"><div class="tile"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M8 14.3v-3a.9.9 0 0 1 .9-.9h4.6l1.8 1.7h1.5a.8.8 0 0 1 .8.8v1.4z"/><circle class="a" cx="10.2" cy="15.1" r="1.3"/><circle class="a" cx="15.6" cy="15.1" r="1.3"/></svg></div><span>tile</span></div>
+      </div>
+      <p class="verdict keep">Reads as a vehicle down to 40px. <em>At 24px the bonnet step is
+        about one pixel and starts to close, so it is softer than at 40 but no longer a plain
+        box. On the one-colour tile the wheels merge into the floor, which is why V3 exists.</em></p>
+    </div>
+
+    <!-- V2 -->
+    <div class="cand">
+      <h3>V2. The caravan itself</h3>
+      <p class="why">A caravan, not a van: rounded nose, flat back, one wheel, and a drawbar
+        reaching forward to whatever is towing it. It is a more distinctive silhouette than a
+        van, and it is literally the name.</p>
+      <div class="row">
+        <div class="size"><div class="s72"><svg class="m" viewBox="0 0 24 24" role="img" aria-label="V2 at 72 pixels"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M9.4 14.4v-2.3c0-1.1.9-1.9 2-1.9h5.1c.6 0 1 .4 1 1v3.2z"/><path class="sa" d="M9.4 13.4 7 14.8" stroke-width="1.3"/><circle class="a" cx="13.2" cy="15.2" r="1.35"/></svg></div><span>72</span></div>
+        <div class="size"><div class="s40"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M9.4 14.4v-2.3c0-1.1.9-1.9 2-1.9h5.1c.6 0 1 .4 1 1v3.2z"/><path class="sa" d="M9.4 13.4 7 14.8" stroke-width="1.3"/><circle class="a" cx="13.2" cy="15.2" r="1.35"/></svg></div><span>40</span></div>
+        <div class="size"><div class="s24"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M9.4 14.4v-2.3c0-1.1.9-1.9 2-1.9h5.1c.6 0 1 .4 1 1v3.2z"/><path class="sa" d="M9.4 13.4 7 14.8" stroke-width="1.3"/><circle class="a" cx="13.2" cy="15.2" r="1.35"/></svg></div><span>24</span></div>
+        <div class="size"><div class="onink"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M9.4 14.4v-2.3c0-1.1.9-1.9 2-1.9h5.1c.6 0 1 .4 1 1v3.2z"/><path class="sa" d="M9.4 13.4 7 14.8" stroke-width="1.3"/><circle class="a" cx="13.2" cy="15.2" r="1.35"/></svg></div><span>ink</span></div>
+        <div class="size"><div class="tile"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M9.4 14.4v-2.3c0-1.1.9-1.9 2-1.9h5.1c.6 0 1 .4 1 1v3.2z"/><path class="sa" d="M9.4 13.4 7 14.8" stroke-width="1.3"/><circle class="a" cx="13.2" cy="15.2" r="1.35"/></svg></div><span>24</span></div>
+      </div>
+      <p class="verdict cut-v">Cut. <em>The drawbar is a 1.3px hairline that disappears below
+        40px, and without it this is a box on one wheel. The single wheel also sits dead centre,
+        so at small size it reads as a button with a notch.</em></p>
+    </div>
+
+    <!-- V3 -->
+    <div class="cand">
+      <h3>V3. Cut, not stacked</h3>
+      <p class="why">The same stepped van, but the wheels are cut out of the floor as two arches
+        instead of drawn as separate circles. One shape, so there is nothing to merge.</p>
+      <div class="row">
+        <div class="size"><div class="s72"><svg class="m" viewBox="0 0 24 24" role="img" aria-label="V3 at 72 pixels"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M7.6 15.2v-3.9a1 1 0 0 1 1-1h4.9l2 1.9h1.6a.9.9 0 0 1 .9.9v2.1h-1.3a1.6 1.6 0 0 0-3.2 0h-2.4a1.6 1.6 0 0 0-3.2 0z"/></svg></div><span>72</span></div>
+        <div class="size"><div class="s40"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M7.6 15.2v-3.9a1 1 0 0 1 1-1h4.9l2 1.9h1.6a.9.9 0 0 1 .9.9v2.1h-1.3a1.6 1.6 0 0 0-3.2 0h-2.4a1.6 1.6 0 0 0-3.2 0z"/></svg></div><span>40</span></div>
+        <div class="size"><div class="s24"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M7.6 15.2v-3.9a1 1 0 0 1 1-1h4.9l2 1.9h1.6a.9.9 0 0 1 .9.9v2.1h-1.3a1.6 1.6 0 0 0-3.2 0h-2.4a1.6 1.6 0 0 0-3.2 0z"/></svg></div><span>24</span></div>
+        <div class="size"><div class="s16"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M7.6 15.2v-3.9a1 1 0 0 1 1-1h4.9l2 1.9h1.6a.9.9 0 0 1 .9.9v2.1h-1.3a1.6 1.6 0 0 0-3.2 0h-2.4a1.6 1.6 0 0 0-3.2 0z"/></svg></div><span>16</span></div>
+        <div class="size"><div class="onink"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M7.6 15.2v-3.9a1 1 0 0 1 1-1h4.9l2 1.9h1.6a.9.9 0 0 1 .9.9v2.1h-1.3a1.6 1.6 0 0 0-3.2 0h-2.4a1.6 1.6 0 0 0-3.2 0z"/></svg></div><span>ink</span></div>
+        <div class="size"><div class="tile"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M7.6 15.2v-3.9a1 1 0 0 1 1-1h4.9l2 1.9h1.6a.9.9 0 0 1 .9.9v2.1h-1.3a1.6 1.6 0 0 0-3.2 0h-2.4a1.6 1.6 0 0 0-3.2 0z"/></svg></div><span>tile</span></div>
+      </div>
+      <p class="verdict keep">The strongest of the three. <em>One path, so nothing can merge with
+        anything. The arches read as wheels because the eye fills them in, and the stepped nose
+        survives all the way down. It is the only version that still works on the one-colour
+        tile, which is what an app icon is.</em></p>
+    </div>
+  </section>
+
+  <section class="container sec" aria-labelledby="lock-h" style="padding-block: var(--space-2xl)">
+    <h2 id="lock-h" style="font-size: var(--text-2xl); letter-spacing: -0.02em">V3 locked up</h2>
+    <div class="locks">
+      <div>
+        <div class="lock">
+          <svg class="m" viewBox="0 0 24 24" aria-hidden="true"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M7.6 15.2v-3.9a1 1 0 0 1 1-1h4.9l2 1.9h1.6a.9.9 0 0 1 .9.9v2.1h-1.3a1.6 1.6 0 0 0-3.2 0h-2.4a1.6 1.6 0 0 0-3.2 0z"/></svg>
+          <b>Caravan</b>
+        </div>
+      </div>
+      <div class="onink" style="padding: var(--space-sm) var(--space-md)">
+        <div class="lock">
+          <svg class="m" viewBox="0 0 24 24" aria-hidden="true" style="width:30px;height:30px"><path class="sa" d="M20.6 6.4a9 9 0 1 0 1.2 9.6" stroke-width="2.1"/><path class="b" d="M7.6 15.2v-3.9a1 1 0 0 1 1-1h4.9l2 1.9h1.6a.9.9 0 0 1 .9.9v2.1h-1.3a1.6 1.6 0 0 0-3.2 0h-2.4a1.6 1.6 0 0 0-3.2 0z"/></svg>
+          <b style="color: var(--color-paper)">Caravan</b>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="foot__mark">Caravan marks</div>
+    <div class="foot__links">
+      <a href="logo.html">Round two</a>
+      <a href="brand.html">Round one</a>
+      <a href="index.html">Home</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
