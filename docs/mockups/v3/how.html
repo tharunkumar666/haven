@@ -43,21 +43,21 @@
         <span class="n">01</span>
         <div>
           <h3>Post where you are going</h3>
-          <p>Your route, the date, and when you can leave.</p>
+          <p>Route, date, and your departure window.</p>
         </div>
       </li>
       <li>
         <span class="n">02</span>
         <div>
           <h3>See who overlaps with you</h3>
-          <p>Everyone whose departure window crosses yours, whatever they travel by.</p>
+          <p>Everyone whose window crosses yours.</p>
         </div>
       </li>
       <li>
         <span class="n">03</span>
         <div>
           <h3>Travel together</h3>
-          <p>A group chat, and a note to everyone once you are home.</p>
+          <p>A group chat, and everyone marks when they reach home.</p>
         </div>
       </li>
     </ol>
@@ -65,14 +65,13 @@
 
   <section class="container sec" aria-labelledby="levels">
     <h2 id="levels">It only ever says three things</h2>
-    <p class="lead">The worst case is a quieter sentence, not a louder one.</p>
     <div class="levels">
       <div class="level">
         <h3>Clear</h3>
         <div class="cond cond--clear">
           <span class="cond__pip" aria-hidden="true"></span>
-          Clear at 05:00
-          <span class="cond__read">4 km</span>
+          <span class="cond__level">Clear</span>
+          <span class="cond__text">about 4 km of visibility at 05:00</span>
         </div>
         <p>Nothing to plan around.</p>
       </div>
@@ -80,23 +79,22 @@
         <h3>Heads up</h3>
         <div class="cond cond--watch">
           <span class="cond__pip" aria-hidden="true"></span>
-          Patchy fog around 05:00
-          <span class="cond__read">600 m</span>
+          <span class="cond__level">Heads up</span>
+          <span class="cond__text">patchy fog, roughly 600 m of visibility</span>
         </div>
-        <p>Leave a little early.</p>
+        <p>Leave for the station earlier than you planned.</p>
       </div>
       <div class="level">
         <h3>Poor</h3>
         <div class="cond cond--poor">
           <span class="cond__pip" aria-hidden="true"></span>
-          Dense fog around 05:00
-          <span class="cond__read">150 m</span>
+          <span class="cond__level">Poor</span>
+          <span class="cond__text">dense fog, under 200 m of visibility</span>
         </div>
-        <p>A later train would be easier.</p>
+        <p>Book the station cab now; the train will run late.</p>
       </div>
     </div>
 
-    <div class="shot" data-slot="platform" data-alt="A railway platform early on a winter morning"></div>
   </section>
 
 </main>

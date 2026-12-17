@@ -32,10 +32,10 @@
 <main>
 
   <section class="container hero">
-    <h1>Nobody goes home alone</h1>
-    <p class="lead">Find classmates on your route this winter break.</p>
+    <h1>Find someone on your train home</h1>
+    <p class="lead">From your college, with a fog reading before you leave.</p>
 
-    <form class="search" aria-label="Find trips on your route">
+    <form class="search" aria-label="Post your trip home">
       <div class="search__row">
         <label class="field">
           <span class="field__label">From</span>
@@ -46,53 +46,64 @@
           <span class="field__value">Lucknow</span>
         </label>
         <label class="field">
-          <span class="field__label">Leaving</span>
+          <span class="field__label">Date</span>
           <span class="field__value">22 Dec</span>
         </label>
-        <button class="btn btn--primary" type="button">Search</button>
+        <label class="field">
+          <span class="field__label">Leaving between</span>
+          <span class="field__value">05:00 and 07:00</span>
+        </label>
+        <button class="btn btn--primary" type="button">Post my trip</button>
       </div>
     </form>
+
+    <p class="assure">
+      <span><b>Students only</b>, verified by college email.</span>
+      <span><b>You approve</b> who joins.</span>
+      <span><b>No payments.</b></span>
+    </p>
   </section>
 
   <section class="container board-sec" aria-labelledby="matches">
     <div class="board">
       <div class="board__head">
-        <h2 id="matches">Two going your way</h2>
-        <span>Closest departure first</span>
+        <h2 id="matches">Who else is going</h2>
+        <span>Delhi to Lucknow, Tue 22 Dec</span>
+      </div>
+
+      <div class="board__cond">
+        <div class="cond cond--watch">
+          <span class="cond__pip" aria-hidden="true"></span>
+          <span class="cond__level">Heads up</span>
+          <span class="cond__text">patchy fog around 05:00, roughly 600 m of visibility</span>
+        </div>
       </div>
 
       <a class="trip settle" href="board.html">
         <div>
           <div class="trip__time">05:20</div>
-          <div class="trip__date">Tue 22 Dec</div>
+          <div class="trip__date">to 06:30</div>
         </div>
         <div>
-          <div class="trip__route">Delhi <i>to</i> Lucknow</div>
-          <div class="trip__meta">Train 12004<b>, 2 more can join</b></div>
-          <div class="cond cond--poor">
-            <span class="cond__pip" aria-hidden="true"></span>
-            Poor: dense fog forecast, about 150 m visibility
-          </div>
+          <div class="trip__route">Priya Sharma</div>
+          <div class="trip__meta">IIIT Delhi<b>, train 12004, 2 more can join</b></div>
         </div>
-        <div class="trip__who">Priya, IIIT Delhi</div>
+        <div class="trip__who">Overlaps your window</div>
       </a>
 
       <a class="trip settle" href="board.html">
         <div>
           <div class="trip__time">06:40</div>
-          <div class="trip__date">Tue 22 Dec</div>
+          <div class="trip__date">to 07:30</div>
         </div>
         <div>
-          <div class="trip__route">Delhi <i>to</i> Lucknow</div>
-          <div class="trip__meta">Train 12230<b>, 3 more can join</b></div>
-          <div class="cond cond--watch">
-            <span class="cond__pip" aria-hidden="true"></span>
-            Heads up: patchy fog forecast, about 600 m visibility
-          </div>
+          <div class="trip__route">Arjun Mehta</div>
+          <div class="trip__meta">IIIT Delhi<b>, train 12230, 3 more can join</b></div>
         </div>
-        <div class="trip__who">Arjun, IIIT Delhi</div>
+        <div class="trip__who">Leaves after you</div>
       </a>
     </div>
+
   </section>
 
   <section class="report" id="report">

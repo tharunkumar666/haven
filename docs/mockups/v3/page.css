@@ -76,13 +76,27 @@
 
 /* the search, which is the primary action */
 .search { margin-top: var(--space-xl); border-top: var(--rule-bar) solid var(--color-ink); }
-.search__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr) auto; }
-@media (max-width: 60rem) { .search__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.search__row { display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1fr) auto; }
+@media (max-width: 72rem) { .search__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 @media (max-width: 40rem) { .search__row { grid-template-columns: minmax(0, 1fr); } }
+/* The line that answers the safety question, where it is actually asked */
+.assure { margin-top: var(--space-md); display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-lg);
+  font-size: var(--text-sm); color: var(--color-ink-2); }
+/* inline, not inline-flex: a flex gap would push the comma off its word */
+.assure span { display: inline; }
+.assure b { font-weight: 600; color: var(--color-ink); }
 .field { display: flex; flex-direction: column; gap: var(--space-3xs); padding: var(--space-sm) var(--space-md);
   border-right: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule);
   min-height: 72px; justify-content: center; background: var(--color-paper); }
+/* Right rules by grid position, not source order: when the row wraps, the
+   field at the end of each visual row is the one that must lose its border. */
 .field:last-of-type { border-right: 0; }
+@media (max-width: 72rem) {
+  .field { border-right: var(--rule-hair) solid var(--color-rule); }
+  .field:nth-of-type(2n) { border-right: 0; }
+}
+@media (max-width: 40rem) { .field, .field:nth-of-type(2n) { border-right: 0; } }
 .field__label { font-size: var(--text-xs); color: var(--color-muted); }
 .field__value { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg);
   line-height: 1.2; }
@@ -116,14 +130,38 @@
 .trip__who { font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
 @media (max-width: 40rem) { .trip__who { display: none; } }
 
-/* ---------- condition ---------- */
-.cond { display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-xs);
-  font-size: var(--text-sm); font-weight: 600; }
-.cond__pip { width: 8px; height: 8px; flex: none; }
-.cond__read { margin-left: auto; color: var(--color-muted); font-variant-numeric: tabular-nums; }
-.cond--clear { color: var(--cond-clear); } .cond--clear .cond__pip { background: var(--cond-clear); }
-.cond--watch { color: var(--cond-watch); } .cond--watch .cond__pip { background: var(--cond-watch); }
-.cond--poor { color: var(--cond-poor); } .cond--poor .cond__pip { background: var(--cond-poor); }
+/* ---------- condition ----------
+   Colour lives on the pip and the level word only. Tinting the whole sentence
+   is the form-validation idiom, which is what made the worst level read as an
+   error. The sentence stays ink, so nothing on the board shouts. */
+.cond { display: flex; align-items: baseline; gap: var(--space-xs); flex-wrap: wrap;
+  margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-ink-2);
+  line-height: 1.45; }
+.cond__pip { width: 8px; height: 8px; flex: none; align-self: center;
+  border: 1.5px solid transparent; }
+.cond__level { font-weight: 600; }
+.cond__text { font-variant-numeric: tabular-nums; }
+
+/* The pip differs by shape as well as hue, so it survives colour blindness
+   and a monochrome print. */
+.cond--clear .cond__pip { background: var(--cond-clear); border-radius: 50%; }
+.cond--clear .cond__level { color: var(--cond-clear); }
+.cond--watch .cond__pip { background: var(--cond-watch); border-radius: 0; }
+.cond--watch .cond__level { color: var(--cond-watch); }
+.cond--poor .cond__pip { background: var(--cond-poor); border-radius: 0;
+  transform: rotate(45deg); }
+.cond--poor .cond__level { color: var(--cond-poor); }
+/* The normal state for most rows: the check has not run yet. */
+.cond--pending .cond__pip { background: none; border-color: var(--color-muted); border-radius: 50%; }
+.cond--pending { color: var(--color-muted); }
+
+/* One route-level reading above the board, not one per row. The condition
+   belongs to the route and the morning, not to each person on it. */
+.board__cond { padding-block: var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule); }
+.board__cond .cond { margin-top: 0; }
+.board__note { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted);
+  max-width: 56ch; }
 
 /* ---------- the field band: the signature ---------- */
 .report { background: var(--color-field); color: var(--color-accent-ink);
@@ -198,7 +236,7 @@
   stroke-linecap: round; stroke-linejoin: round; }
 .tabs .count { position: absolute; transform: translate(14px, -10px);
   background: var(--color-accent); color: var(--color-accent-ink);
-  font-size: 11px; font-weight: 600; min-width: 17px; height: 17px; padding: 0 4px;
+  font-size: 11px; font-weight: 600; min-width: 17px; height: 17px; padding: 0 var(--space-2xs);
   display: grid; place-items: center; font-variant-numeric: tabular-nums; }
 
 /* a chat row, which is not a trip row and should not look like one */
@@ -209,7 +247,7 @@
 .chat__faces { display: flex; }
 .chat__face { width: 34px; height: 34px; display: grid; place-items: center;
   background: var(--color-paper-3); color: var(--color-ink-2);
-  font-size: var(--text-sm); font-weight: 600; margin-left: -10px;
+  font-size: var(--text-sm); font-weight: 600; margin-left: calc(var(--space-sm) * -1);
   box-shadow: 0 0 0 2px var(--color-paper); }
 .chat__face:first-child { margin-left: 0; }
 .chat__route { font-weight: 600; font-size: var(--text-md);
