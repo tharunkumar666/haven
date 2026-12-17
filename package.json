@@ -1,0 +1,25 @@
+{
+  "name": "saath-home",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Travel-buddy matching and fog alerts for students going home for winter break",
+  "workspaces": [
+    "shared",
+    "web"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace web",
+    "build": "npm run build --workspace web",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  }
+}
