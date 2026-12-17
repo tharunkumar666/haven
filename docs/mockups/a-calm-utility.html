@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saath Home — Direction A: Calm Utility</title>
+<style>
+  :root{
+    --primary:#1E3A8A; --primary-weak:#EEF2FF;
+    --accent:#F59E0B; --accent-weak:#FEF3C7;
+    --severe:#DC2626; --severe-weak:#FEE2E2;
+    --warn:#D97706; --clear:#16A34A;
+    --ink:#0F172A; --muted:#64748B; --line:#E2E8F0; --surface:#F8FAFC; --card:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+       background:#EDF1F7;color:var(--ink);padding:40px 20px;-webkit-font-smoothing:antialiased}
+  .page-head{max-width:1200px;margin:0 auto 32px}
+  .page-head h1{font-size:22px;font-weight:700;letter-spacing:-.02em}
+  .page-head p{color:var(--muted);font-size:14px;margin-top:6px;max-width:60ch;line-height:1.6}
+  .tag{display:inline-block;background:var(--primary);color:#fff;font-size:11px;font-weight:700;
+       letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+  .rail{max-width:1200px;margin:0 auto;display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+  .frame{width:340px}
+  .frame > .label{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;text-align:center}
+  .phone{background:var(--surface);border:1px solid #CBD5E1;border-radius:26px;overflow:hidden;
+         box-shadow:0 12px 32px rgba(15,23,42,.13);height:680px;display:flex;flex-direction:column}
+  .status{height:26px;background:var(--card);display:flex;align-items:center;justify-content:space-between;
+          padding:0 16px;font-size:10px;color:var(--muted);border-bottom:1px solid var(--line)}
+  .top{background:var(--card);padding:14px 16px;border-bottom:1px solid var(--line)}
+  .top h2{font-size:17px;font-weight:700;letter-spacing:-.01em}
+  .top .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .body{flex:1;overflow:hidden;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .route{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;letter-spacing:-.01em}
+  .route .arrow{color:var(--muted);font-weight:400}
+  .meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-top:5px;flex-wrap:wrap}
+  .dot{width:3px;height:3px;border-radius:50%;background:#CBD5E1;display:inline-block}
+
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;
+         padding:4px 9px;border-radius:999px;border:1px solid transparent}
+  .badge.severe{background:var(--severe-weak);color:var(--severe);border-color:#FECACA}
+  .badge.clear{background:#DCFCE7;color:#15803D;border-color:#BBF7D0}
+  .badge.none{background:#F1F5F9;color:var(--muted);border-color:var(--line)}
+
+  .people{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:11px;border-top:1px solid var(--line)}
+  .avs{display:flex}
+  .av{width:25px;height:25px;border-radius:50%;background:var(--primary);color:#fff;font-size:10.5px;
+      font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--card);margin-left:-7px}
+  .av:first-child{margin-left:0}
+  .av.g2{background:#7C3AED}.av.g3{background:#0891B2}
+  .seats{font-size:12px;color:var(--muted)}
+  .btn{margin-left:auto;background:var(--accent);color:#231200;border:none;border-radius:8px;
+       padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn.ghost{background:transparent;color:var(--primary);border:1px solid var(--line)}
+
+  .section-label{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+
+  .alert{border-radius:12px;padding:13px 14px;background:var(--severe-weak);border:1px solid #FECACA}
+  .alert .hd{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--severe);font-size:14px}
+  .alert p{font-size:12.5px;color:#7F1D1D;margin-top:6px;line-height:1.5}
+  .alert .stats{display:flex;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid #FECACA}
+  .stat .k{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:#B91C1C;font-weight:600}
+  .stat .v{font-size:15px;font-weight:700;color:#7F1D1D;margin-top:1px}
+
+  .msg{display:flex;gap:8px;margin-bottom:9px}
+  .msg .bub{background:var(--card);border:1px solid var(--line);border-radius:10px;border-top-left-radius:3px;
+            padding:7px 10px;font-size:12.5px;max-width:78%;line-height:1.45}
+  .msg.me{flex-direction:row-reverse}
+  .msg.me .bub{background:var(--primary);color:#fff;border-color:var(--primary);
+               border-top-left-radius:10px;border-top-right-radius:3px}
+  .msg .who{font-size:10.5px;color:var(--muted);font-weight:600;margin-bottom:3px}
+  .sysmsg{text-align:center;font-size:11px;color:var(--severe);background:var(--severe-weak);
+          border-radius:999px;padding:5px 12px;margin:8px auto;font-weight:600;display:inline-block}
+
+  .composer{background:var(--card);border-top:1px solid var(--line);padding:9px 12px;display:flex;gap:8px;align-items:center}
+  .composer .inp{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:999px;
+                 padding:8px 13px;font-size:12.5px;color:#94A3B8}
+  .send{width:32px;height:32px;border-radius:50%;background:var(--primary);display:flex;
+        align-items:center;justify-content:center;color:#fff;font-size:13px}
+
+  .nav{background:var(--card);border-top:1px solid var(--line);display:flex;padding:7px 4px 9px}
+  .nav div{flex:1;text-align:center;font-size:9.5px;color:var(--muted);font-weight:600}
+  .nav div.on{color:var(--primary)}
+  .nav .ic{font-size:16px;display:block;margin-bottom:2px}
+  .nav .post .ic{background:var(--accent);color:#231200;width:34px;height:34px;border-radius:50%;
+                 display:flex;align-items:center;justify-content:center;margin:-12px auto 2px;font-size:18px;
+                 box-shadow:0 3px 8px rgba(245,158,11,.4)}
+
+  .filter{display:flex;gap:7px;overflow:hidden}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px;
+        font-size:11.5px;color:var(--muted);white-space:nowrap;font-weight:500}
+  .chip.on{background:var(--primary-weak);border-color:#C7D2FE;color:var(--primary);font-weight:600}
+  .match{font-size:11.5px;color:var(--accent);font-weight:700;margin-top:7px}
+  .mine{border-color:#C7D2FE;background:linear-gradient(0deg,var(--primary-weak),var(--primary-weak)),var(--card)}
+  .mine-tag{font-size:10px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.06em}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <span class="tag">Direction A</span>
+  <h1>Calm utility</h1>
+  <p>Clean, familiar, card-based. Deep winter blue with amber for actions on people. The nearest thing to a standard product UI — quickest to build, lowest risk, and it reads as trustworthy rather than exciting. The fog alert is clearly present but sits inside the layout rather than dominating it.</p>
+</div>
+
+<div class="rail">
+
+  <!-- HOME -->
+  <div class="frame">
+    <div class="label">Home · your trips</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>▮▮▮ ⌁</span></div>
+      <div class="top">
+        <h2>Going home, Tharun?</h2>
+        <div class="sub">Your trip leaves in 5 days</div>
+      </div>
+      <div class="body">
+        <div class="section-label">Your trips</div>
+
+        <div class="card">
+          <div class="route">Delhi <span class="arrow">→</span> Lucknow</div>
+          <div class="meta">
+            <span>Tue 22 Dec</span><span class="dot"></span>
+            <span>05:00–07:00</span><span class="dot"></span>
+            <span>🚆 Train</span>
+          </div>
+          <div style="margin-top:10px"><span class="badge severe">⚠ Dense fog expected</span></div>
+          <div class="people">
+            <div class="avs"><div class="av">P</div><div class="av g2">A</div></div>
+            <span class="seats">2 of 4 going</span>
+            <button class="btn ghost">Open</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="route">Delhi <span class="arrow">→</span> Jaipur</div>
+          <div class="meta">
+            <span>Sat 27 Dec</span><span class="dot"></span>
+            <span>14:00–16:00</span><span class="dot"></span>
+            <span>🚌 Bus</span>
+          </div>
+          <div style="margin-top:10px"><span class="badge none">Weather check at 11:00</span></div>
+          <div class="people">
+            <div class="avs"><div class="av g3">T</div></div>
+            <span class="seats">Looking for company</span>
+            <button class="btn ghost">Open</button>
+          </div>
+        </div>
+      </div>
+      <div class="nav">
+        <div class="on"><span class="ic">⌂</span>Home</div>
+        <div><span class="ic">⌕</span>Search</div>
+        <div class="post"><span class="ic">+</span>Post</div>
+        <div><span class="ic">✦</span>Assistant</div>
+        <div><span class="ic">◍</span>Profile</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="frame">
+    <div class="label">Find travel buddies</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>▮▮▮ ⌁</span></div>
+      <div class="top">
+        <h2>Delhi → Lucknow</h2>
+        <div class="sub">Tue 22 Dec · 05:00–07:00</div>
+      </div>
+      <div class="body">
+        <div class="filter">
+          <span class="chip on">All modes</span>
+          <span class="chip">🚆 Train</span>
+          <span class="chip">🚗 Cab</span>
+          <span class="chip">🚌 Bus</span>
+        </div>
+
+        <div class="card mine">
+          <span class="mine-tag">Your trip</span>
+          <div class="route" style="margin-top:4px">Delhi <span class="arrow">→</span> Lucknow</div>
+          <div class="meta"><span>05:00–07:00</span><span class="dot"></span><span>🚆 Train</span></div>
+        </div>
+
+        <div class="section-label">2 going your way</div>
+
+        <div class="card">
+          <div class="route" style="font-size:15px">Priya Sharma</div>
+          <div class="meta"><span>IIIT Delhi · 2nd year</span></div>
+          <div class="match">Leaves 20 min after you</div>
+          <div class="meta" style="margin-top:6px">
+            <span>🚆 Train</span><span class="dot"></span><span>05:20</span><span class="dot"></span>
+            <span>2 seats left</span>
+          </div>
+          <div class="people">
+            <span class="badge severe">⚠ Fog</span>
+            <button class="btn">Request to join</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="route" style="font-size:15px">Arjun Mehta</div>
+          <div class="meta"><span>IIIT Delhi · final year</span></div>
+          <div class="match">Leaves 45 min before you</div>
+          <div class="meta" style="margin-top:6px">
+            <span>🚗 Cab</span><span class="dot"></span><span>04:15</span><span class="dot"></span>
+            <span>3 seats left</span>
+          </div>
+          <div class="people">
+            <span class="badge severe">⚠ Fog</span>
+            <button class="btn">Request to join</button>
+          </div>
+        </div>
+      </div>
+      <div class="nav">
+        <div><span class="ic">⌂</span>Home</div>
+        <div class="on"><span class="ic">⌕</span>Search</div>
+        <div class="post"><span class="ic">+</span>Post</div>
+        <div><span class="ic">✦</span>Assistant</div>
+        <div><span class="ic">◍</span>Profile</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRIP -->
+  <div class="frame">
+    <div class="label">Trip · alert + chat</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>▮▮▮ ⌁</span></div>
+      <div class="top">
+        <h2>Delhi → Lucknow</h2>
+        <div class="sub">Tue 22 Dec · 05:00–07:00 · 🚆 Train</div>
+      </div>
+      <div class="body" style="gap:10px">
+        <div class="alert">
+          <div class="hd">⚠ Dense fog at departure</div>
+          <p>Visibility near 150 m around 05:00. Trains and roads are likely delayed — consider leaving later.</p>
+          <div class="stats">
+            <div class="stat"><div class="k">Visibility</div><div class="v">150 m</div></div>
+            <div class="stat"><div class="k">Temp</div><div class="v">6 °C</div></div>
+            <div class="stat"><div class="k">Checked</div><div class="v">02:00</div></div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="avs"><div class="av">P</div><div class="av g2">A</div></div>
+          <span class="seats">Priya, Arjun</span>
+          <button class="btn ghost" style="margin-left:auto">Run check now</button>
+        </div>
+
+        <div style="flex:1;overflow:hidden;padding-top:4px">
+          <div style="text-align:center"><span class="sysmsg">⚠ Dense fog alert sent to the group</span></div>
+          <div class="msg">
+            <div><div class="who">Priya</div><div class="bub">Should we push to the 7:10 instead?</div></div>
+          </div>
+          <div class="msg me"><div class="bub">Works for me. Booking now.</div></div>
+          <div class="msg">
+            <div><div class="who">Arjun</div><div class="bub">Same. I'll share the cab to the station.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="composer">
+        <div class="inp">Message the group…</div>
+        <div class="send">↑</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
