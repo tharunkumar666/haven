@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marks and names</title>
+<meta name="description" content="Six logo marks and five name options, each shown large and at nav size.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="page.css">
+<style>
+  .specimens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xl);
+    margin-top: var(--space-xl); }
+  @media (max-width: 60rem) { .specimens { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 40rem) { .specimens { grid-template-columns: minmax(0, 1fr); } }
+  .spec { border-top: var(--rule-bar) solid var(--color-ink); padding-top: var(--space-md); }
+  .spec__big { height: 110px; display: grid; place-items: center; background: var(--color-paper-2); }
+  .spec__big svg { width: 68px; height: 68px; }
+  .spec__row { display: flex; align-items: center; gap: var(--space-md); margin-top: var(--space-sm);
+    padding-block: var(--space-xs); }
+  .spec__row svg { width: 24px; height: 24px; flex: none; }
+  .spec__row span { font-weight: 600; font-size: var(--text-md); }
+  .spec__dark { background: var(--color-ink); padding: var(--space-xs) var(--space-sm);
+    display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-2xs); }
+  .spec__dark svg { width: 22px; height: 22px; }
+  .spec__dark span { color: var(--color-paper); font-weight: 600; font-size: var(--text-sm); }
+  .spec__dark .ink { stroke: var(--color-paper); }
+  .spec h3 { font-family: var(--font-body); font-weight: 600; font-size: var(--text-md);
+    margin-top: var(--space-sm); }
+  .spec p { font-size: var(--text-sm); color: var(--color-ink-2); margin-top: var(--space-2xs); max-width: 40ch; }
+  .spec .verdict { font-size: var(--text-sm); font-weight: 600; margin-top: var(--space-xs); }
+  .spec .yes { color: var(--cond-clear); }
+  .spec .no { color: var(--cond-poor); }
+  .spec .maybe { color: var(--cond-watch); }
+
+  .ink { stroke: var(--color-ink); fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .blue { stroke: var(--color-accent); fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .inkf { fill: var(--color-ink); stroke: none; }
+  .bluef { fill: var(--color-accent); stroke: none; }
+
+  .names { margin-top: var(--space-xl); }
+  .name { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: var(--space-xl);
+    border-top: var(--rule-bar) solid var(--color-ink); padding-block: var(--space-lg); align-items: start; }
+  @media (max-width: 48rem) { .name { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); } }
+  .name__lockup { display: flex; align-items: center; gap: var(--space-xs); }
+  .name__lockup svg { width: 30px; height: 30px; flex: none; }
+  .name__lockup b { font-weight: 600; font-size: var(--text-xl); letter-spacing: -0.02em; }
+  .name__say { font-size: var(--text-sm); color: var(--color-muted); margin-top: var(--space-2xs); }
+  .name p { font-size: var(--text-md); color: var(--color-ink-2); max-width: 56ch; }
+  .name .verdict { font-size: var(--text-sm); font-weight: 600; margin-top: var(--space-xs); }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav__in">
+    <a class="nav__mark" href="index.html">
+      <svg class="mark" viewBox="0 0 26 26" role="img" aria-label="Saath Home">
+        <path class="mark__a" d="M3 5c6.5 0 7.5 8 10 8h10"/>
+        <path class="mark__b" d="M3 21c6.5 0 7.5-8 10-8h10"/>
+      </svg>
+      <span>Saath Home</span>
+    </a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="board.html">Your trips</a>
+      <a href="how.html">How it works</a>
+    </nav>
+    <a class="btn btn--primary btn--small" href="board.html">Post a trip</a>
+  </div>
+</header>
+
+<main>
+
+  <section class="container hero hero--inner">
+    <h1>Marks and names</h1>
+    <p class="lead">Six marks, each shown large, at nav size, and reversed on ink. Then five
+      names. Pick one of each, or mix.</p>
+  </section>
+
+  <section class="container sec" aria-labelledby="marks-h" style="padding-top: var(--space-2xl)">
+    <h2 id="marks-h">The marks</h2>
+    <p class="lead">A mark for this product has one job: survive at 24px in a nav bar and on an
+      app icon. Anything that needs 60px to read is out.</p>
+
+    <div class="specimens">
+
+      <!-- A -->
+      <div class="spec">
+        <div class="spec__big">
+          <svg viewBox="0 0 26 26" role="img" aria-label="Mark A">
+            <path class="ink" d="M3 5c6.5 0 7.5 8 10 8h10"/>
+            <path class="blue" d="M3 21c6.5 0 7.5-8 10-8h10"/>
+          </svg>
+        </div>
+        <div class="spec__row">
+          <svg viewBox="0 0 26 26" aria-hidden="true"><path class="ink" d="M3 5c6.5 0 7.5 8 10 8h10"/><path class="blue" d="M3 21c6.5 0 7.5-8 10-8h10"/></svg>
+          <span>Saath Home</span>
+        </div>
+        <div class="spec__dark">
+          <svg viewBox="0 0 26 26" aria-hidden="true"><path class="ink" d="M3 5c6.5 0 7.5 8 10 8h10"/><path class="blue" d="M3 21c6.5 0 7.5-8 10-8h10"/></svg>
+          <span>Saath Home</span>
+        </div>
+        <h3>A. Converge</h3>
+        <p>Two routes meeting and continuing as one.</p>
+        <div class="verdict no">This is the one in the nav now, and you are right that it reads
+          as something else. At small size it collapses into a wifi arc.</div>
+      </div>
+
+      <!-- B -->
+      <div class="spec">
+        <div class="spec__big">
+          <svg viewBox="0 0 26 26" role="img" aria-label="Mark B">
+            <path class="ink" d="M2 18h22"/>
+            <circle class="inkf" cx="9" cy="10" r="3.6"/>
+            <circle class="bluef" cx="18.5" cy="10" r="3.6"/>
+          </svg>
+        </div>
+        <div class="spec__row">
+          <svg viewBox="0 0 26 26" aria-hidden="true"><path class="ink" d="M2 18h22"/><circle class="inkf" cx="9" cy="10" r="3.6"/><circle class="bluef" cx="18.5" cy="10" r="3.6"/></svg>
+          <span>Saath Home</span>
+        </div>
+        <div class="spec__dark">
+          <svg viewBox="0 0 26 26" aria-hidden="true"><path class="ink" d="M2 18h22"/><circle class="inkf" cx="9" cy="10" r="3.6" fill="currentColor" style="fill:var(--color-paper)"/><circle class="bluef" cx="18.5" cy="10" r="3.6"/></svg>
+          <span>Saath Home</span>
+        </div>
+        <h3>B. Two on a platform</h3>
+        <p>Two people standing on one line. The line is the platform edge and the route.</p>
+        <div class="verdict yes">Holds at 24px. The clearest statement of the product: two, together,
+          on one journey.</div>
+      </div>
+
+      <!-- C -->
+      <div class="spec">
+        <div class="spec__big">
+          <svg viewBox="0 0 26 26" role="img" aria-label="Mark C">
+            <path class="ink" d="M3 8h20"/>
+            <path class="ink" d="M3 8v13"/>
+            <path class="ink" d="M23 8v13"/>
+            <path class="blue" d="M8 21h10"/>
+          </svg>
+        </div>
+        <div class="spec__row">
+          <svg viewBox="0 0 26 26" aria-hidden="true"><path class="ink" d="M3 8h20"/><path class="ink" d="M3 8v13"/><path class="ink" d="M23 8v13"/><path class="blue" d="M8 21h10"/></svg>
+          <span>Saath Home</span>
+        </div>
+        <div class="spec__dark">
+          <svg viewBox="0 0 26 26" aria-hidden="true"><path class="ink" d="M3 8h20"/><path class="ink" d="M3 8v13"/><path class="ink" d="M23 8v13"/><path class="blue" d="M8 21h10"/></svg>
+          <span>Saath Home</span>
+        </div>
+        <h3>C. Canopy</h3>
+        <p>A station canopy over a platform. Pure place, no people.</p>
+        <div class="verdict maybe">Station-native and distinctive, but it reads as a doorway or a
+          goalpost as much as a canopy.</div>
+      </div>
+
+      <!-- D -->
+      <div class="spec">
+        <div class="spec__big">
+          <svg viewBox="0 0 26 26" role="img" aria-label="Mark D">
+            <rect class="ink" x="3" y="5" width="20" height="6" rx="3"/>
+            <rect class="blue" x="3" y="15" width="20" height="6" rx="3"/>
+          </svg>
+        </div>
+        <div class="spec__row">
+          <svg viewBox="0 0 26 26" aria-hidden="true"><rect class="ink" x="3" y="5" width="20" height="6" rx="3"/><rect class="blue" x="3" y="15" width="20" height="6" rx="3"/></svg>
+          <span>Saath Home</span>
+        </div>
+        <div class="spec__dark">
+          <svg viewBox="0 0 26 26" aria-hidden="true"><rect class="ink" x="3" y="5" width="20" height="6" rx="3"/><rect class="blue" x="3" y="15" width="20" height="6" rx="3"/></svg>
+          <span>Saath Home</span>
+        </div>
+        <h3>D. Two berths</h3>
+        <p>Upper and lower berth, the most familiar object in Indian train travel.</p>
+        <div class="verdict yes">Very legible small and unmistakably Indian Railways. Risk: at a
+          glance it can read as a menu icon or a sandwich.</div>
+      </div>
+
+      <!-- E -->
+      <div class="spec">
+        <div class="spec__big">
+          <svg viewBox="0 0 26 26" role="img" aria-label="Mark E">
+            <path class="ink" d="M4 6l7 7-7 7"/>
+            <path class="blue" d="M14 6l7 7-7 7"/>
+          </svg>
+        </div>
+        <div class="spec__row">
+          <svg viewBox="0 0 26 26" aria-hidden="true"><path class="ink" d="M4 6l7 7-7 7"/><path class="blue" d="M14 6l7 7-7 7"/></svg>
+          <span>Saath Home</span>
+        </div>
+        <div class="spec__dark">
+          <svg viewBox="0 0 26 26" aria-hidden="true"><path class="ink" d="M4 6l7 7-7 7"/><path class="blue" d="M14 6l7 7-7 7"/></svg>
+          <span>Saath Home</span>
+        </div>
+        <h3>E. Same way</h3>
+        <p>Two chevrons pointing the same way, one behind the other.</p>
+        <div class="verdict no">Legible, but a double chevron means fast forward or next to almost
+          everyone. It is a UI control, not a brand.</div>
+      </div>
+
+      <!-- F -->
+      <div class="spec">
+        <div class="spec__big">
+          <svg viewBox="0 0 26 26" role="img" aria-label="Mark F">
+            <path class="ink" d="M4 20h18"/>
+            <path class="blue" d="M4 12h18"/>
+            <path class="blue" d="M8 7h10" opacity="0.45"/>
+          </svg>
+        </div>
+        <div class="spec__row">
+          <svg viewBox="0 0 26 26" aria-hidden="true"><path class="ink" d="M4 20h18"/><path class="blue" d="M4 12h18"/><path class="blue" d="M8 7h10" opacity="0.45"/></svg>
+          <span>Saath Home</span>
+        </div>
+        <div class="spec__dark">
+          <svg viewBox="0 0 26 26" aria-hidden="true"><path class="ink" d="M4 20h18"/><path class="blue" d="M4 12h18"/><path class="blue" d="M8 7h10" opacity="0.45"/></svg>
+          <span>Saath Home</span>
+        </div>
+        <h3>F. Fog band</h3>
+        <p>A route with the fog thinning above it.</p>
+        <div class="verdict no">Three stacked lines is a menu icon everywhere else. The fading top
+          stroke also dies on a dark background.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="container sec" aria-labelledby="names-h">
+    <h2 id="names-h">The names</h2>
+    <p class="lead">Shown with mark B. A student who does not speak Hindi has to be able to say it
+      and guess what it does.</p>
+
+    <div class="names">
+
+      <div class="name">
+        <div>
+          <div class="name__lockup">
+            <svg viewBox="0 0 26 26" aria-hidden="true"><path class="ink" d="M2 18h22"/><circle class="inkf" cx="9" cy="10" r="3.6"/><circle class="bluef" cx="18.5" cy="10" r="3.6"/></svg>
+            <b>Saath Home</b>
+          </div>
+          <div class="name__say">saath, rhymes with "cart"</div>
+        </div>
+        <div>
+          <p>The current name. Saath means together, so it reads as "together home".</p>
+          <div class="verdict no">Two languages in two words, and neither half is doing full work.
+            A student outside the Hindi belt cannot say it or guess it.</div>
+        </div>
+      </div>
+
+      <div class="name">
+        <div>
+          <div class="name__lockup">
+            <svg viewBox="0 0 26 26" aria-hidden="true"><path class="ink" d="M2 18h22"/><circle class="inkf" cx="9" cy="10" r="3.6"/><circle class="bluef" cx="18.5" cy="10" r="3.6"/></svg>
+            <b>Saathi</b>
+          </div>
+          <div class="name__say">saa-thee</div>
+        </div>
+        <div>
+          <p>Companion. One word, and it names the thing the product gives you rather than
+            describing the journey.</p>
+          <div class="verdict yes">My pick. Shorter, says the product in one word, and widely
+            understood well beyond the Hindi belt.</div>
+        </div>
+      </div>
+
+      <div class="name">
+        <div>
+          <div class="name__lockup">
+            <svg viewBox="0 0 26 26" aria-hidden="true"><path class="ink" d="M2 18h22"/><circle class="inkf" cx="9" cy="10" r="3.6"/><circle class="bluef" cx="18.5" cy="10" r="3.6"/></svg>
+            <b>Sahyatri</b>
+          </div>
+          <div class="name__say">sah-yaa-tree</div>
+        </div>
+        <div>
+          <p>Fellow traveller, literally. The most precise word for exactly what this product
+            finds you.</p>
+          <div class="verdict maybe">Exactly right in meaning, but formal and Sanskritic, and
+            three syllables students are unlikely to shorten affectionately.</div>
+        </div>
+      </div>
+
+      <div class="name">
+        <div>
+          <div class="name__lockup">
+            <svg viewBox="0 0 26 26" aria-hidden="true"><path class="ink" d="M2 18h22"/><circle class="inkf" cx="9" cy="10" r="3.6"/><circle class="bluef" cx="18.5" cy="10" r="3.6"/></svg>
+            <b>Humsafar</b>
+          </div>
+          <div class="name__say">hum-sa-far</div>
+        </div>
+        <div>
+          <p>Fellow traveller, the warm everyday word for it.</p>
+          <div class="verdict no">Indian Railways already runs Humsafar Express trains. On a train
+            product the collision is immediate and not worth the fight.</div>
+        </div>
+      </div>
+
+      <div class="name">
+        <div>
+          <div class="name__lockup">
+            <svg viewBox="0 0 26 26" aria-hidden="true"><path class="ink" d="M2 18h22"/><circle class="inkf" cx="9" cy="10" r="3.6"/><circle class="bluef" cx="18.5" cy="10" r="3.6"/></svg>
+            <b>Platform</b>
+          </div>
+          <div class="name__say">as in the station</div>
+        </div>
+        <div>
+          <p>English, station-native, and the exact place two students meet at 5am.</p>
+          <div class="verdict maybe">Lovely double meaning, but "platform" is the most overloaded
+            word in software and impossible to search for.</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="foot__mark">Marks and names</div>
+    <div class="foot__links">
+      <a href="index.html">Home</a>
+      <a href="board.html">Your trips</a>
+      <a href="how.html">How it works</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

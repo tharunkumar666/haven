@@ -31,8 +31,16 @@
   background: var(--color-paper); border-bottom: var(--rule-bar) solid var(--color-ink);
 }
 .nav__in { display: flex; align-items: center; gap: var(--space-lg); min-height: 64px; }
-.nav__mark { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg);
+/* The mark: two lines converging into one. Saath means together, and the shape
+   is also a route. Reads at 20px; the wordmark drops away on small screens. */
+.nav__mark { display: inline-flex; align-items: center; gap: var(--space-xs);
+  font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg);
   letter-spacing: -0.01em; white-space: nowrap; text-decoration: none; }
+.mark { width: 26px; height: 26px; flex: none; }
+.mark__a { stroke: var(--color-ink); }
+.mark__b { stroke: var(--color-accent); }
+.mark path { fill: none; stroke-width: 2.4; stroke-linecap: round; }
+@media (max-width: 30rem) { .nav__mark span { display: none; } }
 .nav__links { display: flex; gap: var(--space-lg); margin-left: auto; font-size: var(--text-sm); }
 .nav__links a { white-space: nowrap; }
 @media (max-width: 48rem) { .nav__links { display: none; } .nav__in { justify-content: space-between; } }
@@ -158,6 +166,72 @@
   outline: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent); outline-offset: -1px;
   display: grid; place-items: center; }
 .shot p { font-size: var(--text-sm); color: var(--color-muted); text-align: center; max-width: 34ch; padding: var(--space-md); }
+
+/* ---------- app shell ----------
+   The app home is not the landing page. It has its own sections, reached from a
+   bottom bar on a phone and a top row on a wider screen. No hamburger: this is a
+   four-day-old product and nothing should be hidden behind a menu. */
+.app { padding-bottom: 88px; }
+@media (min-width: 48rem) { .app { padding-bottom: 0; } }
+
+.sections { display: flex; gap: var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule);
+  overflow-x: auto; }
+.sections a { padding-block: var(--space-sm); font-size: var(--text-md); color: var(--color-muted);
+  text-decoration: none; white-space: nowrap; border-bottom: var(--rule-bar) solid transparent;
+  margin-bottom: -1px; transition: color var(--dur-micro) var(--ease-out); }
+.sections a:hover { color: var(--color-ink); }
+.sections a[aria-current="page"] { color: var(--color-ink); font-weight: 600;
+  border-bottom-color: var(--color-accent); }
+.sections .tally { color: var(--color-muted); font-variant-numeric: tabular-nums; font-weight: 400; }
+
+/* bottom bar, phones only */
+.tabs { position: fixed; inset: auto 0 0 0; z-index: var(--z-sticky);
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--color-paper); border-top: var(--rule-bar) solid var(--color-ink);
+  padding-bottom: env(safe-area-inset-bottom); }
+@media (min-width: 48rem) { .tabs { display: none; } }
+.tabs a { display: flex; flex-direction: column; align-items: center; gap: var(--space-3xs);
+  padding-block: var(--space-xs) var(--space-sm); font-size: var(--text-xs);
+  color: var(--color-muted); text-decoration: none; min-height: 56px; justify-content: center; }
+.tabs a[aria-current="page"] { color: var(--color-accent); font-weight: 600; }
+.tabs svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; }
+.tabs .count { position: absolute; transform: translate(14px, -10px);
+  background: var(--color-accent); color: var(--color-accent-ink);
+  font-size: 11px; font-weight: 600; min-width: 17px; height: 17px; padding: 0 4px;
+  display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+
+/* a chat row, which is not a trip row and should not look like one */
+.chat { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-md);
+  align-items: center; padding-block: var(--space-md);
+  border-bottom: var(--rule-hair) solid var(--color-rule); text-decoration: none; width: 100%; }
+.chat:hover .chat__route { color: var(--color-accent); }
+.chat__faces { display: flex; }
+.chat__face { width: 34px; height: 34px; display: grid; place-items: center;
+  background: var(--color-paper-3); color: var(--color-ink-2);
+  font-size: var(--text-sm); font-weight: 600; margin-left: -10px;
+  box-shadow: 0 0 0 2px var(--color-paper); }
+.chat__face:first-child { margin-left: 0; }
+.chat__route { font-weight: 600; font-size: var(--text-md);
+  transition: color var(--dur-micro) var(--ease-out); }
+.chat__last { font-size: var(--text-sm); color: var(--color-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat__when { font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap;
+  font-variant-numeric: tabular-nums; }
+.chat--unread .chat__last { color: var(--color-ink); font-weight: 600; }
+
+/* a request is a decision, so it carries its buttons */
+.req { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-md);
+  padding-block: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.req__who { font-weight: 600; }
+.req__at { font-size: var(--text-sm); color: var(--color-muted); }
+.req__note { font-size: var(--text-sm); color: var(--color-ink-2); margin-top: var(--space-2xs); }
+.req__acts { display: flex; gap: var(--space-xs); margin-top: var(--space-sm); }
+
+.empty { padding-block: var(--space-2xl); max-width: 42ch; }
+.empty h3 { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg); }
+.empty p { font-size: var(--text-md); color: var(--color-ink-2); margin-top: var(--space-2xs); }
+.empty .btn { margin-top: var(--space-md); }
 
 /* ---------- footer ---------- */
 .foot { border-top: var(--rule-bar) solid var(--color-ink); padding-block: var(--space-xl); }
