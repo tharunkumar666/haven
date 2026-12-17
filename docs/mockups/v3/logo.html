@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saathi logo system</title>
+<meta name="description" content="Twelve refined marks for Saathi, each shown at 72, 32 and 24px, reversed on ink, and on a cobalt app tile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="page.css">
+<style>
+  /* Specimen grid. Fixed cell widths so every mark's 24px sits in one column:
+     comparing them any other way is flattery. No fonts are loaded here, so the
+     wordmark renders in the body stack's fallback. */
+  .legend { font-size: var(--text-sm); color: var(--color-ink-2); max-width: 60ch;
+    margin-top: var(--space-md); }
+
+  .row { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    gap: var(--space-xl); align-items: start;
+    border-top: var(--rule-bar) solid var(--color-ink); padding-block: var(--space-lg); }
+  @media (max-width: 60rem) { .row { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); } }
+  .row h3 { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg); }
+  .row p { font-size: var(--text-sm); color: var(--color-ink-2); max-width: 46ch;
+    margin-top: var(--space-2xs); }
+  .row .verdict { font-size: var(--text-sm); font-weight: 600; margin-top: var(--space-xs); }
+  .verdict--keep { color: var(--color-success); }
+  .verdict--drop { color: var(--color-error); }
+
+  .strip { display: grid; grid-template-columns: 72px 32px 24px 56px 48px;
+    gap: var(--space-lg); align-items: end; }
+  @media (max-width: 40rem) { .strip { gap: var(--space-md); } }
+  .cell { display: grid; justify-items: start; gap: var(--space-2xs); }
+  .cell > span { font-size: var(--text-xs); color: var(--color-muted);
+    font-variant-numeric: tabular-nums; }
+  .m { flex: none; }
+  .m--72 { width: 72px; height: 72px; }
+  .m--48 { width: 48px; height: 48px; }
+  .m--32 { width: 32px; height: 32px; }
+  .m--24 { width: 24px; height: 24px; }
+
+  /* Every mark draws in --mark-a and --mark-b. Each context reassigns them;
+     class selectors cannot reach inside a <use> instance, inherited custom
+     properties can. */
+  .row, .lock, .sprite { --mark-a: var(--color-ink); --mark-b: var(--color-accent); }
+  .rev { background: var(--color-ink); color: var(--color-paper);
+    padding: var(--space-xs); --mark-a: var(--color-paper); }
+  .tile { background: var(--color-accent); border-radius: 22%;
+    display: grid; place-items: center;
+    --mark-a: var(--color-accent-ink); --mark-b: var(--color-accent-ink); }
+  .tile .m { width: 30px; height: 30px; }
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  /* Lockups */
+  .locks { display: grid; grid-template-columns: repeat(3, minmax(0, auto));
+    gap: var(--space-2xl); margin-top: var(--space-xl); justify-content: start; align-items: end; }
+  @media (max-width: 48rem) { .locks { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); } }
+  .lock { display: grid; gap: var(--space-sm); justify-items: start; }
+  .lock__h { display: flex; align-items: center; gap: var(--space-xs); }
+  .lock__v { display: grid; justify-items: center; gap: var(--space-xs); }
+  .word { font-family: var(--font-body); font-weight: 600; font-size: var(--text-xl);
+    letter-spacing: -0.02em; line-height: 1; }
+  .lock > figcaption { font-size: var(--text-xs); color: var(--color-muted); }
+
+  a:focus-visible, .skip:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs>
+
+  <!-- Two on a platform -->
+  <symbol id="m-p1" viewBox="0 0 24 24">
+    <path d="M2 18h20" fill="none" stroke="var(--mark-a)" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="9" cy="13" r="3" fill="var(--mark-a)"/>
+    <circle cx="17" cy="13" r="3" fill="var(--mark-b)"/>
+  </symbol>
+  <symbol id="m-p2" viewBox="0 0 24 24">
+    <path d="M2 18h20" fill="none" stroke="var(--mark-a)" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="9" cy="13" r="3" fill="var(--mark-a)"/>
+    <circle cx="17" cy="13" r="3" fill="none" stroke="var(--mark-b)" stroke-width="2"/>
+  </symbol>
+  <symbol id="m-p3" viewBox="0 0 24 24">
+    <path d="M3 20h18" fill="none" stroke="var(--mark-a)" stroke-width="2"/>
+    <circle cx="8" cy="12" r="4" fill="var(--mark-a)"/>
+    <circle cx="17" cy="12" r="4" fill="var(--mark-b)"/>
+  </symbol>
+  <symbol id="m-p4" viewBox="0 0 24 24">
+    <path d="M2 18h20" fill="none" stroke="var(--mark-b)" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="9" cy="13" r="3" fill="var(--mark-a)"/>
+    <circle cx="17" cy="13" r="3" fill="var(--mark-a)"/>
+  </symbol>
+
+  <!-- Two berths -->
+  <symbol id="m-b1" viewBox="0 0 24 24">
+    <rect x="3" y="5" width="18" height="5" rx="2.5" fill="var(--mark-a)"/>
+    <rect x="3" y="14" width="18" height="5" rx="2.5" fill="var(--mark-b)"/>
+  </symbol>
+  <symbol id="m-b2" viewBox="0 0 24 24">
+    <rect x="3" y="5" width="12" height="5" rx="1" fill="var(--mark-a)"/>
+    <rect x="3" y="14" width="18" height="5" rx="1" fill="var(--mark-b)"/>
+  </symbol>
+  <symbol id="m-b3" viewBox="0 0 24 24">
+    <rect x="4" y="5" width="16" height="6" rx="3" fill="none" stroke="var(--mark-a)" stroke-width="2"/>
+    <rect x="4" y="13" width="16" height="6" rx="3" fill="none" stroke="var(--mark-b)" stroke-width="2"/>
+  </symbol>
+  <symbol id="m-b4" viewBox="0 0 24 24">
+    <rect x="4" y="4" width="16" height="6" rx="3" fill="none" stroke="var(--mark-a)" stroke-width="2"/>
+    <rect x="3" y="14" width="18" height="6" rx="3" fill="var(--mark-b)"/>
+  </symbol>
+
+  <!-- The ladder -->
+  <symbol id="m-l1" viewBox="0 0 24 24">
+    <path d="M7 3v18M17 3v18" fill="none" stroke="var(--mark-a)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M7 9h10" fill="none" stroke="var(--mark-b)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M7 15h10" fill="none" stroke="var(--mark-a)" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="m-l2" viewBox="0 0 24 24">
+    <path d="M6 4v16M18 4v16" fill="none" stroke="var(--mark-a)" stroke-width="2"/>
+    <path d="M6 12h12" fill="none" stroke="var(--mark-b)" stroke-width="2"/>
+  </symbol>
+
+  <!-- Chai at five -->
+  <symbol id="m-k1" viewBox="0 0 24 24">
+    <path d="M2 21h20" fill="none" stroke="var(--mark-a)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M3 8h8l-1 10H4Z" fill="var(--mark-a)"/>
+    <path d="M13 8h8l-1 10h-6Z" fill="var(--mark-b)"/>
+  </symbol>
+  <symbol id="m-k2" viewBox="0 0 24 24">
+    <path d="M2 21h20" fill="none" stroke="var(--mark-a)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M4 9h7l-1 9H5Z" fill="none" stroke="var(--mark-a)" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M14 9h7l-1 9h-5Z" fill="var(--mark-b)"/>
+  </symbol>
+
+</defs></svg>
+
+<header class="nav">
+  <div class="container nav__in">
+    <a class="nav__mark" href="index.html">
+      <svg class="m m--24" viewBox="0 0 24 24" role="img" aria-label="Saathi"
+        style="--mark-a: var(--color-ink); --mark-b: var(--color-accent)"><use href="#m-p1"/></svg>
+      <span>Saathi</span>
+    </a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="brand.html">First round</a>
+      <a href="index.html">Home</a>
+    </nav>
+    <a class="btn btn--primary btn--small" href="brand.html">Round one</a>
+  </div>
+</header>
+
+<main>
+
+  <section class="container hero hero--inner">
+    <h1>A mark for Saathi</h1>
+    <p class="lead">Two survivors pushed further, two new directions, all judged at 24px.</p>
+    <p class="legend">Every row runs 72, 32 and 24px, then reversed on ink, then a 48px app tile.
+      The tile draws in one colour, so it doubles as the monochrome test. Cobalt dims on ink, so
+      the reversed cell is the unkind one.</p>
+  </section>
+
+  <section class="container sec" aria-labelledby="platform-h" style="padding-block: var(--space-2xl)">
+    <h2 id="platform-h">Two on a platform</h2>
+
+    <div class="row">
+      <div>
+        <h3>P1. Even</h3>
+        <p>Two equal dots sitting on one platform edge, the second in cobalt.</p>
+        <div class="verdict verdict--keep">Survives 24px. The dots stay round and the line stays a line.</div>
+      </div>
+      <div class="strip">
+        <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p1"/></svg><span>72</span></div>
+        <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p1"/></svg><span>32</span></div>
+        <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p1"/></svg><span>24</span></div>
+        <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p1"/></svg></div><span>ink</span></div>
+        <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p1"/></svg></div><span>tile</span></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <h3>P2. Companion</h3>
+        <p>One dot filled, one drawn: you, and the classmate you have yet to meet.</p>
+        <div class="verdict verdict--drop">Fails at 24px. The ring fills in and becomes a second filled dot.</div>
+      </div>
+      <div class="strip">
+        <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p2"/></svg><span>72</span></div>
+        <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p2"/></svg><span>32</span></div>
+        <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p2"/></svg><span>24</span></div>
+        <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p2"/></svg></div><span>ink</span></div>
+        <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p2"/></svg></div><span>tile</span></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <h3>P3. Close</h3>
+        <p>Heavier dots, nearly touching, on a square-cut edge. Shoulder to shoulder.</p>
+        <div class="verdict verdict--keep">Survives 24px, and is the loudest of the four on a tile.</div>
+      </div>
+      <div class="strip">
+        <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p3"/></svg><span>72</span></div>
+        <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p3"/></svg><span>32</span></div>
+        <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p3"/></svg><span>24</span></div>
+        <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p3"/></svg></div><span>ink</span></div>
+        <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p3"/></svg></div><span>tile</span></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <h3>P4. Cobalt edge</h3>
+        <p>Both students in ink; the cobalt is the route they are standing on.</p>
+        <div class="verdict verdict--keep">Survives 24px and reverses best, because the ink pair carries the shape.</div>
+      </div>
+      <div class="strip">
+        <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p4"/></svg><span>72</span></div>
+        <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p4"/></svg><span>32</span></div>
+        <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p4"/></svg><span>24</span></div>
+        <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p4"/></svg></div><span>ink</span></div>
+        <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p4"/></svg></div><span>tile</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container sec" aria-labelledby="berth-h" style="padding-block: 0 var(--space-2xl)">
+    <h2 id="berth-h">Two berths</h2>
+
+    <div class="row">
+      <div>
+        <h3>B1. Equal</h3>
+        <p>Upper and lower berth, the same pill twice, cobalt below.</p>
+        <div class="verdict verdict--drop">Survives 24px, but two equal bars is a menu icon. Out on meaning.</div>
+      </div>
+      <div class="strip">
+        <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b1"/></svg><span>72</span></div>
+        <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b1"/></svg><span>32</span></div>
+        <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b1"/></svg><span>24</span></div>
+        <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b1"/></svg></div><span>ink</span></div>
+        <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b1"/></svg></div><span>tile</span></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <h3>B2. Offset</h3>
+        <p>Berths of unequal length, cut square: the side berth above the full one.</p>
+        <div class="verdict verdict--keep">Survives 24px, and the unequal lengths are what stop it reading as a menu.</div>
+      </div>
+      <div class="strip">
+        <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b2"/></svg><span>72</span></div>
+        <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b2"/></svg><span>32</span></div>
+        <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b2"/></svg><span>24</span></div>
+        <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b2"/></svg></div><span>ink</span></div>
+        <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b2"/></svg></div><span>tile</span></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <h3>B3. Drawn</h3>
+        <p>The same two berths stroked rather than filled, to lighten the block.</p>
+        <div class="verdict verdict--drop">Fails at 24px. Both counters close and it becomes two fat bars again.</div>
+      </div>
+      <div class="strip">
+        <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b3"/></svg><span>72</span></div>
+        <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b3"/></svg><span>32</span></div>
+        <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b3"/></svg><span>24</span></div>
+        <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b3"/></svg></div><span>ink</span></div>
+        <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b3"/></svg></div><span>tile</span></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <h3>B4. One taken</h3>
+        <p>Lower berth filled, upper still open. A seat kept for someone.</p>
+        <div class="verdict verdict--drop">Fails at 24px. The open berth thickens until both berths look filled.</div>
+      </div>
+      <div class="strip">
+        <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b4"/></svg><span>72</span></div>
+        <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b4"/></svg><span>32</span></div>
+        <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b4"/></svg><span>24</span></div>
+        <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b4"/></svg></div><span>ink</span></div>
+        <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b4"/></svg></div><span>tile</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container sec" aria-labelledby="new-h" style="padding-block: 0 var(--space-2xl)">
+    <h2 id="new-h">Two new directions</h2>
+    <p class="legend">The ladder you climb to the upper berth, and the two clay cups you hold while
+      the 5am train is called.</p>
+
+    <div class="row">
+      <div>
+        <h3>L1. The ladder</h3>
+        <p>The sleeper-coach ladder: two rails, two rungs, the upper rung in cobalt.</p>
+        <div class="verdict verdict--drop">Fails at 24px, and before that it reads as a grille or a hash.</div>
+      </div>
+      <div class="strip">
+        <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-l1"/></svg><span>72</span></div>
+        <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-l1"/></svg><span>32</span></div>
+        <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-l1"/></svg><span>24</span></div>
+        <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-l1"/></svg></div><span>ink</span></div>
+        <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-l1"/></svg></div><span>tile</span></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <h3>L2. One rung</h3>
+        <p>Two rails held together by a single rung: parallel journeys, one trip.</p>
+        <div class="verdict verdict--drop">Legible at 24px, but it is a capital H. Out.</div>
+      </div>
+      <div class="strip">
+        <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-l2"/></svg><span>72</span></div>
+        <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-l2"/></svg><span>32</span></div>
+        <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-l2"/></svg><span>24</span></div>
+        <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-l2"/></svg></div><span>ink</span></div>
+        <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-l2"/></svg></div><span>tile</span></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <h3>K1. Chai at five</h3>
+        <p>Two kulhads side by side on the platform edge, one in cobalt.</p>
+        <div class="verdict verdict--keep">Holds at 24px as two tapered shapes, which is the problem: it says tea stall.</div>
+      </div>
+      <div class="strip">
+        <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-k1"/></svg><span>72</span></div>
+        <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-k1"/></svg><span>32</span></div>
+        <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-k1"/></svg><span>24</span></div>
+        <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-k1"/></svg></div><span>ink</span></div>
+        <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-k1"/></svg></div><span>tile</span></div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <h3>K2. One poured</h3>
+        <p>One cup drawn, one filled: the second chai bought for whoever turns up.</p>
+        <div class="verdict verdict--drop">Fails at 24px. The drawn cup silts up and both cups go solid.</div>
+      </div>
+      <div class="strip">
+        <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-k2"/></svg><span>72</span></div>
+        <div class="cell"><svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-k2"/></svg><span>32</span></div>
+        <div class="cell"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-k2"/></svg><span>24</span></div>
+        <div class="cell"><div class="rev"><svg class="m m--24" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-k2"/></svg></div><span>ink</span></div>
+        <div class="cell"><div class="tile m--48"><svg class="m" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-k2"/></svg></div><span>tile</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container sec" aria-labelledby="lock-h" style="padding-block: 0 var(--space-2xl)">
+    <h2 id="lock-h">The lockup</h2>
+    <p class="legend">P4 with the wordmark, set in Barlow 600 to match the rest of the system.</p>
+
+    <div class="locks">
+      <figure class="lock">
+        <div class="lock__h">
+          <svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p4"/></svg>
+          <span class="word">Saathi</span>
+        </div>
+        <figcaption>Horizontal</figcaption>
+      </figure>
+      <figure class="lock">
+        <div class="lock__v">
+          <svg class="m m--48" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p4"/></svg>
+          <span class="word">Saathi</span>
+        </div>
+        <figcaption>Stacked</figcaption>
+      </figure>
+      <figure class="lock">
+        <svg class="m m--48" viewBox="0 0 24 24" role="img" aria-label="Saathi"><use href="#m-p4"/></svg>
+        <figcaption>Mark only</figcaption>
+      </figure>
+    </div>
+
+    <div class="locks">
+      <figure class="lock">
+        <div class="lock__h">
+          <svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p4"/></svg>
+          <span class="word">Sahyatri</span>
+        </div>
+        <figcaption>The alternative name, same mark</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="container sec" aria-labelledby="pick-h" style="padding-block: 0 var(--space-3xl)">
+    <h2 id="pick-h">The pick</h2>
+    <p class="legend">P4. Cobalt edge. Two students in ink standing on a cobalt platform edge: it is
+      the only variant where the shape still carries the whole idea once the colour is gone, which
+      is what a 24px nav, a reversed footer and a one-colour app tile all demand. It is also the
+      least like anything a ride-hailing brand would draw, because nothing in it moves, points or
+      arrives.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="foot__mark">Saathi logo system</div>
+    <div class="foot__links">
+      <a href="brand.html">First round</a>
+      <a href="index.html">Home</a>
+      <a href="how.html">How it works</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
