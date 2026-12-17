@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="page.css">
 <style>
   /* Specimen grid. Fixed cell widths so every mark's 24px sits in one column:
-     comparing them any other way is flattery. No fonts are loaded here, so the
-     wordmark renders in the body stack's fallback. */
+     comparing them any other way is flattery. The coloured clause in a verdict
+     answers the 24px question only; the cut or keep follows it in ink. */
   .legend { font-size: var(--text-sm); color: var(--color-ink-2); max-width: 60ch;
     margin-top: var(--space-md); }
 
@@ -23,12 +23,14 @@
   .row h3 { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg); }
   .row p { font-size: var(--text-sm); color: var(--color-ink-2); max-width: 46ch;
     margin-top: var(--space-2xs); }
-  .row .verdict { font-size: var(--text-sm); font-weight: 600; margin-top: var(--space-xs); }
+  .row .verdict { font-size: var(--text-sm); margin-top: var(--space-xs); color: var(--color-ink);
+    max-width: 46ch; }
+  .verdict b { font-weight: 600; }
   .verdict--keep { color: var(--color-success); }
   .verdict--drop { color: var(--color-error); }
 
   .strip { display: grid; grid-template-columns: 72px 32px 24px 56px 48px;
-    gap: var(--space-lg); align-items: end; }
+    gap: var(--space-xl); align-items: end; }
   @media (max-width: 40rem) { .strip { gap: var(--space-md); } }
   .cell { display: grid; justify-items: start; gap: var(--space-2xs); }
   .cell > span { font-size: var(--text-xs); color: var(--color-muted);
@@ -53,7 +55,7 @@
 
   /* Lockups */
   .locks { display: grid; grid-template-columns: repeat(3, minmax(0, auto));
-    gap: var(--space-2xl); margin-top: var(--space-xl); justify-content: start; align-items: end; }
+    gap: var(--space-xl); margin-top: var(--space-xl); justify-content: start; align-items: end; }
   @media (max-width: 48rem) { .locks { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); } }
   .lock { display: grid; gap: var(--space-sm); justify-items: start; }
   .lock__h { display: flex; align-items: center; gap: var(--space-xs); }
@@ -166,7 +168,7 @@
       <div>
         <h3>P1. Even</h3>
         <p>Two equal dots sitting on one platform edge, the second in cobalt.</p>
-        <div class="verdict verdict--keep">Survives 24px. The dots stay round and the line stays a line.</div>
+        <div class="verdict"><b class="verdict--keep">Holds at 24px.</b> Kept. The dots stay round, the edge stays an edge, and the cobalt dot is still a solid 6px of brand colour in a nav.</div>
       </div>
       <div class="strip">
         <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p1"/></svg><span>72</span></div>
@@ -181,7 +183,7 @@
       <div>
         <h3>P2. Companion</h3>
         <p>One dot filled, one drawn: you, and the classmate you have yet to meet.</p>
-        <div class="verdict verdict--drop">Fails at 24px. The ring fills in and becomes a second filled dot.</div>
+        <div class="verdict"><b class="verdict--keep">Holds at 24px, counter and all.</b> Cut on meaning: a filled dot beside a ring is a radio button, one selected and one not.</div>
       </div>
       <div class="strip">
         <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p2"/></svg><span>72</span></div>
@@ -196,7 +198,7 @@
       <div>
         <h3>P3. Close</h3>
         <p>Heavier dots, nearly touching, on a square-cut edge. Shoulder to shoulder.</p>
-        <div class="verdict verdict--keep">Survives 24px, and is the loudest of the four on a tile.</div>
+        <div class="verdict"><b class="verdict--keep">Holds at 24px.</b> Cut: at that size the dots sit a pixel apart and fuse into one lozenge, and the square-cut edge is heavier than the product.</div>
       </div>
       <div class="strip">
         <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p3"/></svg><span>72</span></div>
@@ -211,7 +213,7 @@
       <div>
         <h3>P4. Cobalt edge</h3>
         <p>Both students in ink; the cobalt is the route they are standing on.</p>
-        <div class="verdict verdict--keep">Survives 24px and reverses best, because the ink pair carries the shape.</div>
+        <div class="verdict"><b class="verdict--keep">Holds at 24px.</b> Cut: the cobalt thins to a 2px rule under two black dots, which is an active-tab underline, not a platform.</div>
       </div>
       <div class="strip">
         <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p4"/></svg><span>72</span></div>
@@ -230,7 +232,7 @@
       <div>
         <h3>B1. Equal</h3>
         <p>Upper and lower berth, the same pill twice, cobalt below.</p>
-        <div class="verdict verdict--drop">Survives 24px, but two equal bars is a menu icon. Out on meaning.</div>
+        <div class="verdict"><b class="verdict--keep">Holds at 24px.</b> Cut: two equal bars over a gap is the menu icon, in every app on the phone.</div>
       </div>
       <div class="strip">
         <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b1"/></svg><span>72</span></div>
@@ -245,7 +247,7 @@
       <div>
         <h3>B2. Offset</h3>
         <p>Berths of unequal length, cut square: the side berth above the full one.</p>
-        <div class="verdict verdict--keep">Survives 24px, and the unequal lengths are what stop it reading as a menu.</div>
+        <div class="verdict"><b class="verdict--keep">Holds at 24px.</b> The berth that survives: unequal lengths and square ends are what stop it reading as a menu.</div>
       </div>
       <div class="strip">
         <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b2"/></svg><span>72</span></div>
@@ -260,7 +262,7 @@
       <div>
         <h3>B3. Drawn</h3>
         <p>The same two berths stroked rather than filled, to lighten the block.</p>
-        <div class="verdict verdict--drop">Fails at 24px. Both counters close and it becomes two fat bars again.</div>
+        <div class="verdict"><b class="verdict--keep">Holds at 24px, counters open.</b> Cut: two stacked rings read as a figure 8, and on the tile that is all they are.</div>
       </div>
       <div class="strip">
         <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b3"/></svg><span>72</span></div>
@@ -275,7 +277,7 @@
       <div>
         <h3>B4. One taken</h3>
         <p>Lower berth filled, upper still open. A seat kept for someone.</p>
-        <div class="verdict verdict--drop">Fails at 24px. The open berth thickens until both berths look filled.</div>
+        <div class="verdict"><b class="verdict--keep">Holds at 24px, open berth and all.</b> Cut: open above filled is a toggle, and the berth story needs a caption to land.</div>
       </div>
       <div class="strip">
         <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-b4"/></svg><span>72</span></div>
@@ -296,7 +298,7 @@
       <div>
         <h3>L1. The ladder</h3>
         <p>The sleeper-coach ladder: two rails, two rungs, the upper rung in cobalt.</p>
-        <div class="verdict verdict--drop">Fails at 24px, and before that it reads as a grille or a hash.</div>
+        <div class="verdict"><b class="verdict--drop">Fails at 24px.</b> The rungs crowd until the middle silts up, and before that it is a grille.</div>
       </div>
       <div class="strip">
         <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-l1"/></svg><span>72</span></div>
@@ -311,7 +313,7 @@
       <div>
         <h3>L2. One rung</h3>
         <p>Two rails held together by a single rung: parallel journeys, one trip.</p>
-        <div class="verdict verdict--drop">Legible at 24px, but it is a capital H. Out.</div>
+        <div class="verdict"><b class="verdict--keep">Holds at 24px.</b> Cut: it is a capital H. Nothing else.</div>
       </div>
       <div class="strip">
         <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-l2"/></svg><span>72</span></div>
@@ -326,7 +328,7 @@
       <div>
         <h3>K1. Chai at five</h3>
         <p>Two kulhads side by side on the platform edge, one in cobalt.</p>
-        <div class="verdict verdict--keep">Holds at 24px as two tapered shapes, which is the problem: it says tea stall.</div>
+        <div class="verdict"><b class="verdict--drop">Loses it at 24px.</b> The taper flattens and two bins stand on a line. It also says tea stall, not travel.</div>
       </div>
       <div class="strip">
         <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-k1"/></svg><span>72</span></div>
@@ -341,7 +343,7 @@
       <div>
         <h3>K2. One poured</h3>
         <p>One cup drawn, one filled: the second chai bought for whoever turns up.</p>
-        <div class="verdict verdict--drop">Fails at 24px. The drawn cup silts up and both cups go solid.</div>
+        <div class="verdict"><b class="verdict--keep">Holds at 24px, barely.</b> Cut: the same tea stall, and the drawn cup is one pixel of counter away from the filled one.</div>
       </div>
       <div class="strip">
         <div class="cell"><svg class="m m--72" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-k2"/></svg><span>72</span></div>
@@ -355,25 +357,25 @@
 
   <section class="container sec" aria-labelledby="lock-h" style="padding-block: 0 var(--space-2xl)">
     <h2 id="lock-h">The lockup</h2>
-    <p class="legend">P4 with the wordmark, set in Barlow 600 to match the rest of the system.</p>
+    <p class="legend">P1 with the wordmark, set in Barlow 600 to match the rest of the system.</p>
 
     <div class="locks">
       <figure class="lock">
         <div class="lock__h">
-          <svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p4"/></svg>
+          <svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p1"/></svg>
           <span class="word">Saathi</span>
         </div>
         <figcaption>Horizontal</figcaption>
       </figure>
       <figure class="lock">
         <div class="lock__v">
-          <svg class="m m--48" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p4"/></svg>
+          <svg class="m m--48" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p1"/></svg>
           <span class="word">Saathi</span>
         </div>
         <figcaption>Stacked</figcaption>
       </figure>
       <figure class="lock">
-        <svg class="m m--48" viewBox="0 0 24 24" role="img" aria-label="Saathi"><use href="#m-p4"/></svg>
+        <svg class="m m--48" viewBox="0 0 24 24" role="img" aria-label="Saathi"><use href="#m-p1"/></svg>
         <figcaption>Mark only</figcaption>
       </figure>
     </div>
@@ -381,7 +383,7 @@
     <div class="locks">
       <figure class="lock">
         <div class="lock__h">
-          <svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p4"/></svg>
+          <svg class="m m--32" viewBox="0 0 24 24" aria-hidden="true"><use href="#m-p1"/></svg>
           <span class="word">Sahyatri</span>
         </div>
         <figcaption>The alternative name, same mark</figcaption>
@@ -391,11 +393,11 @@
 
   <section class="container sec" aria-labelledby="pick-h" style="padding-block: 0 var(--space-3xl)">
     <h2 id="pick-h">The pick</h2>
-    <p class="legend">P4. Cobalt edge. Two students in ink standing on a cobalt platform edge: it is
-      the only variant where the shape still carries the whole idea once the colour is gone, which
-      is what a 24px nav, a reversed footer and a one-colour app tile all demand. It is also the
-      least like anything a ride-hailing brand would draw, because nothing in it moves, points or
-      arrives.</p>
+    <p class="legend">P1. Even. Two students waiting on one platform edge, the second one in cobalt,
+      because finding you that second person is the entire product and three primitives say it at
+      24px, reversed on ink, and collapsed to a single colour. P4 is the same idea with the colour
+      moved to the edge, and that is what rules it out: at 24px its cobalt is a 2px rule under two
+      black dots, which every phone already reads as the underline on a selected tab.</p>
   </section>
 
 </main>
