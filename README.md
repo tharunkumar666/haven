@@ -71,6 +71,7 @@ Copy `.env.example` to `.env.local` and fill it in. **Never commit `.env`.**
 Required disclosure under the hackathon rules ("You can use AI coding tools. List the ones you used in your writeup."):
 
 - **Claude (Anthropic)**, via Claude Code — architecture and planning, rules research, AWS and Cloudflare setup, and code written during the event.
+- **GitHub Spec-Kit** (`specify` CLI) — spec-driven development workflow: specification, planning, task breakdown and implementation loop.
 
 ## Licence
 

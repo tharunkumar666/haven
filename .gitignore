@@ -3,6 +3,11 @@
 # passing an old project off as new. Delete it; do not git add -f it.
 sv/
 
+# Claude Code local settings can hold credentials or auth tokens.
+# The spec-kit skills under .claude/skills/ are shared and stay tracked.
+.claude/settings.local.json
+.claude/*.local.json
+
 # Secrets — never commit these
 .env
 .env.*
