@@ -1,3 +1,8 @@
+# Reference clone of the old SaathVerse project (Mar-Apr 2026).
+# MUST NEVER be committed here: hackathon rules disqualify a team for
+# passing an old project off as new. Delete it; do not git add -f it.
+sv/
+
 # Secrets — never commit these
 .env
 .env.*
