@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Saath Home works</title>
+<meta name="description" content="Post your route, see who overlaps with you, and travel together. Saath Home checks the weather at both ends before you leave.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav__in">
+    <a class="nav__mark" href="index.html">Saath Home</a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="board.html">Your trips</a>
+      <a href="how.html">How it works</a>
+    </nav>
+    <a class="btn btn--primary btn--small" href="board.html">Post a trip</a>
+  </div>
+</header>
+
+<main>
+
+  <section class="container hero hero--inner">
+    <h1>Three steps to a travel buddy</h1>
+    <p class="lead">Posting a trip takes about twenty seconds.</p>
+  </section>
+
+  <section class="container sec" aria-labelledby="steps-h">
+    <h2 class="visually-hidden" id="steps-h">The steps</h2>
+    <ol class="steps">
+      <li>
+        <span class="n">01</span>
+        <div>
+          <h3>Post where you are going</h3>
+          <p>Your route, the date, and when you can leave.</p>
+        </div>
+      </li>
+      <li>
+        <span class="n">02</span>
+        <div>
+          <h3>See who overlaps with you</h3>
+          <p>Everyone whose departure window crosses yours, whatever they travel by.</p>
+        </div>
+      </li>
+      <li>
+        <span class="n">03</span>
+        <div>
+          <h3>Travel together</h3>
+          <p>A group chat, and a note to everyone once you are home.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="container sec" aria-labelledby="levels">
+    <h2 id="levels">It only ever says three things</h2>
+    <p class="lead">The worst case is a quieter sentence, not a louder one.</p>
+    <div class="levels">
+      <div class="level">
+        <h3>Clear</h3>
+        <div class="cond cond--clear">
+          <span class="cond__pip" aria-hidden="true"></span>
+          Clear at 05:00
+          <span class="cond__read">4 km</span>
+        </div>
+        <p>Nothing to plan around.</p>
+      </div>
+      <div class="level">
+        <h3>Heads up</h3>
+        <div class="cond cond--watch">
+          <span class="cond__pip" aria-hidden="true"></span>
+          Patchy fog around 05:00
+          <span class="cond__read">600 m</span>
+        </div>
+        <p>Leave a little early.</p>
+      </div>
+      <div class="level">
+        <h3>Poor</h3>
+        <div class="cond cond--poor">
+          <span class="cond__pip" aria-hidden="true"></span>
+          Dense fog around 05:00
+          <span class="cond__read">150 m</span>
+        </div>
+        <p>A later train would be easier.</p>
+      </div>
+    </div>
+
+    <div class="shot" data-slot="platform" data-alt="A railway platform early on a winter morning">
+      <p>A platform at dawn, or your own screenshot. The photo library had nothing
+        for an Indian station, so this stays a slot.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="foot__mark">Saath Home</div>
+    <div class="foot__links">
+      <a href="index.html">Home</a>
+      <a href="board.html">Your trips</a>
+      <span>Students only, verified by college email</span>
+    </div>
+  </div>
+</footer>
+
+<script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
+</body>
+</html>

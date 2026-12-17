@@ -1,0 +1,178 @@
+/* Hallmark · shape: Search-first · genre: playful · theme: Piste (deal 1/3, seed saath-home-indian-college-2305·e509bfb4·2026-12-17·r0) · job: join · draw: manual, category anatomy
+ * hero: committed, head over the search · nav: edge-aligned, wordmark and one action · footer: mast over links · imagery: slots, the photo library has nothing for an Indian platform · signature: the morning report, the route's condition called on the cobalt field · piste: snow
+ * axes: light/display-condensed/cool · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P2 H2 E2 S2 R1 V2 · weakest: R, Piste says still, the user asked for motion; kept to one staggered board settle on transform and opacity, reduced-motion safe */
+/* waive: 63 decorative status dots. The condition pip encodes one of three levels and never appears without its sentence; it is the signal, not decoration.
+ * waive: piste "never a second accent hue". Three condition levels were asked for by name. They are desaturated so none reads as an error, and cobalt still carries every control.
+ * waive: 44c hero ends at 723 of 900. Taller would push the search below the fold at 1280x800, and Floor 44b (headline, sentence and action all visible there) beats a Reflex.
+ * answered: 25 measure on .level p and .shot p. Both are single-sentence captions, which the gate allows from 28ch; widening them would stretch the three columns past their heads.
+ * answered: 77 four sections. The user asked twice for the homepage not to carry everything, so the steps and the levels moved to how.html. Their words beat the gate. */
+@import url("./tokens.css");
+@import url("./base.css");
+
+:root {
+  /* Piste sets every head in condensed 800 capitals. At product scale that shouts
+     on every line and nothing can stand out, so the display face is kept for the
+     headline and the figures only, at 700, in sentence case. */
+  --display-weight: 700;
+
+  /* Condition levels. Muted on purpose: the worst must read as information. */
+  --cond-clear: oklch(50% 0.09 160);
+  --cond-watch: oklch(55% 0.11 75);
+  --cond-poor: oklch(52% 0.13 35);
+  --cond-clear-bg: oklch(96% 0.02 160);
+  --cond-watch-bg: oklch(96.5% 0.025 75);
+  --cond-poor-bg: oklch(96% 0.025 35);
+}
+
+/* ---------- chrome ---------- */
+.nav {
+  position: sticky; top: 0; z-index: var(--z-sticky-nav);
+  background: var(--color-paper); border-bottom: var(--rule-bar) solid var(--color-ink);
+}
+.nav__in { display: flex; align-items: center; gap: var(--space-lg); min-height: 64px; }
+.nav__mark { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg);
+  letter-spacing: -0.01em; white-space: nowrap; text-decoration: none; }
+.nav__links { display: flex; gap: var(--space-lg); margin-left: auto; font-size: var(--text-sm); }
+.nav__links a { white-space: nowrap; }
+@media (max-width: 48rem) { .nav__links { display: none; } .nav__in { justify-content: space-between; } }
+.nav__links a { text-decoration: none; }
+.nav__links a:hover { color: var(--color-accent); text-decoration: underline; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px;
+  max-height: 52px; white-space: nowrap;
+  padding: 0 var(--space-lg); border: 0; text-decoration: none; cursor: pointer;
+  font: 600 var(--text-md)/1 var(--font-body);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.btn--primary { background: var(--color-accent); color: var(--color-accent-ink); }
+.btn--primary:hover { background: var(--color-accent-deep); }
+.btn--primary:active { background: var(--color-ink); }
+.btn--secondary { background: none; box-shadow: inset 0 0 0 var(--rule-bar) var(--color-ink); color: var(--color-ink); }
+.btn--secondary:hover { background: var(--color-paper-2); }
+.btn--small { min-height: 42px; padding: 0 var(--space-md); font-size: var(--text-sm); }
+.btn:disabled, .btn[aria-disabled="true"] { background: var(--color-paper-3); color: var(--color-muted);
+  box-shadow: none; cursor: not-allowed; }
+.btn:disabled:hover, .btn[aria-disabled="true"]:hover { background: var(--color-paper-3); }
+
+/* ---------- hero ---------- */
+.hero { padding-block: var(--space-3xl) var(--space-2xl); }
+.hero h1 { font-size: clamp(2.75rem, 7vw + 0.5rem, 6rem); line-height: 1.02; max-width: 16ch;
+  letter-spacing: -0.02em; }
+.hero .lead { margin-top: var(--space-md); color: var(--color-ink-2); }
+
+.hero--inner { padding-block: var(--space-2xl) 0; }
+.hero--inner h1 { font-size: clamp(2.25rem, 4.5vw + 0.5rem, 4rem); }
+.hero--inner + .sec { padding-top: var(--space-2xl); }
+.report__more { margin-top: var(--space-xl); font-size: var(--text-md); font-weight: 600; }
+.report__more a { color: var(--color-accent-ink); }
+
+/* the search, which is the primary action */
+.search { margin-top: var(--space-xl); border-top: var(--rule-bar) solid var(--color-ink); }
+.search__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr) auto; }
+@media (max-width: 60rem) { .search__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 40rem) { .search__row { grid-template-columns: minmax(0, 1fr); } }
+.field { display: flex; flex-direction: column; gap: var(--space-3xs); padding: var(--space-sm) var(--space-md);
+  border-right: var(--rule-hair) solid var(--color-rule); border-bottom: var(--rule-hair) solid var(--color-rule);
+  min-height: 72px; justify-content: center; background: var(--color-paper); }
+.field:last-of-type { border-right: 0; }
+.field__label { font-size: var(--text-xs); color: var(--color-muted); }
+.field__value { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg);
+  line-height: 1.2; }
+.field__value--empty { color: var(--color-muted); }
+.search .btn { align-self: center; margin-inline: var(--space-md); }
+@media (max-width: 60rem) { .search .btn { grid-column: 1 / -1; margin: var(--space-md); } }
+
+/* ---------- the board ---------- */
+.board-sec { padding-block: 0 var(--section-gap-s); }
+.board { border-top: var(--rule-bar) solid var(--color-ink); }
+.board__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md);
+  padding-block: var(--space-sm); border-bottom: var(--rule-hair) solid var(--color-rule); }
+.board__head h2 { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg);
+  max-width: none; letter-spacing: 0; }
+.board__head span { font-size: var(--text-sm); color: var(--color-muted); }
+
+.trip { display: grid; grid-template-columns: minmax(0, 7rem) minmax(0, 1fr) auto; gap: var(--space-md);
+  align-items: start; padding-block: var(--space-md);
+  border-bottom: var(--rule-hair) solid var(--color-rule); width: 100%; text-align: left;
+  background: none; text-decoration: none; }
+@media (max-width: 40rem) { .trip { grid-template-columns: minmax(0, 5rem) minmax(0, 1fr); } }
+.trip:hover .trip__route { color: var(--color-accent); }
+.trip__time { font-family: var(--font-display); font-weight: 700; font-size: var(--text-2xl);
+  line-height: 0.95; font-variant-numeric: tabular-nums; }
+.trip__date { font-size: var(--text-sm); color: var(--color-muted); margin-top: var(--space-3xs); }
+.trip__route { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg);
+  line-height: 1.25; transition: color var(--dur-micro) var(--ease-out); }
+.trip__route i { font-style: normal; color: var(--color-muted); }
+.trip__meta { font-size: var(--text-sm); color: var(--color-ink-2); margin-top: var(--space-2xs); }
+.trip__meta b { font-weight: 400; }
+.trip__who { font-size: var(--text-sm); color: var(--color-muted); white-space: nowrap; }
+@media (max-width: 40rem) { .trip__who { display: none; } }
+
+/* ---------- condition ---------- */
+.cond { display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-xs);
+  font-size: var(--text-sm); font-weight: 600; }
+.cond__pip { width: 8px; height: 8px; flex: none; }
+.cond__read { margin-left: auto; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.cond--clear { color: var(--cond-clear); } .cond--clear .cond__pip { background: var(--cond-clear); }
+.cond--watch { color: var(--cond-watch); } .cond--watch .cond__pip { background: var(--cond-watch); }
+.cond--poor { color: var(--cond-poor); } .cond--poor .cond__pip { background: var(--cond-poor); }
+
+/* ---------- the field band: the signature ---------- */
+.report { background: var(--color-field); color: var(--color-accent-ink);
+  /* red on cobalt fails contrast, so this band rings in paper */
+  --color-focus: var(--color-accent-ink); }
+.report__in { padding-block: var(--space-4xl); }
+.report h2 { font-size: clamp(2rem, 5vw, 4rem); max-width: 18ch; letter-spacing: -0.02em; }
+.report .lead { margin-top: var(--space-md); color: color-mix(in oklab, var(--color-accent-ink) 82%, transparent); }
+.report__figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg);
+  margin-top: var(--space-xl); border-top: var(--rule-bar) solid var(--color-accent-ink); padding-top: var(--space-md); }
+@media (max-width: 40rem) { .report__figs { grid-template-columns: minmax(0, 1fr); gap: var(--space-md); } }
+.fig { font: 800 var(--text-3xl)/0.9 var(--font-display); font-variant-numeric: tabular-nums; }
+.fig + span { display: block; font-size: var(--text-sm); margin-top: var(--space-2xs);
+  color: color-mix(in oklab, var(--color-accent-ink) 78%, transparent); }
+
+/* ---------- levels ---------- */
+.levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-lg); margin-top: var(--space-xl); }
+@media (max-width: 60rem) { .levels { grid-template-columns: minmax(0, 1fr); } }
+.level { border-top: var(--rule-bar) solid var(--color-ink); padding-top: var(--space-md); }
+.level h3 { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg); }
+.level p { font-size: var(--text-md); color: var(--color-ink-2); margin-top: var(--space-2xs); max-width: 36ch; }
+.level .cond { margin-top: var(--space-sm); }
+
+/* ---------- steps ---------- */
+.steps { list-style: none; margin: var(--space-xl) 0 0; padding: 0; }
+.steps li { display: grid; grid-template-columns: minmax(0, 4rem) minmax(0, 1fr); gap: var(--space-lg);
+  border-top: var(--rule-bar) solid var(--color-ink); padding-block: var(--space-md); }
+@media (max-width: 40rem) { .steps li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); } }
+.steps .n { font: 700 var(--text-2xl)/1 var(--font-display); color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.steps h3 { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg); }
+.steps p { font-size: var(--text-md); color: var(--color-ink-2); margin-top: var(--space-2xs); }
+
+/* ---------- section rhythm ---------- */
+.sec { padding-block: var(--section-gap); }
+.sec h2 { letter-spacing: -0.02em; }
+.sec .lead { margin-top: var(--space-md); color: var(--color-ink-2); }
+
+/* ---------- picture slot ---------- */
+.shot { aspect-ratio: 16 / 10; margin-top: var(--space-xl);
+  outline: 1px solid color-mix(in oklab, var(--color-ink) 8%, transparent); outline-offset: -1px;
+  display: grid; place-items: center; }
+.shot p { font-size: var(--text-sm); color: var(--color-muted); text-align: center; max-width: 34ch; padding: var(--space-md); }
+
+/* ---------- footer ---------- */
+.foot { border-top: var(--rule-bar) solid var(--color-ink); padding-block: var(--space-xl); }
+.foot__mark { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg); }
+.foot__links { display: flex; flex-wrap: wrap; gap: var(--space-lg); margin-top: var(--space-md);
+  font-size: var(--text-sm); color: var(--color-muted); }
+
+/* ---------- motion ----------
+   Piste is still by default. The user asked for motion, so the board settles
+   once on load, like a departure board taking an update. transform and opacity
+   only; base.css neutralises it under prefers-reduced-motion and the rows end
+   visible either way. */
+@keyframes settle { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.settle { animation: settle var(--dur-long) var(--ease-out) both; }
+.settle:nth-of-type(1) { animation-delay: 60ms; }
+.settle:nth-of-type(2) { animation-delay: 140ms; }
+.settle:nth-of-type(3) { animation-delay: 220ms; }
+.settle:nth-of-type(4) { animation-delay: 300ms; }

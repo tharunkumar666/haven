@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saath Home</title>
+<meta name="description" content="Find classmates travelling your route home this winter break, and see what the morning looks like before you leave.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="container nav__in">
+    <a class="nav__mark" href="index.html">Saath Home</a>
+    <nav class="nav__links" aria-label="Main">
+      <a href="board.html">Your trips</a>
+      <a href="how.html">How it works</a>
+    </nav>
+    <a class="btn btn--primary btn--small" href="board.html">Post a trip</a>
+  </div>
+</header>
+
+<main>
+
+  <section class="container hero">
+    <h1>Nobody goes home alone</h1>
+    <p class="lead">Find classmates on your route this winter break.</p>
+
+    <form class="search" aria-label="Find trips on your route">
+      <div class="search__row">
+        <label class="field">
+          <span class="field__label">From</span>
+          <span class="field__value">Delhi</span>
+        </label>
+        <label class="field">
+          <span class="field__label">To</span>
+          <span class="field__value">Lucknow</span>
+        </label>
+        <label class="field">
+          <span class="field__label">Leaving</span>
+          <span class="field__value">22 Dec</span>
+        </label>
+        <button class="btn btn--primary" type="button">Search</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="container board-sec" aria-labelledby="matches">
+    <div class="board">
+      <div class="board__head">
+        <h2 id="matches">Two going your way</h2>
+        <span>Closest departure first</span>
+      </div>
+
+      <a class="trip settle" href="board.html">
+        <div>
+          <div class="trip__time">05:20</div>
+          <div class="trip__date">Tue 22 Dec</div>
+        </div>
+        <div>
+          <div class="trip__route">Delhi <i>to</i> Lucknow</div>
+          <div class="trip__meta">Train<b>, 2 seats, 20 minutes after you</b></div>
+          <div class="cond cond--poor">
+            <span class="cond__pip" aria-hidden="true"></span>
+            Dense fog around 05:00
+            <span class="cond__read">150 m</span>
+          </div>
+        </div>
+        <div class="trip__who">Priya, second year</div>
+      </a>
+
+      <a class="trip settle" href="board.html">
+        <div>
+          <div class="trip__time">04:15</div>
+          <div class="trip__date">Tue 22 Dec</div>
+        </div>
+        <div>
+          <div class="trip__route">Delhi <i>to</i> Lucknow</div>
+          <div class="trip__meta">Cab<b>, 3 seats, 45 minutes before you</b></div>
+          <div class="cond cond--poor">
+            <span class="cond__pip" aria-hidden="true"></span>
+            Dense fog around 05:00
+            <span class="cond__read">150 m</span>
+          </div>
+        </div>
+        <div class="trip__who">Arjun, final year</div>
+      </a>
+    </div>
+  </section>
+
+  <section class="report" id="report">
+    <div class="container report__in">
+      <h2>The morning report</h2>
+      <p class="lead">Three hours before you leave, we check both ends of your route and tell
+        the group.</p>
+      <div class="report__figs">
+        <div>
+          <span class="fig">3 h</span>
+          <span>before departure, automatically</span>
+        </div>
+        <div>
+          <span class="fig">2</span>
+          <span>ends of the route, not just where you start</span>
+        </div>
+        <div>
+          <span class="fig">67</span>
+          <span>cities in the first release</span>
+        </div>
+      </div>
+      <p class="report__more"><a href="how.html">See how it works</a></p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <div class="foot__mark">Saath Home</div>
+    <div class="foot__links">
+      <a href="board.html">Your trips</a>
+      <a href="how.html">How it works</a>
+      <span>Students only, verified by college email</span>
+      <span>Built for WinterHacks 2026</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
