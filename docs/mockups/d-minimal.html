@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saath Home — Direction D: Minimal, trip-scoped</title>
+<style>
+  :root{
+    --ink:#161A1D; --muted:#6B7280; --faint:#9CA3AF;
+    --line:#E7E5E1; --surface:#FAF9F7; --card:#FFFFFF;
+    --accent:#2A4B7C;                      /* calm navy, used sparingly */
+    --go:#4F7A5B;    --go-bg:#F1F6F2;      /* clear  — sage */
+    --mid:#9A7636;   --mid-bg:#FAF5EA;     /* heads up — sand */
+    --low:#9E5445;   --low-bg:#FBF2EF;     /* poor — dusty terracotta, NOT alarm red */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+       background:#EFEDE8;color:var(--ink);padding:40px 20px;-webkit-font-smoothing:antialiased}
+  .page-head{max-width:1240px;margin:0 auto 30px}
+  .page-head h1{font-size:22px;font-weight:700;letter-spacing:-.02em}
+  .page-head p{color:var(--muted);font-size:14px;margin-top:6px;max-width:66ch;line-height:1.65}
+  .tag{display:inline-block;background:var(--accent);color:#fff;font-size:11px;font-weight:700;
+       letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+  .rail{max-width:1240px;margin:0 auto;display:flex;gap:26px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+  .frame{width:330px}
+  .frame > .label{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;text-align:center}
+  .phone{background:var(--surface);border:1px solid #D9D5CE;border-radius:26px;overflow:hidden;
+         box-shadow:0 10px 28px rgba(22,26,29,.11);height:640px;display:flex;flex-direction:column}
+  .status{height:26px;background:var(--card);display:flex;align-items:center;justify-content:space-between;
+          padding:0 16px;font-size:10px;color:var(--faint)}
+  .top{background:var(--card);padding:15px 16px 13px;border-bottom:1px solid var(--line)}
+  .top h2{font-size:18px;font-weight:700;letter-spacing:-.015em}
+  .top .sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .body{flex:1;overflow:hidden;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+  .sect{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px}
+  .route{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:650;letter-spacing:-.01em}
+  .route .arrow{color:var(--faint);font-weight:400}
+  .meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+  .dot{width:3px;height:3px;border-radius:50%;background:#D4D0C8}
+
+  /* ---- the weather line: one row, no fill, no icon-shout ---- */
+  .cond{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:11px;
+        border-top:1px solid var(--line);font-size:12.5px;line-height:1.4}
+  .cond .mark{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+  .cond.go  .mark{background:var(--go)}   .cond.go{color:var(--go)}
+  .cond.mid .mark{background:var(--mid)}  .cond.mid{color:var(--mid)}
+  .cond.low .mark{background:var(--low)}  .cond.low{color:var(--low)}
+  .cond .num{margin-left:auto;font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+  .people{display:flex;align-items:center;gap:9px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .avs{display:flex}
+  .av{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:10.5px;
+      font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--card);margin-left:-8px}
+  .av:first-child{margin-left:0}
+  .av.b{background:#6B5B95}.av.c{background:#3E7C7B}
+  .seats{font-size:12.5px;color:var(--muted)}
+  .btn{margin-left:auto;background:var(--accent);color:#fff;border:none;border-radius:9px;
+       padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+  .btn.sm{padding:6px 11px;font-size:11.5px}
+
+  /* ---- trip page condition strip: still quiet, just roomier ---- */
+  .strip{border-radius:14px;padding:14px 15px;border:1px solid var(--line);background:var(--card)}
+  .strip.low{background:var(--low-bg);border-color:#EEDCD6}
+  .strip.mid{background:var(--mid-bg);border-color:#EFE4CE}
+  .strip.go{background:var(--go-bg);border-color:#DCE9DF}
+  .strip .hd{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650;letter-spacing:-.01em}
+  .strip.low .hd{color:var(--low)} .strip.mid .hd{color:var(--mid)} .strip.go .hd{color:var(--go)}
+  .strip .mark{width:8px;height:8px;border-radius:50%}
+  .strip.low .mark{background:var(--low)} .strip.mid .mark{background:var(--mid)} .strip.go .mark{background:var(--go)}
+  .strip p{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.55}
+  .strip .foot{display:flex;align-items:center;gap:14px;margin-top:11px;font-size:11.5px;color:var(--faint);
+               font-variant-numeric:tabular-nums}
+  .strip .foot b{color:var(--muted);font-weight:600}
+
+  .msg{display:flex;gap:8px;margin-bottom:9px}
+  .msg .bub{background:var(--card);border:1px solid var(--line);border-radius:12px;border-top-left-radius:4px;
+            padding:8px 11px;font-size:12.5px;max-width:78%;line-height:1.45}
+  .msg.me{flex-direction:row-reverse}
+  .msg.me .bub{background:var(--accent);color:#fff;border-color:var(--accent);
+               border-top-left-radius:12px;border-top-right-radius:4px}
+  .msg .who{font-size:10.5px;color:var(--faint);font-weight:600;margin-bottom:3px}
+  .sysmsg{display:block;text-align:center;font-size:11.5px;color:var(--muted);margin:4px 0 12px}
+
+  .composer{background:var(--card);border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;align-items:center}
+  .composer .inp{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:999px;
+                 padding:9px 14px;font-size:12.5px;color:#A8A29E}
+  .send{width:33px;height:33px;border-radius:50%;background:var(--accent);display:flex;
+        align-items:center;justify-content:center;color:#fff;font-size:14px}
+
+  .nav{background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 4px 10px}
+  .nav div{flex:1;text-align:center;font-size:9.5px;color:var(--faint);font-weight:600}
+  .nav div.on{color:var(--accent)}
+  .nav .ic{font-size:16px;display:block;margin-bottom:2px}
+  .nav .post .ic{background:var(--accent);color:#fff;width:34px;height:34px;border-radius:50%;
+                 display:flex;align-items:center;justify-content:center;margin:-12px auto 2px;font-size:18px}
+
+  /* ---- states reference ---- */
+  .ref{width:330px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .ref h3{font-size:14px;font-weight:700;letter-spacing:-.01em}
+  .ref > p{font-size:12.5px;color:var(--muted);margin-top:5px;line-height:1.55}
+  .lvl{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+  .lvl .name{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+  .lvl .when{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .lvl .demo{margin-top:9px}
+  .note{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;
+        color:var(--muted);line-height:1.6}
+  .note b{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <span class="tag">Direction D</span>
+  <h1>Minimal, trip-scoped</h1>
+  <p>Weather belongs to a trip, not to the app. There is no banner on login and nothing global — a trip only carries a condition line once it is close enough to have one, so a trip five days out shows nothing at all. Three levels, all muted: the worst is a dusty terracotta, never alarm red, so it reads as information rather than an error.</p>
+</div>
+
+<div class="rail">
+
+  <!-- HOME -->
+  <div class="frame">
+    <div class="label">Home · no banner anywhere</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>▮▮▮ ⌁</span></div>
+      <div class="top">
+        <h2>Going home, Tharun?</h2>
+        <div class="sub">Two trips planned</div>
+      </div>
+      <div class="body">
+        <div class="sect">Tomorrow</div>
+
+        <div class="card">
+          <div class="route">Delhi <span class="arrow">→</span> Lucknow</div>
+          <div class="meta">
+            <span>Tue 22 Dec</span><span class="dot"></span>
+            <span>05:00–07:00</span><span class="dot"></span><span>🚆 Train</span>
+          </div>
+          <div class="cond low">
+            <span class="mark"></span>
+            <span>Dense fog around 05:00</span>
+            <span class="num">150 m</span>
+          </div>
+          <div class="people">
+            <div class="avs"><div class="av">P</div><div class="av b">A</div></div>
+            <span class="seats">2 of 4 going</span>
+            <button class="btn ghost sm">Open</button>
+          </div>
+        </div>
+
+        <div class="sect">Later</div>
+
+        <!-- No condition line at all: too far out to have one -->
+        <div class="card">
+          <div class="route">Delhi <span class="arrow">→</span> Jaipur</div>
+          <div class="meta">
+            <span>Sat 27 Dec</span><span class="dot"></span>
+            <span>14:00–16:00</span><span class="dot"></span><span>🚌 Bus</span>
+          </div>
+          <div class="people">
+            <div class="avs"><div class="av c">T</div></div>
+            <span class="seats">Looking for company</span>
+            <button class="btn ghost sm">Open</button>
+          </div>
+        </div>
+      </div>
+      <div class="nav">
+        <div class="on"><span class="ic">⌂</span>Home</div>
+        <div><span class="ic">⌕</span>Search</div>
+        <div class="post"><span class="ic">+</span>Post</div>
+        <div><span class="ic">✦</span>Assistant</div>
+        <div><span class="ic">◍</span>Profile</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRIP -->
+  <div class="frame">
+    <div class="label">Trip · where the detail lives</div>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>▮▮▮ ⌁</span></div>
+      <div class="top">
+        <h2>Delhi → Lucknow</h2>
+        <div class="sub">Tue 22 Dec · 05:00–07:00 · 🚆 Train</div>
+      </div>
+      <div class="body" style="gap:11px">
+
+        <div class="strip low">
+          <div class="hd"><span class="mark"></span> Dense fog around 05:00</div>
+          <p>A later train would be easier. Visibility usually lifts by 09:00 on this route.</p>
+          <div class="foot">
+            <span>Visibility <b>150 m</b></span>
+            <span>Temp <b>6 °C</b></span>
+            <span>Checked <b>02:00</b></span>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:9px">
+          <div class="avs"><div class="av">P</div><div class="av b">A</div></div>
+          <span class="seats">Priya, Arjun</span>
+          <button class="btn ghost sm" style="margin-left:auto">Check again</button>
+        </div>
+
+        <div style="flex:1;overflow:hidden;padding-top:2px">
+          <span class="sysmsg">Conditions updated · 02:00</span>
+          <div class="msg">
+            <div><div class="who">Priya</div><div class="bub">Should we push to the 7:10 instead?</div></div>
+          </div>
+          <div class="msg me"><div class="bub">Works for me. Booking now.</div></div>
+          <div class="msg">
+            <div><div class="who">Arjun</div><div class="bub">Same. I'll share the cab to the station.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="composer">
+        <div class="inp">Message the group…</div>
+        <div class="send">↑</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATES -->
+  <div class="frame">
+    <div class="label">The three levels</div>
+    <div class="ref">
+      <h3>Condition scale</h3>
+      <p>Only three. Each is a dot, a sentence and a number — the same row whatever the level, so nothing jumps.</p>
+
+      <div class="lvl">
+        <div class="name">Clear</div>
+        <div class="when">Good visibility, mild. Often shown as nothing at all.</div>
+        <div class="demo">
+          <div class="cond go" style="border:0;padding:0;margin:0">
+            <span class="mark"></span><span>Clear at 05:00</span><span class="num">4 km</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lvl">
+        <div class="name">Heads up</div>
+        <div class="when">Patchy fog, or under 8 °C. Worth leaving a little early.</div>
+        <div class="demo">
+          <div class="cond mid" style="border:0;padding:0;margin:0">
+            <span class="mark"></span><span>Patchy fog around 05:00</span><span class="num">600 m</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lvl">
+        <div class="name">Poor</div>
+        <div class="when">Visibility under 200 m. Suggest a later departure.</div>
+        <div class="demo">
+          <div class="cond low" style="border:0;padding:0;margin:0">
+            <span class="mark"></span><span>Dense fog around 05:00</span><span class="num">150 m</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="note">
+        <b>Why it isn't red.</b> Alarm red reads as "something broke". The worst level here is a dusty terracotta at the same weight as the other two — noticeable when you scan the card, but never the loudest thing on screen.
+        <br><br>
+        <b>Who sees it.</b> Only a trip close enough to have been checked. No trips, or nothing imminent, and there is no condition line anywhere in the app.
+      </div>
+    </div>
+
+    <div class="ref" style="margin-top:20px">
+      <h3>Same strip, calm day</h3>
+      <p style="margin-bottom:12px">What the trip page looks like when there is nothing to worry about.</p>
+      <div class="strip go">
+        <div class="hd"><span class="mark"></span> Clear at 05:00</div>
+        <p>Good visibility along the route. Nothing to plan around.</p>
+        <div class="foot">
+          <span>Visibility <b>4 km</b></span>
+          <span>Temp <b>11 °C</b></span>
+          <span>Checked <b>02:00</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
