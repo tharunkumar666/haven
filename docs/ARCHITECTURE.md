@@ -159,6 +159,22 @@ On `PostToConnection` 410 Gone, the connection's items are deleted. The client r
 
 Serverless only, nothing always-on, no EC2, RDS or NAT Gateway. Log retention 7 days. Bedrock is the only metered piece, capped by the per-user daily quota. Two AWS Budgets alarms are live: a zero-spend budget at $0.01 and a $10 budget at 80%, both measured on **unblended** cost so credits don't mask real spend.
 
-## Known blocker
+## Deploying without an access key
 
-The AWS account is on the **Free plan**, which blocks IAM and almost certainly Bedrock. See `docs/RULES.md` and the spec for detail. Until it is upgraded to Paid there is no IAM user, no access key, no `aws configure`, no `sam deploy` and no Bedrock. Everything else, the whole frontend, the shared layer, the handlers and the SAM template, can be written and tested locally in the meantime.
+The account's free plan lists 103 services, and every service this architecture needs is among them: Lambda, API Gateway, DynamoDB, Cognito, S3, EventBridge, SNS, SES, CloudWatch, CloudFormation, Systems Manager, Bedrock, IAM and CloudShell. The earlier assumption that the free plan blocked Bedrock was wrong.
+
+**CloudShell is the deploy path.** It runs in the browser with the console user's own credentials, so `sam deploy` needs no IAM user and no long-lived access key on anyone's laptop. That removes the blocker that stopped work earlier, and it is the better practice anyway: no key to leak, no key to rotate, nothing to delete after the event.
+
+```
+push to GitHub  ->  open CloudShell  ->  git clone  ->  sam build  ->  sam deploy
+```
+
+Two things to know about CloudShell before relying on it:
+
+- The home directory holds 1 GB and the session stops after roughly 20 minutes idle. Clone and build inside it rather than uploading `node_modules`.
+- SAM CLI and the AWS CLI are preinstalled, so nothing needs installing first.
+
+Still to confirm in the console, because the service list marks some entries "paid plan required" or "advanced features activation required" and the badges are not legible in the screenshot:
+
+- Whether **Bedrock** carries either badge. If it does, the assistant is the only feature affected, and it is already last in the cut order.
+- That **Nova Lite** answers from ap-south-1 through `apac.amazon.nova-lite-v1:0`. Mumbai has no in-region Nova.

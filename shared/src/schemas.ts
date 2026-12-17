@@ -37,7 +37,9 @@ export const timeSchema = z
   .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:mm');
 
 const minutes = (hhmm: string): number => {
-  const [h, m] = hhmm.split(':').map(Number);
+  // timeSchema has already matched HH:mm by the time a refine calls this, but
+  // the defaults keep it total so it is safe to call from anywhere.
+  const [h = 0, m = 0] = hhmm.split(':').map(Number);
   return h * 60 + m;
 };
 
