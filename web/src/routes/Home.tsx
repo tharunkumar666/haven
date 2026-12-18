@@ -1,144 +1,74 @@
-import { useQuery } from '@tanstack/react-query';
-import { TripRow, TripRowSkeleton } from '@/features/trips/TripRow';
-import type { ConditionDisplay } from '@/components/ConditionLine';
-import { getCity } from '@saath-home/shared';
+import { Link } from 'react-router-dom';
+import { RouteForm } from '@/features/search/RouteForm';
+import { useSession } from '@/lib/session';
 
-/** Shape the board renders. Replaced by the API response once /v1 is live. */
-interface BoardTrip {
-  tripId: string;
-  fromCity: string;
-  toCity: string;
-  departStart: string;
-  departEnd: string;
-  title: string;
-  meta: string;
-  aside: string;
-  condition?: { level: ConditionDisplay; sentence: string };
-}
-
-async function fetchBoard(): Promise<BoardTrip[]> {
-  // Stands in for GET /v1/trips/search until the API is deployed. Kept behind
-  // the same query boundary so swapping it changes one function, not the view.
-  await new Promise((r) => setTimeout(r, 400));
-  return [
-    {
-      tripId: 't1',
-      fromCity: 'delhi',
-      toCity: 'lucknow',
-      departStart: '05:20',
-      departEnd: '06:30',
-      title: 'Priya Sharma',
-      meta: 'IIIT Delhi, train 12004, 2 more can join',
-      aside: 'Overlaps your window',
-    },
-    {
-      tripId: 't2',
-      fromCity: 'delhi',
-      toCity: 'lucknow',
-      departStart: '06:40',
-      departEnd: '07:30',
-      title: 'Arjun Mehta',
-      meta: 'IIIT Delhi, train 12230, 3 more can join',
-      aside: 'Leaves after you',
-    },
-  ];
-}
-
+/**
+ * The home page asks one question and explains what the product does.
+ *
+ * No trips are fetched here and no names appear. Who is travelling is only ever
+ * shown once someone has said where they are going, which is the whole premise:
+ * a board of strangers' plans is not something to hand out.
+ */
 export function Home() {
-  const { data, isPending, isError, refetch } = useQuery({
-    queryKey: ['trips', 'search', { from: 'delhi', to: 'lucknow', date: '2026-12-22' }],
-    queryFn: fetchBoard,
-  });
-
-  const from = getCity('delhi');
-  const to = getCity('lucknow');
+  const { me } = useSession();
 
   return (
     <>
       <section className="container hero">
-        <h1>Find someone on your train home</h1>
-        <p className="lead">From your college, with a fog reading before you leave.</p>
-
-        <form className="search" aria-label="Post your trip home">
-          <div className="search__row">
-            <label className="field">
-              <span className="field__label">From</span>
-              <span className="field__value">{from?.name ?? 'Delhi'}</span>
-            </label>
-            <label className="field">
-              <span className="field__label">To</span>
-              <span className="field__value">{to?.name ?? 'Lucknow'}</span>
-            </label>
-            <label className="field">
-              <span className="field__label">Date</span>
-              <span className="field__value">22 Dec</span>
-            </label>
-            <label className="field">
-              <span className="field__label">Leaving between</span>
-              <span className="field__value">05:00 and 07:00</span>
-            </label>
-            <button className="btn btn--primary" type="button">
-              Post my trip
-            </button>
-          </div>
-        </form>
-
+        <h1>Where are you going home to?</h1>
+        <p className="lead">
+          Tell us the route and the day. We show you students from your city travelling the
+          same way, and read the fog before you leave.
+        </p>
+        <RouteForm initial={me ? { to: me.homeCity } : undefined} />
         <p className="assure">
           <span>
             <b>Students only</b>, verified by college email.
           </span>
           <span>
-            <b>You approve</b> who joins.
+            <b>You approve</b> who travels with you.
           </span>
           <span>
-            <b>No payments.</b>
+            <b>No payments</b> pass through us.
           </span>
         </p>
       </section>
 
-      <section className="container board-sec" aria-labelledby="matches">
-        <div className="board">
-          <div className="board__head">
-            <h2 id="matches">Who else is going</h2>
-            <span>Delhi to Lucknow, Tue 22 Dec</span>
-          </div>
-
-          {isError ? (
-            <div className="board__state" role="alert">
-              <p>We could not load the board just now.</p>
-              <button className="btn btn--secondary btn--small" type="button" onClick={() => refetch()}>
-                Try again
-              </button>
-            </div>
-          ) : isPending ? (
-            <ul className="board__list">
-              <TripRowSkeleton />
-              <TripRowSkeleton />
-            </ul>
-          ) : data.length === 0 ? (
-            <div className="board__state">
-              <p>
-                Nobody has posted this route yet. Yours stays up, and we message you the
-                moment someone posts the same way.
-              </p>
-            </div>
-          ) : (
-            <ul className="board__list">
-              {data.map((trip) => (
-                <TripRow
-                  key={trip.tripId}
-                  to={`/trips/${trip.tripId}`}
-                  departStart={trip.departStart}
-                  departEnd={trip.departEnd}
-                  title={trip.title}
-                  meta={trip.meta}
-                  aside={trip.aside}
-                  condition={trip.condition}
-                />
-              ))}
-            </ul>
-          )}
-        </div>
+      <section className="container sec sec--features" aria-labelledby="what">
+        <h2 id="what">What you get once you say where you are going</h2>
+        <ul className="feat">
+          <li>
+            <h3>People on your route, not a map of strangers</h3>
+            <p>
+              Matched on the city pair, the day and the hours you can leave. First name and
+              college only, until someone accepts you.
+            </p>
+          </li>
+          <li>
+            <h3>You decide who comes along</h3>
+            <p>
+              Ask to join with a note. The person who posted the trip accepts or declines.
+              Nothing is automatic and no seat is ever sold.
+            </p>
+          </li>
+          <li>
+            <h3>A group chat per trip</h3>
+            <p>
+              Once you are accepted, the trip gets its own conversation. Agree a gate, a
+              platform, a cab, and keep it in one place.
+            </p>
+          </li>
+          <li>
+            <h3>The fog read before you leave</h3>
+            <p>
+              Winter mornings on the northern lines close in. We check visibility and
+              temperature on your route about three hours ahead and tell you plainly.
+            </p>
+          </li>
+        </ul>
+        <p className="sec__more">
+          <Link to="/how">How a trip works, start to finish</Link>
+        </p>
       </section>
     </>
   );

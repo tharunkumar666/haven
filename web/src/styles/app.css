@@ -310,3 +310,145 @@
 .settle:nth-of-type(2) { animation-delay: 140ms; }
 .settle:nth-of-type(3) { animation-delay: 220ms; }
 .settle:nth-of-type(4) { animation-delay: 300ms; }
+
+/* ---------- forms ----------
+   One field shape everywhere: label above, control, error below. The control
+   keeps the paper background and a hairline rule, so a form reads as part of
+   the page rather than a widget dropped onto it. */
+.f { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; }
+.f__label { font-size: var(--text-sm); color: var(--color-ink-2); font-weight: 600; }
+.f__input { width: 100%; min-height: 52px; padding: var(--space-xs) var(--space-sm);
+  background: var(--color-paper); color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card);
+  font-size: var(--text-md);
+  transition: border-color var(--dur-micro) var(--ease-out); }
+.f__input:hover { border-color: var(--color-muted); }
+.f__input:focus-visible { border-color: var(--color-accent); }
+.f__input[aria-invalid="true"] { border-color: var(--color-error); border-width: var(--rule-bar); }
+textarea.f__input { min-height: 0; line-height: 1.5; resize: vertical; }
+select.f__input { appearance: none;
+  background-image: linear-gradient(45deg, transparent 49%, var(--color-ink) 50%),
+    linear-gradient(-45deg, transparent 49%, var(--color-ink) 50%);
+  background-size: 6px 6px; background-position: right 18px center, right 12px center;
+  background-repeat: no-repeat; padding-right: var(--space-2xl); }
+.f__hint { font-size: var(--text-sm); color: var(--color-muted); max-width: 48ch; }
+.f__error { font-size: var(--text-sm); color: var(--color-error); font-weight: 600; }
+.f__ok { font-size: var(--text-sm); color: var(--color-success); font-weight: 600; }
+.f--check { flex-direction: row; align-items: flex-start; gap: var(--space-sm); }
+.f--check label { font-size: var(--text-md); color: var(--color-ink-2); max-width: 52ch; }
+.f__check { width: 22px; height: 22px; flex: none; margin-top: 2px; accent-color: var(--color-accent); }
+
+.stack { display: flex; flex-direction: column; gap: var(--space-lg); margin-top: var(--space-xl);
+  max-width: 44rem; }
+.stack__act { display: flex; align-items: center; gap: var(--space-md); flex-wrap: wrap;
+  margin-top: var(--space-xs); }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); }
+@media (max-width: 40rem) { .pair { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- the route form: the one question on the home page ---------- */
+.routeform { margin-top: var(--space-xl); }
+.routeform__row { display: grid; align-items: end; gap: var(--space-md);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr) auto; }
+@media (max-width: 64rem) { .routeform__row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .routeform__row { grid-template-columns: minmax(0, 1fr); } }
+.routeform__go { display: flex; }
+.routeform__go .btn { width: 100%; }
+@media (max-width: 64rem) { .routeform__go { grid-column: 1 / -1; } }
+.routeform--compact { margin-top: var(--space-lg); }
+.routeform--compact .f__input { min-height: 46px; }
+
+/* ---------- what you get ---------- */
+.sec--features { padding-block: var(--section-gap-s); }
+.feat { list-style: none; margin: var(--space-xl) 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--gap-columns); }
+@media (max-width: 52rem) { .feat { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); } }
+.feat li { border-top: var(--rule-bar) solid var(--color-ink); padding-top: var(--space-md); }
+.feat h3 { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg); }
+.feat p { font-size: var(--text-md); color: var(--color-ink-2); margin-top: var(--space-2xs);
+  max-width: 44ch; }
+.sec__more { margin-top: var(--space-xl); font-size: var(--text-md); font-weight: 600; }
+
+/* ---------- a trip ---------- */
+.hero--narrow { max-width: 46rem; }
+.crumb { font-size: var(--text-sm); margin-bottom: var(--space-sm); }
+.crumb a { color: var(--color-muted); }
+.crumb a:hover { color: var(--color-accent); }
+.facts { display: flex; flex-wrap: wrap; gap: var(--space-lg) var(--space-2xl);
+  margin: var(--space-xl) 0 0; border-top: var(--rule-bar) solid var(--color-ink);
+  padding-top: var(--space-md); }
+.facts dt { font-size: var(--text-sm); color: var(--color-muted); }
+.facts dd { margin: var(--space-3xs) 0 0; font-size: var(--text-lg); font-weight: 600; }
+.cond-band { margin-top: var(--space-lg); padding-block: var(--space-sm);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  border-bottom: var(--rule-hair) solid var(--color-rule); }
+.cond-band .cond { margin-top: 0; font-size: var(--text-md); }
+
+.sec--trip { padding-block: var(--space-2xl); display: flex; flex-direction: column;
+  gap: var(--space-2xl); }
+.panel { border-top: var(--rule-bar) solid var(--color-ink); padding-top: var(--space-md);
+  max-width: 48rem; }
+.panel h2 { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg);
+  letter-spacing: 0; max-width: none; }
+.panel > p { font-size: var(--text-md); color: var(--color-ink-2); margin-top: var(--space-2xs);
+  max-width: 56ch; }
+.panel form { margin-top: var(--space-md); }
+.panel__act { margin-top: var(--space-md); }
+
+.reqs, .people { list-style: none; margin: var(--space-md) 0 0; padding: 0; }
+.people li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-md);
+  align-items: center; padding-block: var(--space-sm);
+  border-bottom: var(--rule-hair) solid var(--color-rule); }
+.people__who { font-weight: 600; }
+.people__at { font-size: var(--text-sm); color: var(--color-muted); }
+
+.av { display: grid; place-items: center; flex: none; overflow: hidden;
+  background: var(--color-paper-3); color: var(--color-ink-2);
+  font-size: var(--text-sm); font-weight: 600; letter-spacing: 0.01em; }
+.av img { width: 100%; height: 100%; object-fit: cover; }
+
+.who { display: flex; align-items: center; gap: var(--space-md); }
+.who h1 { font-size: var(--text-2xl); }
+.who__at { font-size: var(--text-sm); color: var(--color-muted); margin-top: var(--space-3xs); }
+
+/* ---------- the trip chat ----------
+   Messages group by sender: a travel chat is short bursts from the same person,
+   and one bubble per line turns it into noise. No bubbles at all, in fact; the
+   page is ruled paper and the conversation sits on it. */
+.talk { border-top: var(--rule-bar) solid var(--color-ink); padding-top: var(--space-md);
+  max-width: 48rem; }
+.talk__head { font-family: var(--font-body); font-weight: 600; font-size: var(--text-lg);
+  letter-spacing: 0; max-width: none; }
+.talk__log { margin-top: var(--space-md); max-height: 26rem; overflow-y: auto;
+  display: flex; flex-direction: column; gap: var(--space-sm);
+  padding: var(--space-md); background: var(--color-paper-2); }
+.talk__state { font-size: var(--text-md); color: var(--color-muted); max-width: 48ch; }
+.say { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--space-sm);
+  align-items: start; }
+.say--run { margin-top: calc(var(--space-sm) * -1 + var(--space-3xs)); }
+.say__gap { display: block; }
+.say__who { font-size: var(--text-sm); font-weight: 600; display: flex; gap: var(--space-xs);
+  align-items: baseline; }
+.say__at { font-size: var(--text-xs); color: var(--color-muted); font-weight: 400;
+  font-variant-numeric: tabular-nums; }
+.say__text { font-size: var(--text-md); color: var(--color-ink); max-width: 56ch;
+  overflow-wrap: break-word; }
+.say--mine .say__text { color: var(--color-ink-2); }
+.talk__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-sm);
+  margin-top: var(--space-md); }
+@media (max-width: 30rem) { .talk__form { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- chat list ---------- */
+.chat { position: relative; }
+.chat__link { text-decoration: none; }
+.chat__link::after { content: ""; position: absolute; inset: 0; }
+.chat__route, .chat__last { display: block; }
+.chat__face { width: 34px; height: 34px; display: grid; place-items: center; }
+.chat__face .av { width: 34px; height: 34px; }
+
+/* ---------- header extras ---------- */
+.nav__acts { display: flex; align-items: center; gap: var(--space-md); }
+.linkish { background: none; border: 0; padding: 0; cursor: pointer; font-size: var(--text-sm);
+  color: var(--color-muted); text-decoration: underline; text-underline-offset: 0.16em; }
+.linkish:hover { color: var(--color-ink); }
+@media (max-width: 48rem) { .linkish { display: none; } }
+.nav__links a[aria-current="page"] { color: var(--color-accent); font-weight: 600; }

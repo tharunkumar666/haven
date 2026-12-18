@@ -1,21 +1,95 @@
-import { Link, Route, Routes } from 'react-router-dom';
+import { Link, NavLink, Route, Routes } from 'react-router-dom';
 import { Wordmark } from '@/components/Brand';
+import { RequireAuth, useSession } from '@/lib/session';
 import { Home } from '@/routes/Home';
+import { Search } from '@/routes/Search';
+import { TripDetail } from '@/routes/TripDetail';
+import { NewTrip } from '@/routes/NewTrip';
+import { MyTrips } from '@/routes/MyTrips';
+import { Chats } from '@/routes/Chats';
+import { Profile } from '@/routes/Profile';
+import { SignIn } from '@/routes/SignIn';
+import { SignUp } from '@/routes/SignUp';
+import { How } from '@/routes/How';
+import { firstName } from '@/lib/format';
 
 function SiteHeader() {
+  const { me, signOut } = useSession();
   return (
     <header className="nav">
       <div className="container nav__in">
         <Wordmark />
         <nav className="nav__links" aria-label="Main">
-          <Link to="/trips">Your trips</Link>
-          <Link to="/how">How it works</Link>
+          {me ? (
+            <>
+              <NavLink to="/trips">Your trips</NavLink>
+              <NavLink to="/chats">Chats</NavLink>
+              <NavLink to="/how">How it works</NavLink>
+              <NavLink to="/profile">{firstName(me.name)}</NavLink>
+            </>
+          ) : (
+            <>
+              <NavLink to="/how">How it works</NavLink>
+              <NavLink to="/signin">Sign in</NavLink>
+            </>
+          )}
         </nav>
-        <Link className="btn btn--primary btn--small" to="/trips/new">
-          Post a trip
-        </Link>
+        {me ? (
+          <div className="nav__acts">
+            <Link className="btn btn--primary btn--small" to="/trips/new">
+              Post a trip
+            </Link>
+            <button className="linkish" type="button" onClick={signOut}>
+              Sign out
+            </button>
+          </div>
+        ) : (
+          <Link className="btn btn--primary btn--small" to="/signup">
+            Create account
+          </Link>
+        )}
       </div>
     </header>
+  );
+}
+
+/**
+ * The bottom bar, phones only.
+ *
+ * Signed in, this is a product rather than a page, and the four places someone
+ * actually moves between deserve to be one tap apart. Hidden from 48rem up,
+ * where the header nav already carries them.
+ */
+function TabBar() {
+  const { me } = useSession();
+  if (!me) return null;
+  return (
+    <nav className="tabs" aria-label="Sections">
+      <NavLink to="/" end>
+        <Icon d="M11 3.2 2.6 10h2.1v8.8h5v-5.4h2.6v5.4h5V10h2.1Z" />
+        Search
+      </NavLink>
+      <NavLink to="/trips">
+        <Icon d="M3 5h16v11H3Zm3 11v2m10-2v2M3 11h16" />
+        Trips
+      </NavLink>
+      <NavLink to="/chats">
+        <Icon d="M3 4h16v11H9l-6 4Z" />
+        Chats
+      </NavLink>
+      <NavLink to="/profile">
+        <Icon d="M11 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 8a8 8 0 0 1 16 0" />
+        You
+      </NavLink>
+    </nav>
+  );
+}
+
+function Icon({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 22 22" aria-hidden="true">
+      <path d={d} />
+    </svg>
   );
 }
 
@@ -25,10 +99,10 @@ function SiteFooter() {
       <div className="container">
         <div className="foot__mark">Caravan</div>
         <div className="foot__links">
-          <Link to="/trips">Your trips</Link>
           <Link to="/how">How it works</Link>
+          <Link to="/trips">Your trips</Link>
           <span>Students only, verified by college email</span>
-          <span>Free, and no payments pass through us</span>
+          <span>No payments pass through us</span>
         </div>
       </div>
     </footer>
@@ -39,31 +113,21 @@ function NotFound() {
   return (
     <section className="container sec">
       <h1>That page is not here</h1>
-      <p className="lead">
-        The link may be old, or the trip may have been cancelled.
-      </p>
-      <p style={{ marginTop: 'var(--space-lg)' }}>
+      <p className="lead">The link may be old, or the trip may have been cancelled.</p>
+      <p className="sec__more">
         <Link className="btn btn--primary" to="/">
-          Back to the board
+          Start a new search
         </Link>
       </p>
     </section>
   );
 }
 
-/** Placeholder until each screen is built, so no route is a dead link. */
-function Soon({ title }: { title: string }) {
-  return (
-    <section className="container sec">
-      <h1>{title}</h1>
-      <p className="lead">Not built yet.</p>
-    </section>
-  );
-}
-
 export function App() {
+  const { me } = useSession();
+
   return (
-    <>
+    <div className={me ? 'app' : undefined}>
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -71,14 +135,48 @@ export function App() {
       <main id="main">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/how" element={<Soon title="How it works" />} />
-          <Route path="/trips" element={<Soon title="Your trips" />} />
-          <Route path="/trips/new" element={<Soon title="Post a trip" />} />
-          <Route path="/trips/:tripId" element={<Soon title="Trip" />} />
+          <Route path="/how" element={<How />} />
+          <Route path="/signin" element={<SignIn />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/search" element={<Search />} />
+          <Route
+            path="/trips"
+            element={
+              <RequireAuth>
+                <MyTrips />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/trips/new"
+            element={
+              <RequireAuth>
+                <NewTrip />
+              </RequireAuth>
+            }
+          />
+          <Route path="/trips/:tripId" element={<TripDetail />} />
+          <Route
+            path="/chats"
+            element={
+              <RequireAuth>
+                <Chats />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <RequireAuth>
+                <Profile />
+              </RequireAuth>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
       <SiteFooter />
-    </>
+      <TabBar />
+    </div>
   );
 }
