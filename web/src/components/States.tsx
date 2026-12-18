@@ -9,11 +9,13 @@ import type { ReactNode } from 'react';
  */
 export function LoadFail({ message, onRetry }: { message?: string; onRetry?: () => void }) {
   return (
-    <div className="board__state" role="alert">
-      <h3>That did not load</h3>
-      <p>{message ?? 'The connection dropped on the way. Nothing is lost.'}</p>
+    <div className="locked" role="alert">
+      <div className="note">
+        <h3>That did not load</h3>
+        <p>{message ?? 'The connection dropped on the way. Nothing is lost.'}</p>
+      </div>
       {onRetry ? (
-        <button className="btn btn--secondary btn--small" type="button" onClick={onRetry}>
+        <button className="btn btn--sm" type="button" onClick={onRetry}>
           Try again
         </button>
       ) : null}
@@ -31,9 +33,11 @@ export function Empty({
   action?: ReactNode;
 }) {
   return (
-    <div className="empty">
-      <h3>{title}</h3>
-      <p>{children}</p>
+    <div className="locked">
+      <div className="note">
+        <h3>{title}</h3>
+        <p>{children}</p>
+      </div>
       {action}
     </div>
   );

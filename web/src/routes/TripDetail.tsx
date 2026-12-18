@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { REPORT_REASONS, type ReportReason } from '@saath-home/shared';
 import {
   blockUser,
   cancelTrip,
@@ -10,33 +11,28 @@ import {
   reportUser,
   requestJoin,
 } from '@/lib/api';
-import { REPORT_REASONS, type ReportReason } from '@saath-home/shared';
 import { useSession } from '@/lib/session';
-import { ConditionLine } from '@/components/ConditionLine';
-import { Avatar } from '@/components/Avatar';
+import { SurveyMap } from '@/components/SurveyMap';
+import { VisibilityScale } from '@/components/VisibilityScale';
 import { TripChat } from '@/features/chat/TripChat';
-import { RouteLine } from '@/components/RouteLine';
-import {
-  cityName,
-  conditionOf,
-  firstName,
-  formatDate,
-  modeWord,
-  seatsLabel,
-} from '@/lib/format';
+import { cityName, firstName, formatDate, modeWord, seatsLabel } from '@/lib/format';
+import { stateOf } from '@/lib/reading';
 
 /**
- * One trip.
+ * One trip, revealed in layers.
  *
- * What you see depends on where you stand. Anyone signed in sees the route, the
- * window and the condition. Who is on it, the notes and the chat are for the
- * owner and accepted members only. The requests list is the owner's alone.
+ * Anyone signed in sees the route, the window and the reading. Full name, the
+ * notes, the meeting point, who else is on it and the chat are for the owner
+ * and accepted members. The requests list is the owner's alone. TripView
+ * carries that cut as a type, so a screen cannot render what the server would
+ * not have sent.
  */
 export function TripDetail() {
   const { tripId = '' } = useParams();
   const { me } = useSession();
   const qc = useQueryClient();
   const navigate = useNavigate();
+
   const [note, setNote] = useState('');
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
@@ -53,6 +49,7 @@ export function TripDetail() {
 
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ['trips'] });
+    void qc.invalidateQueries({ queryKey: ['me'] });
   };
 
   const join = useMutation({
@@ -125,409 +122,487 @@ export function TripDetail() {
 
   if (isPending) {
     return (
-      <section className="container sec">
-        <p className="lead">Loading this trip.</p>
+      <section className="gap-s">
+        <div className="container">
+          <p className="lead">Opening this trip.</p>
+        </div>
       </section>
     );
   }
 
   if (isError || !data) {
     return (
-      <section className="container sec">
-        <h1>That trip is not here</h1>
-        <p className="lead">
-          {error instanceof Error ? error.message : 'It may have been cancelled.'}
-        </p>
-        <p className="sec__more">
-          <Link className="btn btn--primary" to="/">
-            Start a new search
-          </Link>
-        </p>
+      <section className="gap-s">
+        <div className="container head-block">
+          <h1>That trip is not here</h1>
+          <p className="lead">
+            {error instanceof Error ? error.message : 'It may have been cancelled.'}
+          </p>
+          <p>
+            <Link className="btn btn--primary" to="/">
+              Start a new search
+            </Link>
+          </p>
+        </div>
       </section>
     );
   }
 
   const { trip, viewerRole, seatsLeft, members, requests } = data;
   const onTrip = viewerRole === 'owner' || viewerRole === 'member';
-  const condition = conditionOf(trip.latestAlert);
+  const reading = stateOf(trip.latestAlert);
+  const owner = firstName(trip.owner.name);
 
   return (
     <>
-      <section className="container hero hero--inner">
-        <p className="crumb">
-          <Link to={`/search?from=${trip.fromCity}&to=${trip.toCity}&date=${trip.date}`}>
-            Back to {cityName(trip.fromCity)} to {cityName(trip.toCity)}
-          </Link>
-        </p>
-        <h1>
-          {cityName(trip.fromCity)} to {cityName(trip.toCity)}
-        </h1>
-        <p className="lead">
-          {formatDate(trip.date)}, leaving between {trip.departStart} and {trip.departEnd} by{' '}
-          {modeWord(trip.mode).toLowerCase()}.
-        </p>
-
-        {trip.womenOnly ? (
-          <p className="flag">
-            <span className="flag__word">Women only</span>
-            <span>
-              {firstName(trip.owner.name)} set this trip open to women. We verify a college
-              email, not gender, so this is their choice and their approval, not a check we
-              can make.
-            </span>
-          </p>
-        ) : null}
-
-        <RouteLine
-          fromCity={trip.fromCity}
-          toCity={trip.toCity}
-          mode={modeWord(trip.mode)}
-          departStart={trip.departStart}
-          departEnd={trip.departEnd}
-        />
-
-        <dl className="facts">
+      <div className="strip">
+        <div className="container strip__in">
           <div>
-            <dt>Posted by</dt>
-            <dd>
-              {onTrip ? trip.owner.name : firstName(trip.owner.name)}, {trip.owner.college}
-            </dd>
+            <h1>
+              {cityName(trip.fromCity)} to {cityName(trip.toCity)}, {trip.departStart}
+            </h1>
+            <p className="small">
+              {formatDate(trip.date)}, leaving between {trip.departStart} and {trip.departEnd}{' '}
+              by {modeWord(trip.mode).toLowerCase()}.{' '}
+              {onTrip ? `${trip.owner.name} posted it.` : `${owner} posted it.`}
+            </p>
           </div>
-          <div>
-            <dt>Room</dt>
-            <dd>{seatsLabel(seatsLeft)}</dd>
-          </div>
-          <div>
-            <dt>Status</dt>
-            <dd>{statusWord(trip.status)}</dd>
-          </div>
-        </dl>
+          {onTrip ? (
+            <a className="btn btn--primary" href="#chat">
+              Open the trip chat
+            </a>
+          ) : null}
+        </div>
+      </div>
 
-        <div className="cond-band">
-          <ConditionLine level={condition.level} sentence={condition.sentence} />
+      <section className="gap-s">
+        <div className="container split split--flip">
+          <figure className="routemap">
+            <SurveyMap />
+          </figure>
+          <article className="card">
+            <div className="card__head">
+              <h2>The reading</h2>
+              <span className="small">
+                {reading.tone === 'pending' ? 'not yet taken' : 'three hours out'}
+              </span>
+            </div>
+            <div className="card__body">
+              <span className={`state state--${reading.tone}`}>{reading.word}</span>
+              <span className="verdict verdict--big">{reading.headline}</span>
+              <p className="small mt-s">{reading.sentence}</p>
+              {reading.metres !== undefined ? (
+                <figure className="reading__fig">
+                  <VisibilityScale metres={reading.metres} />
+                  <figcaption className="caption">
+                    The darker band is poor, under 200 m.
+                  </figcaption>
+                </figure>
+              ) : null}
+            </div>
+          </article>
         </div>
       </section>
 
-      <section className="container sec sec--trip">
-        {trip.notes && onTrip ? (
-          <div className="panel">
-            <h2>{viewerRole === 'owner' ? 'What you said' : 'What they said'}</h2>
-            <p>{trip.notes}</p>
-          </div>
-        ) : null}
-
-        {trip.meetingPoint && onTrip ? (
-          <div className="panel">
-            <h2>Where you meet</h2>
-            <p>{trip.meetingPoint}</p>
-            <p className="panel__fine">
-              Only the people on this trip can see this.
+      {trip.womenOnly ? (
+        <section className="gap-s">
+          <div className="container">
+            <p className="note">
+              <span className="state state--heads">Women only</span> {owner} set this trip open
+              to women. Haven verifies a college email, not gender, so it is their choice and
+              their approval, not a check Haven can make.
             </p>
           </div>
-        ) : null}
+        </section>
+      ) : null}
 
-        {viewerRole === 'declined' ? (
-          <div className="panel">
-            <h2>Not this time</h2>
-            <p>
-              {firstName(trip.owner.name)} did not take this request. It happens, and it is
-              not something to read into. Other students are going the same way.
-            </p>
-            <p className="panel__act">
-              <Link
-                className="btn btn--secondary"
-                to={`/search?from=${trip.fromCity}&to=${trip.toCity}&date=${trip.date}`}
-              >
-                See the rest of this route
-              </Link>
-            </p>
-          </div>
-        ) : null}
+      <section>
+        <div className="container layout">
+          <div>
+            <h2>{onTrip ? 'Who is on it, and where you meet' : 'What opens if they accept'}</h2>
 
-        {viewerRole === 'none' ? (
-          <div className="panel">
-            <h2>Ask to travel together</h2>
-            <p>
-              {firstName(trip.owner.name)} sees your name, college and note, and decides. You
-              are not on the trip, and the chat does not open, until they accept.
-            </p>
-            {!me ? (
-              <p className="panel__act">
-                <Link className="btn btn--primary" to={`/signin?next=/trips/${tripId}`}>
-                  Sign in to ask
-                </Link>
-              </p>
-            ) : seatsLeft <= 0 ? (
-              <p className="panel__act">
-                <button className="btn btn--primary" type="button" disabled>
-                  No room left
-                </button>
-              </p>
-            ) : (
-              <form
-                onSubmit={(e: FormEvent) => {
-                  e.preventDefault();
-                  join.mutate();
-                }}
-              >
-                <div className="f">
-                  <label className="f__label" htmlFor="note">
-                    A line about you, optional
-                  </label>
-                  <textarea
-                    className="f__input"
-                    id="note"
-                    name="note"
-                    rows={3}
-                    maxLength={200}
-                    placeholder="Same hostel, two bags, can reach the gate by 4:40."
-                    value={note}
-                    onChange={(e) => setNote(e.currentTarget.value)}
-                  />
-                </div>
-                <p className="panel__act">
-                  <button className="btn btn--primary" type="submit" disabled={join.isPending}>
-                    {join.isPending ? 'Sending' : 'Ask to join'}
-                  </button>
-                </p>
-                {join.isError ? (
-                  <p className="f__error" role="alert">
-                    That did not send. Try once more.
-                  </p>
-                ) : null}
-              </form>
-            )}
-          </div>
-        ) : null}
-
-        {viewerRole === 'requested' ? (
-          <div className="panel">
-            <h2>Your request is with {firstName(trip.owner.name)}</h2>
-            <p>
-              We will email you the moment they answer, and the trip chat opens here if they
-              accept.
-            </p>
-          </div>
-        ) : null}
-
-        {viewerRole === 'owner' ? (
-          <div className="panel">
-            <h2>Requests to join</h2>
-            {!requests || requests.length === 0 ? (
-              <p>Nobody has asked yet. Your trip stays on the board for this route.</p>
-            ) : (
-              <ul className="reqs">
-                {requests.map((r) => (
-                  <li className="req" key={r.user.userId}>
-                    <Avatar name={r.user.name} src={r.user.avatarUrl} />
-                    <div>
-                      <div className="req__who">{r.user.name}</div>
-                      <div className="req__at">{r.user.college}</div>
-                      {r.message ? <p className="req__note">{r.message}</p> : null}
-                      <div className="req__acts">
-                        <button
-                          className="btn btn--primary btn--small"
-                          type="button"
-                          disabled={decide.isPending}
-                          onClick={() => decide.mutate({ userId: r.user.userId, decision: 'accepted' })}
-                        >
-                          Accept
-                        </button>
-                        <button
-                          className="btn btn--secondary btn--small"
-                          type="button"
-                          disabled={decide.isPending}
-                          onClick={() => decide.mutate({ userId: r.user.userId, decision: 'declined' })}
-                        >
-                          Decline
-                        </button>
-                      </div>
-                    </div>
+            {onTrip && members ? (
+              <ul className="members mt">
+                {members.map((m) => (
+                  <li key={m.userId}>
+                    <span>
+                      <b>{m.userId === me?.userId ? 'You' : m.name}</b>, {m.college}
+                    </span>
+                    <span className="small">
+                      {m.role === 'owner' ? 'Posted this trip' : 'Approved by the poster'}
+                    </span>
                   </li>
                 ))}
               </ul>
-            )}
-          </div>
-        ) : null}
+            ) : null}
 
-        {onTrip && members ? (
-          <div className="panel">
-            <h2>Travelling together</h2>
-            <ul className="people">
-              {members.map((m) => (
-                <li key={m.userId}>
-                  <Avatar name={m.name} src={m.avatarUrl} />
-                  <div>
-                    <div className="people__who">
-                      {m.name}
-                      {m.userId === me?.userId ? ' (you)' : ''}
-                    </div>
-                    <div className="people__at">
-                      {m.college}
-                      {m.role === 'owner' ? ', posted this trip' : ''}
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
+            <dl className="facts">
+              {onTrip ? (
+                <div>
+                  <dt>Meeting point</dt>
+                  <dd>{trip.meetingPoint ?? `Not set yet by ${owner}.`}</dd>
+                </div>
+              ) : (
+                <div>
+                  <dt>Meeting point</dt>
+                  <dd>Shown once you are on the trip.</dd>
+                </div>
+              )}
+              <div>
+                <dt>The line</dt>
+                <dd>
+                  {cityName(trip.fromCity)} to {cityName(trip.toCity)} by{' '}
+                  {modeWord(trip.mode).toLowerCase()}.
+                </dd>
+              </div>
+              <div>
+                <dt>Room</dt>
+                <dd>
+                  <span className="num">{seatsLabel(seatsLeft)}</span> on this trip.
+                </dd>
+              </div>
+              {onTrip && trip.notes ? (
+                <div>
+                  <dt>{viewerRole === 'owner' ? 'What you said' : `What ${owner} said`}</dt>
+                  <dd>{trip.notes}</dd>
+                </div>
+              ) : null}
+            </dl>
 
-        {onTrip ? (
-          <div className="panel">
-            <h2>Tell someone you trust</h2>
-            <p>
-              A link with the route, the time and who you are travelling with. No chat, no
-              email addresses, and nothing they can sign in to. Send it to a parent or a
-              friend.
-            </p>
-            <p className="panel__act">
-              <button
-                className="btn btn--secondary"
-                type="button"
-                disabled={share.isPending}
-                onClick={() => share.mutate()}
-              >
-                {share.isPending ? 'Making the link' : 'Get the link'}
-              </button>
-            </p>
-            {shareUrl ? (
-              <p className="share" role="status">
-                <code>{shareUrl}</code>
-                <span>{shareCopied ? 'Copied to your clipboard.' : 'Copy this and send it.'}</span>
+            {viewerRole === 'none' ? (
+              <article className="card mt">
+                <div className="card__head">
+                  <h3>Ask to travel together</h3>
+                  <span className="small">
+                    {owner}, {trip.owner.college}
+                  </span>
+                </div>
+                <div className="card__body">
+                  {seatsLeft <= 0 ? (
+                    <p className="note">
+                      No room left on this trip. The other trips on this route are still open.
+                    </p>
+                  ) : (
+                    <form
+                      className="gate"
+                      onSubmit={(e: FormEvent) => {
+                        e.preventDefault();
+                        join.mutate();
+                      }}
+                    >
+                      <label className="field">
+                        <span>Your note to {owner}</span>
+                        <input
+                          id="note"
+                          name="note"
+                          type="text"
+                          autoComplete="off"
+                          maxLength={200}
+                          placeholder="Same college, I have one bag."
+                          value={note}
+                          onChange={(e) => setNote(e.currentTarget.value)}
+                        />
+                      </label>
+                      <button
+                        className="btn btn--primary"
+                        type="submit"
+                        disabled={join.isPending}
+                      >
+                        {join.isPending ? 'Sending' : 'Send request'}
+                      </button>
+                      <p className="help" role="alert">
+                        {join.isError ? 'That did not send. Try once more.' : ''}
+                      </p>
+                    </form>
+                  )}
+                </div>
+                <div className="card__foot">
+                  <p className="small">
+                    {owner} sees your first name, your college and the note. The chat does not
+                    open until they accept.
+                  </p>
+                </div>
+              </article>
+            ) : null}
+
+            {viewerRole === 'requested' ? (
+              <p className="note mt">
+                Your request is with {owner}. The trip chat opens here if they accept.
               </p>
             ) : null}
-            <p className="panel__fine">
-              In an emergency on the road, call <a href="tel:112">112</a>. The women's
-              helpline is <a href="tel:1091">1091</a>. We cannot reach either for you.
-            </p>
-          </div>
-        ) : null}
 
-        {onTrip && me ? <TripChat tripId={tripId} me={me} /> : null}
-
-        {me && viewerRole !== 'owner' ? (
-          <div className="panel panel--quiet">
-            <h2>Something wrong with this trip</h2>
-            {reportDone ? (
-              <p role="status">
-                Reported. We read every one of these, and nothing you wrote is shown to
-                them.
-              </p>
-            ) : reportOpen ? (
-              <form
-                onSubmit={(e: FormEvent) => {
-                  e.preventDefault();
-                  report.mutate({ userId: trip.owner.userId });
-                }}
-              >
-                <div className="f">
-                  <label className="f__label" htmlFor="reason">
-                    What happened
-                  </label>
-                  <select
-                    className="f__input"
-                    id="reason"
-                    value={reportReason}
-                    onChange={(e) => setReportReason(e.currentTarget.value as ReportReason)}
-                  >
-                    {REPORT_REASONS.map((r) => (
-                      <option key={r} value={r}>
-                        {REASON_WORD[r]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="f">
-                  <label className="f__label" htmlFor="detail">
-                    Anything else, optional
-                  </label>
-                  <textarea
-                    className="f__input"
-                    id="detail"
-                    rows={3}
-                    maxLength={500}
-                    value={reportDetail}
-                    onChange={(e) => setReportDetail(e.currentTarget.value)}
-                  />
-                </div>
-                <p className="panel__act">
-                  <button className="btn btn--primary btn--small" type="submit" disabled={report.isPending}>
-                    {report.isPending ? 'Sending' : 'Send the report'}
-                  </button>
-                  <button
-                    className="linkish"
-                    type="button"
-                    onClick={() => setReportOpen(false)}
-                  >
-                    Never mind
-                  </button>
-                </p>
-              </form>
-            ) : (
-              <p className="panel__act">
-                <button className="btn btn--secondary btn--small" type="button" onClick={() => setReportOpen(true)}>
-                  Report {firstName(trip.owner.name)}
-                </button>
-                <button
-                  className="btn btn--secondary btn--small"
-                  type="button"
-                  disabled={block.isPending}
-                  onClick={() => block.mutate({ userId: trip.owner.userId })}
-                >
-                  Block, so neither of you sees the other
-                </button>
-              </p>
-            )}
-          </div>
-        ) : null}
-
-        {viewerRole === 'owner' && trip.status !== 'cancelled' ? (
-          <div className="panel panel--quiet">
-            <h2>Cancel this trip</h2>
-            {confirmCancel ? (
-              <>
+            {viewerRole === 'declined' ? (
+              <div className="note mt">
+                <h3>Not this time</h3>
                 <p>
-                  Everyone on it loses the chat, and it comes off the board. This cannot be
-                  undone.
+                  {owner} did not take this request. Other students are going the same way.
                 </p>
-                <p className="panel__act">
-                  <button
-                    className="btn btn--danger btn--small"
-                    type="button"
-                    disabled={drop.isPending}
-                    onClick={() => drop.mutate()}
+                <p className="mt-s">
+                  <Link
+                    className="btn btn--sm"
+                    to={`/search?from=${trip.fromCity}&to=${trip.toCity}&date=${trip.date}`}
                   >
-                    {drop.isPending ? 'Cancelling' : 'Yes, cancel it'}
-                  </button>
-                  <button className="linkish" type="button" onClick={() => setConfirmCancel(false)}>
-                    Keep it
-                  </button>
+                    See the rest of this route
+                  </Link>
                 </p>
-              </>
-            ) : (
-              <p className="panel__act">
-                <button
-                  className="btn btn--secondary btn--small"
-                  type="button"
-                  onClick={() => setConfirmCancel(true)}
-                >
-                  Cancel this trip
-                </button>
-              </p>
-            )}
+              </div>
+            ) : null}
+
+            {viewerRole === 'owner' ? (
+              <article className="card mt">
+                <div className="card__head">
+                  <h3>Requests to join</h3>
+                  <span className="small">{requests?.length ?? 0} waiting</span>
+                </div>
+                <div className="card__body">
+                  {!requests || requests.length === 0 ? (
+                    <p className="note">
+                      Nobody has asked yet. Your trip stays on the board for this route.
+                    </p>
+                  ) : (
+                    <ul className="members">
+                      {requests.map((r) => (
+                        <li key={r.user.userId}>
+                          <span>
+                            <b>{r.user.name}</b>, {r.user.college}
+                            {r.message ? (
+                              <span className="where">{r.message}</span>
+                            ) : null}
+                          </span>
+                          <span className="keys">
+                            <button
+                              className="btn btn--sm btn--primary"
+                              type="button"
+                              disabled={decide.isPending}
+                              onClick={() =>
+                                decide.mutate({ userId: r.user.userId, decision: 'accepted' })
+                              }
+                            >
+                              Accept
+                            </button>
+                            <button
+                              className="btn btn--sm"
+                              type="button"
+                              disabled={decide.isPending}
+                              onClick={() =>
+                                decide.mutate({ userId: r.user.userId, decision: 'declined' })
+                              }
+                            >
+                              Decline
+                            </button>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </article>
+            ) : null}
           </div>
-        ) : null}
+
+          <aside className="panel">
+            <div className="panel__body">
+              <h3>Keeping it safe</h3>
+              <p className="small">
+                Everyone here was verified by a college email, and {owner} approved every
+                request themselves.
+              </p>
+
+              {onTrip ? (
+                <>
+                  <p>
+                    <button
+                      className="btn btn--sm"
+                      type="button"
+                      disabled={share.isPending}
+                      onClick={() => share.mutate()}
+                    >
+                      {share.isPending ? 'Making the link' : 'Send a parent the link'}
+                    </button>
+                  </p>
+                  {shareUrl ? (
+                    <p className="share small" role="status">
+                      {shareCopied ? 'Copied to your clipboard.' : 'Copy this and send it.'}
+                      <code>{shareUrl}</code>
+                    </p>
+                  ) : null}
+                  <fieldset className="alerts">
+                    <legend>Email me</legend>
+                    <label>
+                      <input type="checkbox" name="alert-request" defaultChecked /> A request on
+                      this trip
+                    </label>
+                    <label>
+                      <input type="checkbox" name="alert-poor" defaultChecked /> A poor reading
+                      before you leave
+                    </label>
+                  </fieldset>
+                </>
+              ) : null}
+
+              {me && viewerRole !== 'owner' ? (
+                <div className="mt-s">
+                  {reportDone ? (
+                    <p className="small" role="status">
+                      Reported. Nothing you wrote is shown to them.
+                    </p>
+                  ) : reportOpen ? (
+                    <form
+                      className="gate"
+                      onSubmit={(e: FormEvent) => {
+                        e.preventDefault();
+                        report.mutate({ userId: trip.owner.userId });
+                      }}
+                    >
+                      <label className="field">
+                        <span>What happened</span>
+                        <select
+                          id="reason"
+                          value={reportReason}
+                          onChange={(e) =>
+                            setReportReason(e.currentTarget.value as ReportReason)
+                          }
+                        >
+                          {REPORT_REASONS.map((r) => (
+                            <option key={r} value={r}>
+                              {REASON_WORD[r]}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="field">
+                        <span>Anything else, optional</span>
+                        <textarea
+                          id="detail"
+                          rows={3}
+                          maxLength={500}
+                          value={reportDetail}
+                          onChange={(e) => setReportDetail(e.currentTarget.value)}
+                        />
+                      </label>
+                      <span className="keys">
+                        <button
+                          className="btn btn--sm btn--primary"
+                          type="submit"
+                          disabled={report.isPending}
+                        >
+                          {report.isPending ? 'Sending' : 'Send the report'}
+                        </button>
+                        <button
+                          className="linkish"
+                          type="button"
+                          onClick={() => setReportOpen(false)}
+                        >
+                          Never mind
+                        </button>
+                      </span>
+                    </form>
+                  ) : (
+                    <p className="keys">
+                      <button
+                        className="btn btn--sm"
+                        type="button"
+                        onClick={() => setReportOpen(true)}
+                      >
+                        Report {owner}
+                      </button>
+                      <button
+                        className="btn btn--sm"
+                        type="button"
+                        disabled={block.isPending}
+                        onClick={() => block.mutate({ userId: trip.owner.userId })}
+                      >
+                        Block
+                      </button>
+                    </p>
+                  )}
+                </div>
+              ) : null}
+
+              <div className="sos sos--light">
+                <div>
+                  <b className="num">
+                    <a href="tel:112">112</a>
+                  </b>
+                  <span>Emergency services</span>
+                </div>
+                <div>
+                  <b className="num">
+                    <a href="tel:1091">1091</a>
+                  </b>
+                  <span>Women&rsquo;s helpline</span>
+                </div>
+              </div>
+
+              {viewerRole === 'owner' && trip.status !== 'cancelled' ? (
+                <div className="mt-s">
+                  {confirmCancel ? (
+                    <>
+                      <p className="small">
+                        Everyone on it loses the chat, and it comes off the board. This cannot
+                        be undone.
+                      </p>
+                      <p className="keys">
+                        <button
+                          className="btn btn--sm btn--primary"
+                          type="button"
+                          disabled={drop.isPending}
+                          onClick={() => drop.mutate()}
+                        >
+                          {drop.isPending ? 'Cancelling' : 'Yes, cancel it'}
+                        </button>
+                        <button
+                          className="linkish"
+                          type="button"
+                          onClick={() => setConfirmCancel(false)}
+                        >
+                          Keep it
+                        </button>
+                      </p>
+                    </>
+                  ) : (
+                    <p>
+                      <button
+                        className="btn btn--sm"
+                        type="button"
+                        onClick={() => setConfirmCancel(true)}
+                      >
+                        Cancel this trip
+                      </button>
+                    </p>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          </aside>
+        </div>
       </section>
+
+      {onTrip && me ? (
+        <section id="chat" className="gap-l">
+          <div className="container split">
+            <div>
+              <h2>The chat, open to this trip only</h2>
+              <p className="lead">
+                Open only to the people on the trip. Nobody on the board can read it.
+              </p>
+              <dl className="facts">
+                <div>
+                  <dt>{members?.length ?? 0} on this trip</dt>
+                  <dd>{members?.map((m) => firstName(m.name)).join(', ')}</dd>
+                </div>
+                <div>
+                  <dt>Report and block</dt>
+                  <dd>On any member, at any point.</dd>
+                </div>
+              </dl>
+            </div>
+            <TripChat tripId={tripId} me={me} />
+          </div>
+        </section>
+      ) : null}
     </>
   );
-}
-
-function statusWord(status: string): string {
-  if (status === 'open') return 'Open to join';
-  if (status === 'full') return 'Full';
-  if (status === 'departed') return 'Left already';
-  return 'Cancelled';
 }
 
 const REASON_WORD: Record<ReportReason, string> = {

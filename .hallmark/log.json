@@ -1,0 +1,53 @@
+[
+ {
+  "shape": "Feature Stack (switcher swap)",
+  "theme": "dusk",
+  "axes": "dark/grotesk-sans/cool",
+  "hero": "Poster",
+  "nav": "slab",
+  "footer": "statement",
+  "imagery": "photographs, library 2, natural",
+  "photos": [
+   "Duelmen_Umland_2014_7056",
+   "Desna_river_Vinn_meadow_2016_G9"
+  ],
+  "entry": "b-dusk v4 comp",
+  "fingerprint": "dusk-poster-slab-statement-featurestack-switcher",
+  "sections": [
+   "Hero",
+   "Switcher (the reading)",
+   "Table",
+   "Rows",
+   "Split (bone well)",
+   "Pair (alerts, assistant)",
+   "Footer"
+  ],
+  "signature": "the fog reading in smoked glass over the dawn",
+  "waived": [],
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "page",
+  "prompt": "Haven, Indian college students find a student on the same route home, with a fog reading",
+  "date": "2026-12-18"
+ },
+ {
+  "shape": "Map Survey",
+  "theme": "furrow",
+  "axes": "light/grotesk-sans/warm",
+  "hero": "Poster",
+  "nav": "slab, wordmark and one action at the edges",
+  "footer": "mast",
+  "imagery": "the product and a generated survey map",
+  "photos": [],
+  "entry": "docs/mockups/v4/c-furrow/index.html",
+  "fingerprint": "c-furrow-haven-v4",
+  "sections": "Hero map, Reading bento, Rule split, Rows, Ink band, Mast footer",
+  "signature": "the fog reading on a waterproof notebook card, worst state first",
+  "waived": [
+   "77"
+  ],
+  "prompt": "Haven, Indian college students find a student on the same route home",
+  "date": "2026-12-18",
+  "mode": "build"
+ }
+]

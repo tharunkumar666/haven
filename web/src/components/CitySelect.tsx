@@ -21,29 +21,28 @@ export interface CitySelectProps {
 export function CitySelect({ id, label, value, onChange, exclude, error, required }: CitySelectProps) {
   const describedBy = error ? `${id}-error` : undefined;
   return (
-    <div className="f">
-      <label className="f__label" htmlFor={id}>
-        {label}
+    <div>
+      <label className="field" htmlFor={id}>
+        <span>{label}</span>
+        <select
+          id={id}
+          name={id}
+          value={value}
+          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          onChange={(e) => onChange(e.target.value)}
+        >
+          <option value="">Choose a city</option>
+          {CITIES.filter((c) => c.slug !== exclude).map((c) => (
+            <option key={c.slug} value={c.slug}>
+              {c.name}, {c.state}
+            </option>
+          ))}
+        </select>
       </label>
-      <select
-        className="f__input"
-        id={id}
-        name={id}
-        value={value}
-        required={required}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        <option value="">Choose a city</option>
-        {CITIES.filter((c) => c.slug !== exclude).map((c) => (
-          <option key={c.slug} value={c.slug}>
-            {c.name}, {c.state}
-          </option>
-        ))}
-      </select>
       {error ? (
-        <p className="f__error" id={`${id}-error`}>
+        <p className="help err" id={`${id}-error`} role="alert">
           {error}
         </p>
       ) : null}

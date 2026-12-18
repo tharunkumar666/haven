@@ -71,125 +71,157 @@ export function Profile() {
   }
 
   return (
-    <section className="container hero hero--inner hero--narrow">
-      <div className="who">
-        <Avatar name={me.name} src={me.avatarUrl} size={56} />
-        <div>
-          <h1>{me.name}</h1>
-          <p className="who__at">
-            {me.college}. Home is {cityName(me.homeCity)}.
-          </p>
-        </div>
-      </div>
-
-      <p className="lead">
-        Students see your first name and college when they find your trip. The rest shows once
-        you accept them, or they accept you.
-      </p>
-
-      <form className="stack" onSubmit={submit} noValidate>
-        <TextField
-          id="name"
-          label="Your name"
-          autoComplete="name"
-          value={name}
-          error={errors['name']}
-          onChange={(e) => setName(e.currentTarget.value)}
-        />
-        <TextField
-          id="college"
-          label="Your college"
-          autoComplete="organization"
-          value={college}
-          error={errors['college']}
-          onChange={(e) => setCollege(e.currentTarget.value)}
-        />
-        <CitySelect
-          id="homeCity"
-          label="The city you go home to"
-          value={homeCity}
-          onChange={setHomeCity}
-          error={errors['homeCity']}
-        />
-
-        <SelectField
-          id="gender"
-          label="Gender"
-          value={gender}
-          hint="Never shown to another student. It is only what lets you post, or see, a trip that is open to women only."
-          onChange={(e) => setGender(e.currentTarget.value as Gender)}
-        >
-          <option value="unsaid">Rather not say</option>
-          <option value="woman">Woman</option>
-          <option value="man">Man</option>
-          <option value="other">Other</option>
-        </SelectField>
-
-        <div className="f f--check">
-          <input
-            className="f__check"
-            id="emailAlerts"
-            name="emailAlerts"
-            type="checkbox"
-            checked={emailAlerts}
-            onChange={(e) => setEmailAlerts(e.currentTarget.checked)}
-          />
-          <label htmlFor="emailAlerts">
-            Email me when someone asks to join, and when the fog read on my route turns poor
-          </label>
-        </div>
-
-        <div className="stack__act">
-          <button className="btn btn--primary" type="submit" disabled={save.isPending}>
-            {save.isPending ? 'Saving' : 'Save changes'}
-          </button>
-          {saved ? <p className="f__ok" role="status">Saved.</p> : null}
-          {save.isError ? (
-            <p className="f__error" role="alert">
-              That did not save. Try once more.
+    <>
+      <div className="strip">
+        <div className="container strip__in">
+          <div>
+            <h1>{me.name}</h1>
+            <p className="small">
+              {me.college}. Home is {cityName(me.homeCity)}.
             </p>
-          ) : null}
+          </div>
+          <Avatar name={me.name} src={me.avatarUrl} size={56} />
         </div>
-      </form>
-
-      <div className="panel panel--quiet">
-        <h2>People you blocked</h2>
-        {blocked.isPending ? (
-          <p>Loading.</p>
-        ) : !blocked.data || blocked.data.length === 0 ? (
-          <p>Nobody. Blocking hides their trips from you and yours from them.</p>
-        ) : (
-          <ul className="people">
-            {blocked.data.map((b) => (
-              <li key={b.userId}>
-                <Avatar name={b.name} />
-                <div>
-                  <div className="people__who">{b.name}</div>
-                  <div className="people__at">{b.college}</div>
-                </div>
-                <button
-                  className="linkish linkish--shown"
-                  type="button"
-                  disabled={unblock.isPending}
-                  onClick={() => unblock.mutate(b.userId)}
-                >
-                  Unblock
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
 
-      <div className="panel panel--quiet">
-        <h2>Signing out</h2>
-        <p>You can sign back in with the same college address. Nothing is deleted.</p>
-        <p className="panel__act">
-          <button className="btn btn--secondary btn--small" type="button" onClick={signOut}>
-            Sign out
-          </button>
-        </p>
-      </div>
-    </section>
+      <section className="gap-s">
+        <div className="container">
+          <div className="head-block">
+            <h2>What other students see</h2>
+            <p className="lead">
+              Students see your first name and college when they find your trip. The rest
+              shows once you accept them, or they accept you.
+            </p>
+          </div>
+
+          <form className="stack" onSubmit={submit} noValidate>
+            <TextField
+              id="name"
+              label="Your name"
+              autoComplete="name"
+              value={name}
+              error={errors['name']}
+              onChange={(e) => setName(e.currentTarget.value)}
+            />
+            <TextField
+              id="college"
+              label="Your college"
+              autoComplete="organization"
+              value={college}
+              error={errors['college']}
+              onChange={(e) => setCollege(e.currentTarget.value)}
+            />
+            <CitySelect
+              id="homeCity"
+              label="The city you go home to"
+              value={homeCity}
+              onChange={setHomeCity}
+              error={errors['homeCity']}
+            />
+
+            <SelectField
+              id="gender"
+              label="Gender"
+              value={gender}
+              hint="Never shown to another student. It is only what lets you post, or see, a trip that is open to women only."
+              onChange={(e) => setGender(e.currentTarget.value as Gender)}
+            >
+              <option value="unsaid">Rather not say</option>
+              <option value="woman">Woman</option>
+              <option value="man">Man</option>
+              <option value="other">Other</option>
+            </SelectField>
+
+            <label className="field--check">
+              <input
+                id="emailAlerts"
+                name="emailAlerts"
+                type="checkbox"
+                checked={emailAlerts}
+                onChange={(e) => setEmailAlerts(e.currentTarget.checked)}
+              />
+              <span>
+                Email me when someone asks to join, and when the fog read on my route turns
+                poor
+              </span>
+            </label>
+
+            <div className="stack__act">
+              <button className="btn btn--primary" type="submit" disabled={save.isPending}>
+                {save.isPending ? 'Saving' : 'Save changes'}
+              </button>
+              {saved ? (
+                <p className="ok" role="status">
+                  Saved.
+                </p>
+              ) : null}
+              {save.isError ? (
+                <p className="err" role="alert">
+                  That did not save. Try once more.
+                </p>
+              ) : null}
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section className="gap-s">
+        <div className="container split">
+          <div>
+            <h2>People you blocked</h2>
+            <p className="lead">
+              Blocking hides their trips from you and yours from them, on every route.
+            </p>
+          </div>
+          <article className="card">
+            <div className="card__head">
+              <h3>Blocked</h3>
+              <span className="small">
+                {blocked.isPending ? 'looking' : (blocked.data?.length ?? 0)}
+              </span>
+            </div>
+            <div className="card__body">
+              {blocked.isPending ? (
+                <p className="note">Loading.</p>
+              ) : !blocked.data || blocked.data.length === 0 ? (
+                <p className="note">Nobody is blocked.</p>
+              ) : (
+                <ul className="members">
+                  {blocked.data.map((b) => (
+                    <li key={b.userId}>
+                      <span>
+                        <Avatar name={b.name} /> <b>{b.name}</b>, {b.college}
+                      </span>
+                      <button
+                        className="linkish"
+                        type="button"
+                        disabled={unblock.isPending}
+                        onClick={() => unblock.mutate(b.userId)}
+                      >
+                        Unblock
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section className="band">
+        <div className="container bandgrid">
+          <div>
+            <h2>Signing out</h2>
+            <p>You can sign back in with the same college address. Nothing is deleted.</p>
+          </div>
+          <div>
+            <button className="btn" type="button" onClick={signOut}>
+              Sign out
+            </button>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

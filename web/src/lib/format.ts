@@ -1,5 +1,4 @@
-import { getCity, type Trip, type TripAlert, type TripMode } from '@saath-home/shared';
-import type { ConditionDisplay } from '@/components/ConditionLine';
+import { getCity, type Trip, type TripMode } from '@saath-home/shared';
 
 /** "Tue 22 Dec". Dates are always shown with the weekday: people plan by it. */
 export function formatDate(iso: string): string {
@@ -41,22 +40,6 @@ export function initials(name: string): string {
   const a = parts[0]?.[0] ?? '';
   const b = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '';
   return (a + b).toUpperCase();
-}
-
-/**
- * An alert, as the condition line wants it.
- *
- * No reading is the normal case, not a failure: the check runs about three
- * hours before departure, so anything further out is pending on purpose.
- */
-export function conditionOf(alert: TripAlert | undefined): {
-  level: ConditionDisplay;
-  sentence: string;
-} {
-  if (!alert) {
-    return { level: 'pending', sentence: 'conditions are read about three hours before you leave' };
-  }
-  return { level: alert.level, sentence: alert.message };
 }
 
 /** "4:12 pm" for a chat bubble. */

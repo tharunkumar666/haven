@@ -30,35 +30,57 @@ export function SignIn() {
   }
 
   return (
-    <section className="container hero hero--inner hero--narrow">
-      <h1>Sign in</h1>
-      <p className="lead">
-        Caravan is students only. Your college address is what keeps it that way.
-      </p>
-      <form className="stack" onSubmit={submit} noValidate>
-        <TextField
-          id="email"
-          label="College email"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          placeholder="you@iiitd.ac.in"
-          value={email}
-          error={error}
-          onChange={(e) => {
-            setEmail(e.currentTarget.value);
-            setError(undefined);
-          }}
-        />
-        <div className="stack__act">
-          <button className="btn btn--primary" type="submit">
-            Continue
-          </button>
+    <section className="gap-s">
+      <div className="container split">
+        <div>
+          <h1>Sign in</h1>
+          <p className="lead">
+            Haven is students only. Your college address is what keeps it that way.
+          </p>
+          <dl className="facts">
+            <div>
+              <dt>One address, one account</dt>
+              <dd>Your email is never shown to another student.</dd>
+            </div>
+            <div>
+              <dt>No money moves</dt>
+              <dd>No payments pass through Haven.</dd>
+            </div>
+          </dl>
         </div>
-      </form>
-      <p className="sec__more">
-        First time here? <Link to="/signup">Create your account</Link>
-      </p>
+        <div className="card">
+          <div className="card__head">
+            <h2>Your college email</h2>
+            <span className="small">students only</span>
+          </div>
+          <div className="card__body">
+            <form className="gate" onSubmit={submit} noValidate>
+              <TextField
+                id="email"
+                label="College email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                placeholder="you@iiitd.ac.in"
+                value={email}
+                error={error}
+                onChange={(e) => {
+                  setEmail(e.currentTarget.value);
+                  setError(undefined);
+                }}
+              />
+              <button className="btn btn--primary" type="submit">
+                Continue
+              </button>
+            </form>
+          </div>
+          <div className="card__foot">
+            <p className="small">
+              First time here? <Link to="/signup">Create your account</Link>
+            </p>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

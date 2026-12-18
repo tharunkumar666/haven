@@ -19,74 +19,73 @@ export function Chats() {
 
   return (
     <>
-      <section className="container hero hero--inner">
-        <h1>Chats</h1>
-        <p className="lead">One conversation per trip, open to the people on it.</p>
-      </section>
+      <div className="strip">
+        <div className="container strip__in">
+          <div>
+            <h1>Chats</h1>
+            <p className="small">One conversation per trip, open to the people on it.</p>
+          </div>
+          <Link className="btn" to="/trips">
+            Your trips
+          </Link>
+        </div>
+      </div>
 
-      <section className="container sec sec--trip">
-        <div className="board">
-          {isError ? (
-            <LoadFail onRetry={() => refetch()} />
-          ) : isPending ? (
-            <ul className="board__list">
-              <ChatRowSkeleton />
-              <ChatRowSkeleton />
-            </ul>
-          ) : !data || data.length === 0 ? (
-            <Empty
-              title="No conversations yet"
-              action={
-                <Link className="btn btn--secondary" to="/">
-                  Search a route
-                </Link>
-              }
-            >
-              A trip gets its chat when you are accepted on it, or you accept someone.
-            </Empty>
-          ) : (
-            <ul className="board__list">
-              {data.map((row) => (
-                <li className="chat" key={row.trip.tripId}>
-                  <span className="chat__faces">
-                    {row.members.slice(0, 3).map((m) => (
-                      <span className="chat__face" key={m.userId}>
-                        <Avatar name={m.name} src={m.avatarUrl} />
-                      </span>
-                    ))}
-                  </span>
-                  <span>
-                    <span className="chat__route">
-                      <Link className="chat__link" to={`/trips/${row.trip.tripId}`}>
-                        {cityName(row.trip.fromCity)} to {cityName(row.trip.toCity)}
-                      </Link>
-                    </span>
-                    <span className="chat__last">
-                      {row.last
-                        ? `${firstName(row.last.sender.name)}: ${row.last.text}`
-                        : `${formatDate(row.trip.date)}, nothing said yet`}
-                    </span>
-                  </span>
-                  <span className="chat__when">{row.last ? timeAgo(row.last.sentAt) : ''}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+      <section className="gap-s">
+        <div className="container">
+          <article className="card">
+            <div className="card__head">
+              <h2>Your conversations</h2>
+              <span className="small">
+                {isPending ? 'looking' : isError ? '' : (data?.length ?? 0)}
+              </span>
+            </div>
+            <div className="card__body">
+              {isError ? (
+                <LoadFail onRetry={() => refetch()} />
+              ) : isPending ? (
+                <p className="note">Opening your conversations.</p>
+              ) : !data || data.length === 0 ? (
+                <Empty
+                  title="No conversations yet"
+                  action={
+                    <Link className="btn btn--sm" to="/">
+                      Search a route
+                    </Link>
+                  }
+                >
+                  A trip gets its chat when you are accepted on it, or you accept someone.
+                </Empty>
+              ) : (
+                <ul className="rows">
+                  {data.map((row) => (
+                    <li key={row.trip.tripId}>
+                      <h3>
+                        <Link to={`/trips/${row.trip.tripId}`}>
+                          {cityName(row.trip.fromCity)} to {cityName(row.trip.toCity)}
+                        </Link>
+                      </h3>
+                      <div>
+                        <p>
+                          {row.last
+                            ? `${firstName(row.last.sender.name)}: ${row.last.text}`
+                            : `${formatDate(row.trip.date)}, nothing said yet`}
+                        </p>
+                        <p className="small mt-s">
+                          {row.members.slice(0, 3).map((m) => (
+                            <Avatar key={m.userId} name={m.name} src={m.avatarUrl} />
+                          ))}{' '}
+                          {row.last ? timeAgo(row.last.sentAt) : null}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </article>
         </div>
       </section>
     </>
-  );
-}
-
-function ChatRowSkeleton() {
-  return (
-    <li className="chat" aria-hidden="true">
-      <span className="skel skel--face" />
-      <span>
-        <span className="skel skel--title" />
-        <span className="skel skel--meta" />
-      </span>
-      <span />
-    </li>
   );
 }

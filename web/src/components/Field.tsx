@@ -6,6 +6,10 @@ import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react
  * Label, control, error, in that order, wired with aria-describedby. Every
  * screen uses it so an error always appears in the same place and sounds the
  * same.
+ *
+ * The label carries the caption and the control, because the theme draws the
+ * caption inside the control's own box. The hint and the error sit outside it,
+ * since a paragraph cannot live in a label.
  */
 interface Base {
   id: string;
@@ -16,18 +20,18 @@ interface Base {
 
 function Shell({ id, label, hint, error, children }: Base & { children: ReactNode }) {
   return (
-    <div className="f">
-      <label className="f__label" htmlFor={id}>
-        {label}
+    <div>
+      <label className="field" htmlFor={id}>
+        <span>{label}</span>
+        {children}
       </label>
-      {children}
       {hint && !error ? (
-        <p className="f__hint" id={`${id}-hint`}>
+        <p className="help" id={`${id}-hint`}>
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p className="f__error" id={`${id}-error`}>
+        <p className="help err" id={`${id}-error`} role="alert">
           {error}
         </p>
       ) : null}
@@ -48,7 +52,6 @@ export function TextField({
   return (
     <Shell id={id} label={label} hint={hint} error={error}>
       <input
-        className="f__input"
         id={id}
         name={id}
         aria-invalid={error ? true : undefined}
@@ -70,7 +73,6 @@ export function SelectField({
   return (
     <Shell id={id} label={label} hint={hint} error={error}>
       <select
-        className="f__input"
         id={id}
         name={id}
         aria-invalid={error ? true : undefined}
