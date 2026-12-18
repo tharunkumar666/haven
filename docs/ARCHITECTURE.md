@@ -1,9 +1,9 @@
 # Architecture
 
-The React frontend is served by Cloudflare Pages. Everything else runs serverless on AWS in **ap-south-1 (Mumbai)**, deployed from one AWS SAM template. Nothing runs all the time, so idle cost is near zero.
+The React frontend is served by Cloudflare Pages. Everything else runs serverless on AWS in **ap-southeast-2 (Sydney)**, deployed from one AWS SAM template. Nothing runs all the time, so idle cost is near zero.
 
 ```
-Cloudflare (free)                      AWS ap-south-1 (Mumbai)
+Cloudflare (free)                      AWS ap-southeast-2 (Sydney)
 ┌───────────────────────┐   HTTPS   ┌──────────────────────────────────────────────┐
 │ Pages: React + Vite   │──────────▶│ API Gateway HTTP API (JWT authorizer=Cognito)│
 │ DNS + CDN + SSL       │           │        └─▶ Lambda: api (Node 22, TS)         │
@@ -114,7 +114,7 @@ Base path `/v1`. Everything except `/health` requires a valid token. Bodies vali
 
 ## WebSocket
 
-`wss://<api-id>.execute-api.ap-south-1.amazonaws.com/prod?token=<id token>`
+`wss://<api-id>.execute-api.ap-southeast-2.amazonaws.com/prod?token=<id token>`
 
 | Direction | Message |
 |---|---|
@@ -141,7 +141,7 @@ On `PostToConnection` 410 Gone, the connection's items are deleted. The client r
 ## AI assistant
 
 - Python 3.12 Lambda, Strands Agents, Amazon Nova Lite on Bedrock.
-- **Model ID: `apac.amazon.nova-lite-v1:0`.** Nova Lite is *not* callable in-region from ap-south-1, AWS's region table marks Mumbai not-supported in-region and supported via Geo, so the APAC inference profile is required, not a fallback.
+- **Model ID: `apac.amazon.nova-lite-v1:0`.** The APAC inference profile, which spans the APAC regions including ap-southeast-2. Not yet confirmed to answer from Sydney; the Bedrock playground activity settles that and pays $20 for it.
 - **No model-access request exists any more.** AWS enables most models on first use and starts the subscription automatically. What it needs: `aws-marketplace:Subscribe`, `Unsubscribe` and `ViewSubscriptions` on the role, a valid payment method, and a **Paid** account plan.
 - Tools: `get_forecast(city, date)` (Open-Meteo), `find_trips(from, to, date)` (GSI1).
 - Limits: ~500 output tokens, 10 calls per user per day, 20s timeout.
@@ -177,4 +177,31 @@ Two things to know about CloudShell before relying on it:
 Still to confirm in the console, because the service list marks some entries "paid plan required" or "advanced features activation required" and the badges are not legible in the screenshot:
 
 - Whether **Bedrock** carries either badge. If it does, the assistant is the only feature affected, and it is already last in the cut order.
-- That **Nova Lite** answers from ap-south-1 through `apac.amazon.nova-lite-v1:0`. Mumbai has no in-region Nova.
+- That **Nova Lite** answers from ap-southeast-2 through `apac.amazon.nova-lite-v1:0`.
+
+## The region is not a choice
+
+The account is on the AWS Free Plan, in the Projects console. Checked in the
+console on 18 Dec 2026: there is no region selector in the top bar, and
+`settings.aws.com/projects` lists the region as account metadata, next to the
+management account id and the organisation id, rather than as a setting:
+
+```
+Region   Asia Pacific (Sydney) ap-southeast-2
+```
+
+The experience switcher offers Console, Amplify and Settings only, so there is no
+classic console to reach a region picker from. **Everything deploys to
+ap-southeast-2.** For an India-only product that adds roughly 150 ms of latency
+from Indian users, which does not matter for a demo and would matter for a real
+launch.
+
+Also recorded from that page, since both correct earlier notes here:
+
+- The free plan runs to **4 Jun 2027**, 169 days out, not the six months AWS's
+  generic page describes.
+- **$119.99 in credits** remain, with up to $100 more available from the console
+  activities. Bedrock inference and SES have no free allowance at all, so they are
+  paid from these credits. A demo's usage is cents.
+- The page offers **Activate advanced features**, for "features that have been
+  pre-configured by AWS". That is the likely gate behind the earlier IAM refusal.

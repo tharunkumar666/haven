@@ -35,7 +35,7 @@ Commute carpool apps match a car owner with a passenger for a daily city commute
 Cloudflare Pages (React + Vite)
         │  HTTPS / WSS
         ▼
-AWS ap-south-1 (Mumbai), all serverless
+AWS ap-southeast-2 (Sydney), all serverless
   API Gateway HTTP API ──▶ Lambda api ──┐
   API Gateway WebSocket ─▶ Lambda ws ───┼──▶ DynamoDB (single table)
   EventBridge Scheduler ─▶ Lambda fogCheck ──▶ Open-Meteo ──▶ SNS
