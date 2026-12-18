@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haven, the ride home for the winter break</title>
+<meta name="description" content="Name the city you are going to and Haven shows the students on that route, with the fog and cold reading for the hour they leave.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@400;500;600&family=Wix+Madefor+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="./page.css" rel="stylesheet">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="slab">
+  <div class="container slab__in">
+    <a class="slab__mark" href="./index.html">
+      <svg class="mark" viewBox="0 0 28 28" role="img" aria-label="Haven">
+        <path class="mark__lit" d="M3 13.5C8 6.5 20 6.5 25 13.5" fill="none" stroke-width="2.4" stroke-linecap="round"></path>
+        <path class="mark__fog" d="M5.5 19h17" fill="none" stroke-width="2" stroke-opacity="0.5" stroke-linecap="round"></path>
+        <path class="mark__fog" d="M9 24h10" fill="none" stroke-width="2" stroke-opacity="0.26" stroke-linecap="round"></path>
+      </svg>
+      Haven
+    </a>
+    <ul class="slab__links">
+      <li><a href="#reading">The reading</a></li>
+      <li><a href="#seen">Who you can see</a></li>
+      <li><a href="#trip">Inside a trip</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero">
+    <div class="hero__photo" data-slot="hero" data-alt="The road or the rail line out of Delhi at first light, fog on the fields">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/D%C3%BClmen%2C_Umland_--_2014_--_7056.jpg/1920px-D%C3%BClmen%2C_Umland_--_2014_--_7056.jpg"
+           srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/D%C3%BClmen%2C_Umland_--_2014_--_7056.jpg/1280px-D%C3%BClmen%2C_Umland_--_2014_--_7056.jpg 1280w, https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/D%C3%BClmen%2C_Umland_--_2014_--_7056.jpg/1920px-D%C3%BClmen%2C_Umland_--_2014_--_7056.jpg 1920w"
+           sizes="100vw" width="5184" height="3456" alt="Bare trees against a misty sunrise, the sun low in the fog"
+           style="object-position: 62% 45%" fetchpriority="high">
+    </div>
+    <div class="hero__scrim"></div>
+    <div class="container grid12">
+      <div class="hero__text">
+        <h1>Say where you are going.</h1>
+        <p class="hero__lead">Then we show who else leaves that day, and the fog.</p>
+      </div>
+      <div class="hero__read">
+        <div class="glass glass__pad read">
+          <dl class="read__top">
+            <dt class="read__label">Visibility at departure</dt>
+            <dd class="read__word read__word--open">Heads up</dd>
+          </dl>
+          <p class="read__fig num">850<span> m</span></p>
+          <p class="read__say">Patchy fog, clearing by mid morning.</p>
+          <div class="scale">
+            <div class="scale__bar"><div class="scale__fill scale__fill--open" style="width: 68%"></div><div class="scale__mark" style="left: 20%"></div></div>
+            <div class="scale__ticks"><span>0 m</span><span>200 m</span><span>850 m</span></div>
+          </div>
+          <p class="read__foot">Read about three hours before departure.</p>
+        </div>
+      </div>
+      <form class="hero__form" action="./board.html" method="get">
+        <div class="seek">
+          <div class="seek__field">
+            <label for="from">Leaving</label>
+            <input id="from" name="from" type="text" autocomplete="off" placeholder="Your city">
+          </div>
+          <div class="seek__field">
+            <label for="to">Going to</label>
+            <input id="to" name="to" type="text" autocomplete="off" placeholder="Home city" required>
+          </div>
+          <div class="seek__field">
+            <label for="day">Day</label>
+            <input id="day" name="day" type="date" required>
+          </div>
+          <button class="btn" type="submit">Find trips</button>
+        </div>
+        <p class="hero__note">Nobody is shown until you name a destination.</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="band--tall" id="reading">
+    <div class="container grid12">
+      <div class="head">
+        <h2>The fog before you leave.</h2>
+        <p class="lead">Read about three hours before departure, and said in one word.</p>
+      </div>
+
+      <div class="readwrap">
+        <ul class="states" role="tablist" aria-label="The three readings">
+          <li><button type="button" role="tab" id="t-clear" aria-controls="p-clear" aria-selected="false">Clear<small>as planned</small></button></li>
+          <li><button type="button" role="tab" id="t-heads" aria-controls="p-heads" aria-selected="false">Heads up<small>850 m</small></button></li>
+          <li><button type="button" role="tab" id="t-poor" aria-controls="p-poor" aria-selected="true">Poor<small>Under 200 m</small></button></li>
+        </ul>
+
+        <div class="panes">
+          <div class="glass glass__pad read" role="tabpanel" id="p-heads" aria-labelledby="t-heads">
+            <dl class="read__top">
+              <dt class="read__label">Visibility at departure</dt>
+              <dd class="read__word read__word--open">Heads up</dd>
+            </dl>
+            <p class="read__fig num">850<span> m</span></p>
+            <p class="read__say">Patchy fog, clearing by mid morning.</p>
+            <div class="scale">
+              <div class="scale__bar"><div class="scale__fill scale__fill--open" style="width: 68%"></div><div class="scale__mark" style="left: 20%"></div></div>
+              <div class="scale__ticks"><span>0 m</span><span>200 m</span><span>850 m</span></div>
+              <p class="scale__cap">The upright line sits at 200 m, where a reading turns poor.</p>
+            </div>
+            <p class="read__foot">Read about three hours before the hour on the trip.</p>
+          </div>
+
+          <div class="glass glass__pad read" role="tabpanel" id="p-poor" aria-labelledby="t-poor">
+            <dl class="read__top">
+              <dt class="read__label">Visibility at departure</dt>
+              <dd class="read__word read__word--open">Poor</dd>
+            </dl>
+            <p class="read__fig num">Under 200<span> m</span></p>
+            <p class="read__say">Before sunrise, visibility under 200 m.</p>
+            <div class="scale">
+              <div class="scale__bar"><div class="scale__fill scale__fill--open" style="width: 17%"></div><div class="scale__mark" style="left: 20%"></div></div>
+              <div class="scale__ticks"><span>0 m</span><span>200 m</span><span>850 m</span></div>
+              <p class="scale__cap">The upright line sits at 200 m, where a reading turns poor.</p>
+            </div>
+            <p class="read__foot">A reading, not a warning. Read about three hours before departure.</p>
+          </div>
+
+          <div class="glass glass__pad read" role="tabpanel" id="p-clear" aria-labelledby="t-clear">
+            <dl class="read__top">
+              <dt class="read__label">Visibility at departure</dt>
+              <dd class="read__word read__word--set">Clear</dd>
+            </dl>
+            <p class="read__fig num">Clear</p>
+            <p class="read__say">Nothing on the route to plan around.</p>
+            <div class="scale">
+              <div class="scale__bar"><div class="scale__fill" style="width: 100%"></div><div class="scale__mark" style="left: 20%"></div></div>
+              <div class="scale__ticks"><span>0 m</span><span>200 m</span><span>850 m</span></div>
+              <p class="scale__cap">The upright line sits at 200 m, where a reading turns poor.</p>
+            </div>
+            <p class="read__foot">Read about three hours before the hour on the trip.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band--tall band--well" id="seen">
+    <div class="container grid12">
+      <div class="head">
+        <h2>Who you can see.</h2>
+        <p class="lead">A board of students, their college and the hour they leave a hostel is not for a visitor.</p>
+      </div>
+      <table class="table">
+        <thead>
+          <tr><th scope="col">Where you are</th><th scope="col">What Haven shows</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Before you search</th>
+            <td>Nothing. This page fetches no trips and shows no name.</td>
+          </tr>
+          <tr>
+            <th scope="row">After you name a route</th>
+            <td>First names and colleges on that day, the mode, the seats, the reading.</td>
+          </tr>
+          <tr>
+            <th scope="row">Once you are on the trip</th>
+            <td>The meeting point, the chat, everyone accepted. Students only, verified by college email.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="band--tall" id="trip">
+    <div class="container grid12">
+      <div class="head">
+        <h2>Inside a trip.</h2>
+        <p class="lead">The poster approves every request. No payment passes through Haven.</p>
+      </div>
+      <ul class="rows">
+        <li>
+          <h3>Ask to join, with a note</h3>
+          <p>Say where you would get on. Nothing opens until the poster accepts.</p>
+        </li>
+        <li>
+          <h3>The chat, once you are on</h3>
+          <p>One thread, open to the people on the trip and nobody else.</p>
+        </li>
+        <li>
+          <h3>The meeting point</h3>
+          <p>The gate, the platform or the stand. Members only.</p>
+        </li>
+        <li>
+          <h3>A link to send a parent</h3>
+          <p>Read only: the route, the hour, the first names. No chat.</p>
+        </li>
+        <li>
+          <h3>Report and block</h3>
+          <p>On every trip and person. Emergency 112 and the women&rsquo;s helpline 1091 sit beside them.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band--tall band--well">
+    <div class="container grid12">
+      <div class="head">
+        <h2>Women only, when the poster says so.</h2>
+        <p class="lead">We verify a college email, not gender. It is their choice, not a check Haven can make.</p>
+      </div>
+      <div class="pair">
+        <div class="well">
+          <div class="card">
+            <div class="card__top">
+              <span class="card__name">Who can ask to join</span>
+              <span class="card__tag">Women only</span>
+            </div>
+            <dl>
+              <dt>Set by</dt><dd>The person posting the trip</dd>
+              <dt>Checked</dt><dd>College email, not gender</dd>
+              <dt>Approved by</dt><dd>The poster, request by request</dd>
+            </dl>
+            <p class="card__note">The control a poster sees.</p>
+          </div>
+        </div>
+        <div class="pair__side">
+          <div class="glass glass__pad">
+            <div class="mail">
+              <p class="mail__from">An alert, not yet built</p>
+              <p class="mail__subject">Your route turned poor</p>
+              <div class="mail__rule"></div>
+              <p class="mail__body">Visibility under 200 m, about three hours before you leave.</p>
+            </div>
+          </div>
+          <p class="caption">Alerts on a join request and on a poor reading. Not wired yet.</p>
+          <div class="glass glass__pad">
+            <form class="assistant" data-endpoint="" novalidate>
+              <label for="q">Ask about your route</label>
+              <div class="ask">
+                <input id="q" name="q" type="text" autocomplete="off" placeholder="Anything leaving before six on Sunday?">
+                <button class="btn btn--app" type="submit">Ask</button>
+              </div>
+              <p class="help" id="q-help" aria-live="polite"></p>
+            </form>
+          </div>
+          <p class="caption">Answered from the trips on your route. Not wired yet.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="container grid12">
+    <p class="foot__say">Say where you are going.</p>
+    <ul class="foot__links">
+      <li><a href="./board.html">A board, Delhi to Lucknow</a></li>
+      <li><a href="./trip.html">A trip, start to finish</a></li>
+      <li><a href="#reading">The reading</a></li>
+      <li><a href="#seen">Who you can see</a></li>
+    </ul>
+    <div class="foot__legal">
+      <p>Haven covers 66 cities, weighted to the North Indian fog belt. Students only, verified by college email. Every trip and reading on these pages is sample data.</p>
+      <p data-credits>Photographs: <a href="https://commons.wikimedia.org/wiki/File:D%C3%BClmen,_Umland_--_2014_--_7056.jpg">Dietmar Rabich</a> (CC BY-SA 4.0, Wikimedia Commons).</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector('[data-slot="' + k + '"]'); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });
+
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  if (!tabs.length) return;
+  function show(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { show(t); });
+    t.addEventListener('keydown', function (e) {
+      var n = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+      if (!n) return;
+      e.preventDefault();
+      var next = tabs[(i + n + tabs.length) % tabs.length];
+      next.focus(); show(next);
+    });
+  });
+  show(tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0]);
+})();
+
+document.querySelectorAll('form[data-endpoint]').forEach(function (form) {
+  var input = form.querySelector('input, textarea'), help = form.querySelector('[aria-live]');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!input.value.trim()) { input.setAttribute('aria-invalid', 'true'); help.textContent = 'Write the question first.'; input.focus(); return; }
+    input.removeAttribute('aria-invalid');
+    help.textContent = 'Nothing was sent: this is not connected yet.';
+  });
+});
+</script>
+</body>
+</html>

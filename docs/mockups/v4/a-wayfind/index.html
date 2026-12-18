@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haven, go home with someone on your route</title>
+<meta name="description" content="Haven finds another student travelling your route on your day, and reads the fog and cold before you leave.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./page.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="container nav__in">
+    <a class="brand" href="./index.html" aria-label="Haven, home">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"></rect>
+        <path d="M5.5 13.5 12 7l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2"></path>
+        <path d="M12 7v11" fill="none" stroke="var(--color-accent-2)" stroke-width="2"></path>
+      </svg>
+      Haven
+    </a>
+    <nav class="nav__links" aria-label="Pages">
+      <a href="#reading">The reading</a>
+      <a href="#safety">Safety</a>
+    </nav>
+    <a class="nav__pill" href="#find"><b>Where to?</b> two cities and a day</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero" id="find">
+    <div class="container hero__in">
+      <div>
+        <h1>Say where you are going.</h1>
+        <p class="lead">Nobody is shown until you name a place and a day.</p>
+      </div>
+
+      <form class="gate" action="./board.html" method="get">
+        <div class="gate__head">
+          <h2>Find a trip</h2>
+          <small>Winter break</small>
+        </div>
+        <div class="gate__body">
+          <div class="gate__row">
+            <label class="field" for="from"><span>Leaving from</span>
+              <input class="input" id="from" name="from" type="text" autocomplete="off" placeholder="your college city"></label>
+            <label class="field" for="to"><span>Going to</span>
+              <input class="input" id="to" name="to" type="text" autocomplete="off" placeholder="where home is"></label>
+          </div>
+          <div class="gate__row">
+            <label class="field" for="day"><span>Day</span>
+              <input class="input" id="day" name="day" type="date"></label>
+            <label class="field" for="mode"><span>Mode</span>
+              <select class="select" id="mode" name="mode">
+                <option value="any">Train or bus</option>
+                <option value="train">Train</option>
+                <option value="bus">Bus</option>
+              </select></label>
+          </div>
+          <fieldset class="seg">
+            <legend>Which trips</legend>
+            <input type="radio" name="scope" id="scope-all" value="all" checked><label for="scope-all">Any trip</label>
+            <input type="radio" name="scope" id="scope-women" value="women"><label for="scope-women">Women only trips</label>
+          </fieldset>
+          <button class="btn btn--primary" type="submit">Find trips</button>
+        </div>
+        <div class="gate__read" aria-label="The reading your route comes back with">
+          <div><span>Clear</span><b>no figure</b></div>
+          <div><span>Heads up</span><b>850 m</b></div>
+          <div data-worst><span>Poor</span><b>under 200 m</b></div>
+        </div>
+        <small>Your route comes back with one of these, read about three hours before you leave.</small>
+      </form>
+    </div>
+  </section>
+
+  <section class="band--ink" id="reading">
+    <div class="container">
+      <div class="head head--split">
+        <h2>Three hours before you leave.</h2>
+        <p class="lead">We read fog and cold on the route. It comes back as one of three.</p>
+      </div>
+      <div class="board__scroll" tabindex="0" role="region" aria-label="The three readings">
+      <table class="board">
+        <caption class="visually-hidden">The three readings Haven gives a route</caption>
+        <thead><tr><th scope="col">Reading</th><th scope="col">What it says</th><th scope="col">Visibility</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="name">Clear</span></td>
+            <td class="read">Nothing on the route to plan around.</td>
+            <td><span class="sub">no figure</span></td>
+          </tr>
+          <tr>
+            <td><span class="name">Heads up</span></td>
+            <td class="read">Patchy fog, clearing by mid morning.</td>
+            <td><span class="figure">850 m</span></td>
+          </tr>
+          <tr>
+            <td><span class="name">Poor</span></td>
+            <td class="read"><span class="read--poor">Fog before sunrise. Visibility under <b>200 m</b>.</span></td>
+            <td><span class="figure">under 200 m</span></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="board__foot"><small>Checked about three hours before departure, on every trip on your route. 66 cities, weighted to the north Indian fog belt.</small></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="head">
+        <h2>What opens when you do.</h2>
+        <p class="lead">Naming a route is the gate. All of this sits behind it.</p>
+      </div>
+      <ul class="rows">
+        <li><h3>The board</h3><p>First names and colleges, the hour they leave, the room left, the reading.</p></li>
+        <li><h3>Ask to join</h3><p>Send a note. The person who posted the trip approves every request.</p></li>
+        <li><h3>The trip chat</h3><p>Open only to the people on that trip.</p></li>
+        <li><h3>The meeting point</h3><p>Written by the poster, shown to members, never on the board.</p></li>
+        <li><h3>A link for a parent</h3><p>Route, time and first names, read only. No chat.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band--paper2">
+    <div class="container">
+      <div class="rule-pair">
+        <p class="statement">A board of students is not something to hand a visitor.</p>
+        <div>
+          <p>So this page fetches nothing. No trip, no name, no college, no hour a hostel empties. Name a route and the board opens for that route alone.</p>
+          <span class="tag">The rule behind every screen</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="safety">
+    <div class="container">
+      <div class="head">
+        <h2>Who decides, and who to call.</h2>
+        <p class="lead">Haven verifies a college email. The rest is the poster’s call.</p>
+      </div>
+      <div class="grid3">
+        <article class="cell">
+          <h3>Women only trips</h3>
+          <p>A poster can mark a trip women only. We verify a college email, not gender, so it is their choice and their approval, not a check Haven can make.</p>
+          
+        </article>
+        <article class="cell">
+          <h3>Report and block</h3>
+          <p>On a profile, on a trip, on a message.</p>
+          
+        </article>
+        <article class="cell">
+          <h3>If something is wrong</h3>
+          <p>On the trip page, where you reach for them.</p>
+          <p class="nums"><b>112<span>any emergency</span></b><b>1091<span>women’s helpline</span></b></p>
+        </article>
+      </div>
+      <p class="board__foot"><small>No payments pass through Haven.</small></p>
+    </div>
+  </section>
+
+  <section class="band--signal">
+    <div class="container">
+      <div class="head head--split">
+        <h2>Where are you going?</h2>
+        <p class="lead">Two cities and a day. That is the whole of it.</p>
+      </div>
+      <form class="gate-row" action="./board.html" method="get">
+        <label class="field" for="from2"><span>Leaving from</span><input class="input" id="from2" name="from" type="text" placeholder="your college city"></label>
+        <label class="field" for="to2"><span>Going to</span><input class="input" id="to2" name="to" type="text" placeholder="where home is"></label>
+        <label class="field" for="day2"><span>Day</span><input class="input" id="day2" name="day" type="date"></label>
+        <button class="btn btn--ink" type="submit">Find trips</button>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <p class="foot__mark">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"></rect>
+        <path d="M5.5 13.5 12 7l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2"></path>
+        <path d="M12 7v11" fill="none" stroke="var(--color-accent-2)" stroke-width="2"></path>
+      </svg>
+      Haven
+    </p>
+    <div class="foot__links">
+      <div><p>Find</p><ul><li><a href="./board.html">A board for a route</a></li><li><a href="./trip.html">A trip you are on</a></li></ul></div>
+      <div><p>Safety</p><ul><li><a href="#safety">Women only trips</a></li><li><a href="#safety">Report and block</a></li></ul></div>
+      <div><p>In an emergency</p><ul><li><a href="tel:112">112</a></li><li><a href="tel:1091">1091, the women’s helpline</a></li></ul></div>
+    </div>
+    <p class="foot__legal">Sample trips on the board and trip pages.</p>
+  </div>
+</footer>
+
+</body>
+</html>

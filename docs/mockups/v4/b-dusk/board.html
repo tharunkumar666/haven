@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delhi to Lucknow, Sunday 20 December, on Haven</title>
+<meta name="description" content="Three students going from Delhi to Lucknow on Sunday 20 December, with the fog and cold reading for the hour each one leaves.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@400;500;600&family=Wix+Madefor+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="./page.css" rel="stylesheet">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="slab">
+  <div class="container slab__in">
+    <a class="slab__mark" href="./index.html">
+      <svg class="mark" viewBox="0 0 28 28" role="img" aria-label="Haven">
+        <path class="mark__lit" d="M3 13.5C8 6.5 20 6.5 25 13.5" fill="none" stroke-width="2.4" stroke-linecap="round"></path>
+        <path class="mark__fog" d="M5.5 19h17" fill="none" stroke-width="2" stroke-opacity="0.5" stroke-linecap="round"></path>
+        <path class="mark__fog" d="M9 24h10" fill="none" stroke-width="2" stroke-opacity="0.26" stroke-linecap="round"></path>
+      </svg>
+      Haven
+    </a>
+    <ul class="slab__links">
+      <li><a href="./board.html" aria-current="page">The board</a></li>
+      <li><a href="./trip.html">A trip</a></li>
+      <li><a href="./index.html#reading">The reading</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="banner">
+    <div class="banner__photo" data-slot="board-hour" data-alt="The fog over the fields on the Delhi to Lucknow line at first light">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Desna_river_Vinn_meadow_2016_G9.jpg/1920px-Desna_river_Vinn_meadow_2016_G9.jpg"
+           srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Desna_river_Vinn_meadow_2016_G9.jpg/1280px-Desna_river_Vinn_meadow_2016_G9.jpg 1280w, https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Desna_river_Vinn_meadow_2016_G9.jpg/1920px-Desna_river_Vinn_meadow_2016_G9.jpg 1920w"
+           sizes="100vw" width="6000" height="3850" alt="River and reeds under morning fog, the trees soft behind it"
+           style="object-position: 50% 60%" fetchpriority="high">
+    </div>
+    <div class="banner__scrim"></div>
+    <div class="container grid12">
+      <div class="banner__text">
+        <h1>Delhi to Lucknow</h1>
+        <p class="banner__lead">Sunday 20 December. Three students are going, and here is each morning.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="container grid12">
+      <div class="glass board">
+        <div class="board__row board__head">
+          <span>Leaving between</span><span>Who</span><span>Mode</span><span>Room</span><span>The reading</span>
+        </div>
+
+        <div class="board__row">
+          <span class="board__when">05:20<small class="board__sub">to 06:30</small></span>
+          <span class="board__who">Priya<small class="board__sub">IIIT Delhi</small><span class="only">Women only</span></span>
+          <span>Train 12004</span>
+          <span class="num">2 seats</span>
+          <span><span class="board__state board__state--open">Poor</span><small class="board__sub">Under 200 m before sunrise</small></span>
+        </div>
+        <div class="board__act">
+          <p class="caption">We verify a college email, not gender: the marker is Priya&rsquo;s choice.</p>
+          <button class="btn btn--app" type="button" data-opens="note-1" aria-expanded="false" aria-controls="note-1">Ask to join</button>
+        </div>
+        <form class="note" id="note-1" data-endpoint="" novalidate hidden>
+          <label for="n1">Your note to Priya</label>
+          <textarea id="n1" name="note" placeholder="Where you would get on, and anything she should know."></textarea>
+          <div class="note__row">
+            <button class="btn btn--app" type="submit">Send request</button>
+            <p class="help" aria-live="polite">Priya accepts or declines. Nothing opens until she does.</p>
+          </div>
+        </form>
+
+        <div class="board__row">
+          <span class="board__when">06:40<small class="board__sub">to 07:30</small></span>
+          <span class="board__who">Arjun<small class="board__sub">IIIT Delhi</small></span>
+          <span>Train 12230</span>
+          <span class="num">4 seats</span>
+          <span><span class="board__state board__state--open">Heads up</span><small class="board__sub">Patchy fog, about 850 m</small></span>
+        </div>
+        <div class="board__act">
+          <p class="caption">Clearing by mid morning.</p>
+          <button class="btn btn--app" type="button" data-opens="note-2" aria-expanded="false" aria-controls="note-2">Ask to join</button>
+        </div>
+        <form class="note" id="note-2" data-endpoint="" novalidate hidden>
+          <label for="n2">Your note to Arjun</label>
+          <textarea id="n2" name="note" placeholder="Where you would get on, and anything he should know."></textarea>
+          <div class="note__row">
+            <button class="btn btn--app" type="submit">Send request</button>
+            <p class="help" aria-live="polite">Arjun accepts or declines. Nothing opens until he does.</p>
+          </div>
+        </form>
+
+        <div class="board__row">
+          <span class="board__when">21:00<small class="board__sub">to 22:15</small></span>
+          <span class="board__who">Rohit<small class="board__sub">NSUT Delhi</small></span>
+          <span>Bus</span>
+          <span class="num">2 seats</span>
+          <span><span class="board__state board__state--open">Heads up</span><small class="board__sub">Near 4 C at departure</small></span>
+        </div>
+        <div class="board__act">
+          <p class="caption">Read again about three hours before he leaves.</p>
+          <button class="btn btn--app" type="button" data-opens="note-3" aria-expanded="false" aria-controls="note-3">Ask to join</button>
+        </div>
+        <form class="note" id="note-3" data-endpoint="" novalidate hidden>
+          <label for="n3">Your note to Rohit</label>
+          <textarea id="n3" name="note" placeholder="Where you would get on, and anything he should know."></textarea>
+          <div class="note__row">
+            <button class="btn btn--app" type="submit">Send request</button>
+            <p class="help" aria-live="polite">Rohit accepts or declines. Nothing opens until he does.</p>
+          </div>
+        </form>
+      </div>
+      <p class="caption">Sample data. First name and college only: the meeting point and the chat belong to a trip you are on.</p>
+    </div>
+  </section>
+
+  <section class="band band--well">
+    <div class="container grid12">
+      <div class="head">
+        <h2>Nothing that suits you?</h2>
+        <p class="lead">Post the trip you are already taking, and let the others come to you.</p>
+      </div>
+      <form class="post" action="./trip.html" method="get">
+        <div class="post__f"><label for="p-from">Leaving</label><input id="p-from" name="from" type="text" value="Delhi" autocomplete="off"></div>
+        <div class="post__f"><label for="p-to">Going to</label><input id="p-to" name="to" type="text" value="Lucknow" autocomplete="off"></div>
+        <div class="post__f"><label for="p-day">Day</label><input id="p-day" name="day" type="date" value="2026-12-20"></div>
+        <div class="post__f"><label for="p-leave">Leaves</label><input id="p-leave" name="leave" type="time" value="05:20"></div>
+        <div class="post__f"><label for="p-mode">Mode</label><input id="p-mode" name="mode" type="text" value="Train 12004" autocomplete="off"></div>
+        <div class="post__f"><label for="p-room">Room</label><input id="p-room" name="room" type="number" min="1" max="6" value="2"></div>
+        <div class="post__end">
+          <div class="switchrow"><span id="p-w">Women only, my choice</span><button class="toggle" type="button" aria-labelledby="p-w" aria-pressed="false"></button></div>
+          <button class="btn" type="submit">Post this trip</button>
+          <p class="caption">Women only is your choice: Haven verifies a college email, not gender.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="container grid12">
+      <div class="head">
+        <h2>What comes back to you.</h2>
+        <p class="lead">A request to accept or decline, and a note when the day changes.</p>
+      </div>
+      <div class="pair">
+        <div class="glass glass__pad">
+          <div class="mail">
+            <p class="mail__from">A request, not yet built</p>
+            <p class="mail__subject">Somebody asked to join</p>
+            <div class="mail__rule"></div>
+            <p class="mail__body">&ldquo;Getting on at the same station. I can be there by five, and I have done this run before.&rdquo;</p>
+            <div class="ask"><button class="btn btn--app" type="button">Accept</button><button class="btn btn--quiet btn--app" type="button">Decline</button></div>
+          </div>
+          <p class="mail__from">The note comes before the name.</p>
+        </div>
+        <div class="pair__side">
+          <div class="glass glass__pad">
+            <p class="mail__subject">Tell me when this changes</p>
+            <div class="switchrow">
+              <span id="a1-l">A seat opens on this route</span>
+              <button class="toggle" type="button" aria-labelledby="a1-l" aria-pressed="true"></button>
+            </div>
+            <div class="switchrow">
+              <span id="a2-l">A reading on this day turns poor</span>
+              <button class="toggle" type="button" aria-labelledby="a2-l" aria-pressed="true"></button>
+            </div>
+            <p class="mail__from">Email and push. Drawn, not wired yet.</p>
+          </div>
+          <div class="glass glass__pad">
+            <form class="assistant" data-endpoint="" novalidate>
+              <label for="q">Ask about Delhi to Lucknow</label>
+              <div class="ask">
+                <input id="q" name="q" type="text" autocomplete="off" placeholder="Anything leaving before six?">
+                <button class="btn btn--app" type="submit">Ask</button>
+              </div>
+              <p class="help" id="q-help" aria-live="polite"></p>
+            </form>
+            <p class="mail__from">Answered from the trips here. Not wired yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="container grid12">
+    <p class="foot__say">Three going your way on Sunday.</p>
+    <ul class="foot__links">
+      <li><a href="./index.html">Start again</a></li>
+      <li><a href="./trip.html">A trip, start to finish</a></li>
+      <li><a href="./index.html#reading">The reading</a></li>
+      <li><a href="./index.html#seen">Who you can see</a></li>
+    </ul>
+    <div class="foot__legal">
+      <p>Haven. Students only, verified by college email. Emergency 112, women&rsquo;s helpline 1091. Report and block sit on every trip and every person. No payment passes through Haven.</p>
+      <p data-credits>Photographs: <a href="https://commons.wikimedia.org/wiki/File:Desna_river_Vinn_meadow_2016_G9.jpg">George Chernilevsky</a> (public domain, Wikimedia Commons).</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector('[data-slot="' + k + '"]'); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });
+
+document.querySelectorAll('[data-opens]').forEach(function (btn) {
+  var panel = document.getElementById(btn.dataset.opens);
+  btn.addEventListener('click', function () {
+    var open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+    panel.hidden = open;
+    if (!open) panel.querySelector('textarea').focus();
+  });
+});
+
+document.querySelectorAll('.toggle').forEach(function (t) {
+  t.addEventListener('click', function () { t.setAttribute('aria-pressed', t.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+});
+
+document.querySelectorAll('form[data-endpoint]').forEach(function (form) {
+  var input = form.querySelector('input, textarea'), help = form.querySelector('[aria-live]');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!input.value.trim()) { input.setAttribute('aria-invalid', 'true'); help.textContent = 'Write a line first.'; input.focus(); return; }
+    input.removeAttribute('aria-invalid');
+    help.textContent = 'Nothing was sent: this is not connected yet.';
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arjun’s trip, Delhi to Lucknow, on Haven</title>
+<meta name="description" content="One Haven trip: the route, the fog and cold reading, who is on it, the meeting point and the chat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./page.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="container nav__in">
+    <a class="brand" href="./index.html" aria-label="Haven, home">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"></rect>
+        <path d="M5.5 13.5 12 7l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2"></path>
+        <path d="M12 7v11" fill="none" stroke="var(--color-accent-2)" stroke-width="2"></path>
+      </svg>
+      Haven
+    </a>
+    <nav class="nav__links" aria-label="Pages">
+      <a href="./board.html">The board</a>
+      <a href="./trip.html" aria-current="page">This trip</a>
+    </nav>
+    <a class="nav__pill" href="#chat"><b>Train 12230</b> leaves 06:40</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="pagehead band--ink">
+    <div class="container">
+      <div class="head head--split">
+        <div>
+          <h1>Delhi to Lucknow</h1>
+          <p class="lead">Sunday 20 December. Posted by Arjun, and you are on it.</p>
+        </div>
+        <div>
+          <div class="route">
+            <span class="route__stop">Delhi</span>
+            <span class="route__line"></span>
+            <span class="route__stop">Lucknow</span>
+          </div>
+          <p class="route__meta">
+            <span><b>Train 12230</b>the mode</span>
+            <span><b>06:40 to 07:30</b>boarding window</span>
+            <span><b><span class="fill" data-fill="distance">distance to be added</span></b>on this line</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="plate plate--wide">
+        <div>
+          <h2 class="plate__state">Heads up</h2>
+          <p>Patchy fog on this route, clearing by mid morning. Checked about three hours before departure.</p>
+          <p><a class="btn btn--primary" href="#chat">Open the trip chat</a></p>
+        </div>
+        <div class="plate__meter" aria-label="The three readings, with today’s marked">
+          <div><span>Clear</span><b>no figure</b></div>
+          <div data-now><span>Heads up, today</span><b>850 m</b></div>
+          <div><span>Poor</span><b>under 200 m</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="head">
+        <h2>Who is on it, and who is asking.</h2>
+        <p class="lead">Full names and the meeting point live here, never on the board.</p>
+      </div>
+      <div class="grid2">
+        <article class="cell">
+          <h3>On this trip</h3>
+          <ul class="people">
+            <li><b>Arjun</b><span>IIIT Delhi, posted this trip</span></li>
+            <li><b>You</b><span>IIIT Delhi</span></li>
+          </ul>
+          <h3>Meeting point</h3>
+          <p><span class="fill" data-fill="meeting-point">meeting point to be written by Arjun</span></p>
+          <p class="help">Members see it. The read only link for a parent does not carry it.</p>
+        </article>
+        <article class="cell">
+          <h3>One request waiting</h3>
+          <ul class="people">
+            <li><b>Priya</b><span>IIIT Delhi</span></li>
+          </ul>
+          <p>“Same college, I board at Delhi. Is one of the seats still free?”</p>
+          <p class="actions"><button class="btn" type="button">Accept</button><button class="btn" type="button">Decline</button></p>
+          <p class="help">Arjun decides. Nothing here is connected.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section--tight" id="chat">
+    <div class="container">
+      <div class="head">
+        <h2>The chat opens with the trip.</h2>
+        <p class="lead">Open to the people on this trip, and to nobody else.</p>
+      </div>
+      <div class="grid2 grid2--wide grid2--top">
+        <figure class="chatwrap">
+        <div class="frame">
+          <div class="chat__head"><b>Delhi to Lucknow</b><small>2 on the trip</small></div>
+          <ul class="chat__log">
+            <li><b>Arjun</b><p>Reading is heads up today, about 850 m. We leave on time.</p></li>
+            <li data-me><b>You</b><p>Noted. I will be on the platform by six.</p></li>
+            <li><b>Arjun</b><p>I will post the meeting point tonight.</p></li>
+            <li data-me><b>You</b><p>Works.</p></li>
+          </ul>
+          <form class="chat__send" data-endpoint="">
+            <label class="visually-hidden" for="msg">Write to the trip</label>
+            <input class="input" id="msg" name="msg" type="text" autocomplete="off">
+            <button class="btn" type="submit">Send</button>
+          </form>
+        </div>
+        <figcaption class="help">Nothing is sent: this copy is not connected.</figcaption>
+        </figure>
+        <article class="cell">
+          <h3>A link for a parent</h3>
+          <p>Route, time and first names, read only.</p>
+          <p class="actions"><button class="btn" type="button" data-copy>Copy the parent link</button></p>
+          <p class="help" id="copy-help" aria-live="polite">Not connected yet, so no link is made.</p>
+          <h3>Report and block</h3>
+          <p class="actions"><button class="btn btn--sm" type="button">Report Arjun</button><button class="btn btn--sm" type="button">Block Arjun</button></p>
+          <h3>Email alerts</h3>
+          <ul class="toggles">
+            <li><input type="checkbox" id="al1" checked><label for="al1">A request on a trip I posted</label></li>
+            <li><input type="checkbox" id="al2" checked><label for="al2">A reading that turns poor</label></li>
+          </ul>
+          <p class="nums"><b>112<span>any emergency</span></b><b>1091<span>women’s helpline</span></b></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band--paper2">
+    <div class="container">
+      <div class="rule-pair">
+        <p class="statement">No money passes through Haven.</p>
+        <div>
+          <p>Haven puts two students on the same train and reads the road for them. The ticket and the fare are between you and Arjun.</p>
+          <span class="tag">Sample trip, sample messages</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <p class="foot__mark">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"></rect>
+        <path d="M5.5 13.5 12 7l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2"></path>
+        <path d="M12 7v11" fill="none" stroke="var(--color-accent-2)" stroke-width="2"></path>
+      </svg>
+      Haven
+    </p>
+    <div class="foot__links">
+      <div><p>Find</p><ul><li><a href="./index.html">Another route</a></li><li><a href="./board.html">This route’s board</a></li></ul></div>
+      <div><p>Safety</p><ul><li><a href="./index.html#safety">Women only trips</a></li><li><a href="./index.html#safety">Report and block</a></li></ul></div>
+      <div><p>In an emergency</p><ul><li><a href="tel:112">112</a></li><li><a href="tel:1091">1091, the women’s helpline</a></li></ul></div>
+    </div>
+    <p class="foot__legal">Sample trip. Readings are checked about three hours before departure.</p>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('form[data-endpoint]').forEach((form) => {
+  form.addEventListener('submit', (e) => { e.preventDefault(); });
+});
+</script>
+</body>
+</html>
