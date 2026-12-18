@@ -97,7 +97,15 @@ section.gap-l { padding-top: var(--section-gap-l); }
 .hero h1 { max-width: 14ch; }
 .hero h1 { font-size: var(--text-display); line-height: 0.98; }
 .hero .lead { margin-top: var(--space-lg); max-width: 34ch; color: var(--color-ink-2); }
-.hero__scrim { position: absolute; inset: auto 0 0 0; height: 62%; z-index: var(--z-base); background: linear-gradient(to top, var(--color-paper) 6%, color-mix(in oklab, var(--color-paper) 78%, transparent) 46%, transparent); }
+/* The hero words sit on the map, so the map must stop being a map underneath
+   them. The old gradient was still translucent where the headline lands, which
+   put display type over contour strokes and, at 1920, straight over a label.
+   Solid paper under the words, fading up to the open map above them. */
+.hero__scrim { position: absolute; inset: auto 0 0 0; height: 74%; z-index: var(--z-base);
+  background: linear-gradient(to top,
+    var(--color-paper) 0 40%,
+    color-mix(in oklab, var(--color-paper) 88%, transparent) 62%,
+    transparent 100%); }
 
 /* ---- the notebook card ---- */
 .card { border-radius: var(--radius-entry); background: var(--color-paper-2); box-shadow: 0 0 0 1px var(--color-ink), var(--shadow-lift); overflow: hidden; }
