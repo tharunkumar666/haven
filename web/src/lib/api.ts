@@ -5,12 +5,15 @@ import {
   type JoinRequest,
   type Profile,
   type ProfileInput,
+  type Report,
+  type ReportInput,
   type SearchTripsInput,
+  type SharedTrip,
   type Trip,
   type TripAlert,
   type TripMember,
 } from '@saath-home/shared';
-import { mutate, publicOf, read, type StoredTrip } from './mockStore';
+import { makeToken, mutate, publicOf, read, type StoredTrip } from './mockStore';
 
 /**
  * The one place the app talks to the server.
@@ -100,15 +103,36 @@ function mockAlert(trip: StoredTrip): TripAlert | undefined {
   return { tripId: trip.tripId, level: 'info', kind: 'clear', visibilityM: 6000, tempC: 15, checkedAt, message: 'clear along the route at your departure time' };
 }
 
-const withAlert = (t: StoredTrip): Trip => {
-  const { alerts: _alerts, ...rest } = t;
+/**
+ * A stored trip as the wire shape, with everything private stripped.
+ *
+ * `notes` and `meetingPoint` are removed unless the viewer is on the trip. The
+ * old version only hid them in the view layer, which meant a meeting point sat
+ * in the payload of anyone who opened the page. The server does the same cut.
+ */
+const toWire = (t: StoredTrip, onTrip: boolean): Trip => {
+  const { alerts: _alerts, shareToken: _token, ...rest } = t;
   const latest = mockAlert(t);
-  return latest ? { ...rest, latestAlert: latest } : rest;
+  const base: Trip = latest ? { ...rest, latestAlert: latest } : rest;
+  if (onTrip) return base;
+  const { notes: _notes, meetingPoint: _meeting, ...stripped } = base;
+  return stripped;
 };
 
 // --- what a screen is allowed to see ---
 
 export type ViewerRole = 'owner' | 'member' | 'requested' | 'declined' | 'none';
+
+/** Who this account has blocked, and who blocked it. Hidden both ways. */
+function hiddenFrom(userId: string | null): Set<string> {
+  if (!userId) return new Set();
+  const s = read();
+  const out = new Set(s.blocks[userId] ?? []);
+  for (const [other, list] of Object.entries(s.blocks)) {
+    if (list.includes(userId)) out.add(other);
+  }
+  return out;
+}
 
 /**
  * A trip as one viewer sees it.
@@ -143,14 +167,15 @@ function viewerRoleOf(tripId: string, userId: string | null): ViewerRole {
 function toView(t: StoredTrip, userId: string | null): TripView {
   const s = read();
   const role = viewerRoleOf(t.tripId, userId);
+  const onTrip = role === 'owner' || role === 'member';
   const members = s.members[t.tripId] ?? [];
   const view: TripView = {
-    trip: withAlert(t),
+    trip: toWire(t, onTrip),
     viewerRole: role,
     memberCount: members.length,
     seatsLeft: Math.max(0, t.seatsTotal - t.seatsTaken),
   };
-  if (role === 'owner' || role === 'member') view.members = members;
+  if (onTrip) view.members = members;
   if (role === 'owner') {
     view.requests = (s.requests[t.tripId] ?? []).filter((r) => r.status === 'pending');
   }
@@ -161,7 +186,7 @@ function toView(t: StoredTrip, userId: string | null): TripView {
 
 export async function searchTrips(
   q: SearchTripsInput,
-  userId: string | null,
+  viewer: Profile | null,
 ): Promise<TripView[]> {
   if (BASE) {
     const params = new URLSearchParams({ from: q.from, to: q.to, date: q.date, start: q.start, end: q.end });
@@ -170,6 +195,11 @@ export async function searchTrips(
   }
   await wait();
   const s = read();
+  const userId = viewer?.userId ?? null;
+  const hidden = hiddenFrom(userId);
+  // A women-only trip is simply not listed to anyone who did not answer
+  // `woman`. The poster still approves every request on top of that.
+  const seesWomenOnly = viewer?.gender === 'woman';
   return Object.values(s.trips)
     .filter(
       (t) =>
@@ -178,10 +208,44 @@ export async function searchTrips(
         t.date === q.date &&
         t.status !== 'cancelled' &&
         (!q.mode || t.mode === q.mode) &&
+        (!t.womenOnly || seesWomenOnly) &&
+        !hidden.has(t.owner.userId) &&
         overlaps(t.departStart, t.departEnd, q.start, q.end),
     )
     .sort((a, b) => toMinutes(a.departStart) - toMinutes(b.departStart))
     .map((t) => toView(t, userId));
+}
+
+/**
+ * How many trips sit on the days either side of an empty search.
+ *
+ * Counts only: no names leave this call, so it does not reopen the gate. It is
+ * what stops an empty route from being a dead end.
+ */
+export async function nearbyDates(
+  q: SearchTripsInput,
+  viewer: Profile | null,
+): Promise<{ date: string; count: number }[]> {
+  if (BASE) {
+    const params = new URLSearchParams({ from: q.from, to: q.to, date: q.date });
+    return request<{ date: string; count: number }[]>(`/v1/trips/nearby?${params.toString()}`);
+  }
+  await wait(160);
+  const s = read();
+  const hidden = hiddenFrom(viewer?.userId ?? null);
+  const seesWomenOnly = viewer?.gender === 'woman';
+  const counts = new Map<string, number>();
+  for (const t of Object.values(s.trips)) {
+    if (t.fromCity !== q.from || t.toCity !== q.to) continue;
+    if (t.status === 'cancelled' || t.date === q.date) continue;
+    if (t.womenOnly && !seesWomenOnly) continue;
+    if (hidden.has(t.owner.userId)) continue;
+    counts.set(t.date, (counts.get(t.date) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([date, count]) => ({ date, count }))
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, 4);
 }
 
 export async function getTrip(tripId: string, userId: string | null): Promise<TripView> {
@@ -209,9 +273,14 @@ export async function createTrip(input: CreateTripInput, me: Profile): Promise<T
     seatsTotal: input.seatsTotal,
     seatsTaken: 0,
     notes: input.notes,
+    meetingPoint: input.meetingPoint,
+    // Refused unless the poster answered `woman`, the same check the handler
+    // makes. A client flag is never the thing that decides this.
+    womenOnly: input.womenOnly && me.gender === 'woman',
     status: 'open',
     createdAt: now,
     alerts: [],
+    shareToken: makeToken(),
   };
   mutate((s) => {
     s.trips[tripId] = stored;
@@ -219,7 +288,7 @@ export async function createTrip(input: CreateTripInput, me: Profile): Promise<T
     s.requests[tripId] = [];
     s.messages[tripId] = [];
   });
-  return withAlert(stored);
+  return toWire(stored, true);
 }
 
 export async function cancelTrip(tripId: string): Promise<void> {
@@ -305,7 +374,7 @@ export async function myRequests(userId: string): Promise<{ trip: Trip; status: 
   for (const [tripId, list] of Object.entries(s.requests)) {
     const mine = list.find((r) => r.user.userId === userId);
     const trip = s.trips[tripId];
-    if (mine && trip && trip.status !== 'cancelled') out.push({ trip: withAlert(trip), status: mine.status });
+    if (mine && trip && trip.status !== 'cancelled') out.push({ trip: toWire(trip, false), status: mine.status });
   }
   return out;
 }
@@ -357,13 +426,126 @@ export async function listChats(
       const list = s.messages[t.tripId] ?? [];
       const last = list[list.length - 1];
       const row: { trip: Trip; members: TripMember[]; last?: ChatMessage } = {
-        trip: withAlert(t),
+        trip: toWire(t, true),
         members: s.members[t.tripId] ?? [],
       };
       if (last) row.last = last;
       return row;
     })
     .sort((a, b) => (b.last?.sentAt ?? '').localeCompare(a.last?.sentAt ?? ''));
+}
+
+// --- the read-only link you send a parent ---
+
+export async function getShareLink(tripId: string): Promise<string> {
+  if (BASE) {
+    const { token } = await request<{ token: string }>(`/v1/trips/${tripId}/share`, {
+      method: 'POST',
+    });
+    return `${window.location.origin}/s/${token}`;
+  }
+  const token = read().trips[tripId]?.shareToken;
+  if (!token) throw new ApiError('not_found', 'That trip is not here any more.');
+  return `${window.location.origin}/s/${token}`;
+}
+
+/**
+ * What the link shows.
+ *
+ * No auth, because the point is that a parent can open it. So it carries only
+ * what a parent needs: the route, the window, first names and colleges, and
+ * the condition reading. No chat, no email, no way to join, no surnames.
+ */
+export async function getSharedTrip(token: string): Promise<SharedTrip> {
+  if (BASE) return request<SharedTrip>(`/v1/shared/${token}`);
+  await wait(220);
+  const s = read();
+  const trip = Object.values(s.trips).find((t) => t.shareToken === token);
+  if (!trip || trip.status === 'cancelled') {
+    throw new ApiError('not_found', 'This link has expired, or the trip was cancelled.');
+  }
+  const members = s.members[trip.tripId] ?? [];
+  const alert = mockAlert(trip);
+  const out: SharedTrip = {
+    fromCity: trip.fromCity,
+    toCity: trip.toCity,
+    date: trip.date,
+    departStart: trip.departStart,
+    departEnd: trip.departEnd,
+    mode: trip.mode,
+    travellers: members.map((m) => ({ name: m.name.split(' ')[0] ?? m.name, college: m.college })),
+    sharedBy: trip.owner.name.split(' ')[0] ?? trip.owner.name,
+  };
+  if (alert) out.latestAlert = alert;
+  return out;
+}
+
+// --- reporting and blocking ---
+
+export async function reportUser(input: ReportInput, byUserId: string): Promise<void> {
+  if (BASE) {
+    await request('/v1/reports', { method: 'POST', body: JSON.stringify(input) });
+    return;
+  }
+  await wait();
+  mutate((s) => {
+    const entry: Report = {
+      reportId: makeToken(),
+      reportedUserId: input.userId,
+      byUserId,
+      reason: input.reason,
+      createdAt: new Date().toISOString(),
+    };
+    if (input.tripId) entry.tripId = input.tripId;
+    if (input.detail) entry.detail = input.detail;
+    s.reports.push(entry);
+  });
+}
+
+/**
+ * Block someone.
+ *
+ * Hides both ways, so a blocked person's trips vanish from your search and
+ * yours vanish from theirs. Deliberately not reversible from the trip screen:
+ * it belongs on the profile, where it is a considered act.
+ */
+export async function blockUser(userId: string, byUserId: string): Promise<void> {
+  if (BASE) {
+    await request('/v1/blocks', { method: 'POST', body: JSON.stringify({ userId }) });
+    return;
+  }
+  await wait(200);
+  mutate((s) => {
+    const list = s.blocks[byUserId] ?? (s.blocks[byUserId] = []);
+    if (!list.includes(userId)) list.push(userId);
+  });
+}
+
+export async function unblockUser(userId: string, byUserId: string): Promise<void> {
+  if (BASE) {
+    await request(`/v1/blocks/${userId}`, { method: 'DELETE' });
+    return;
+  }
+  await wait(200);
+  mutate((s) => {
+    s.blocks[byUserId] = (s.blocks[byUserId] ?? []).filter((id) => id !== userId);
+  });
+}
+
+export async function listBlocked(byUserId: string): Promise<PublicUserLite[]> {
+  if (BASE) return request<PublicUserLite[]>('/v1/blocks');
+  await wait(160);
+  const s = read();
+  return (s.blocks[byUserId] ?? []).flatMap((id) => {
+    const p = s.profiles[id];
+    return p ? [{ userId: p.userId, name: p.name, college: p.college }] : [];
+  });
+}
+
+export interface PublicUserLite {
+  userId: string;
+  name: string;
+  college: string;
 }
 
 // --- profile ---
@@ -387,6 +569,7 @@ export async function updateProfile(userId: string, input: ProfileInput): Promis
       name: input.name,
       college: input.college,
       homeCity: input.homeCity,
+      gender: input.gender,
       emailAlerts: input.emailAlerts,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
       ...(existing?.avatarUrl ? { avatarUrl: existing.avatarUrl } : {}),

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ChatMessage, Profile, ServerEvent } from '@saath-home/shared';
 import { listMessages, sendMessage } from '@/lib/api';
@@ -13,7 +13,10 @@ import { listMessages, sendMessage } from '@/lib/api';
  */
 export function useTripChat(tripId: string, me: Profile | null, enabled: boolean) {
   const qc = useQueryClient();
-  const key = ['trips', tripId, 'messages'] as const;
+  // Memoised: this is a dependency of applyServerEvent, which is a dependency
+  // of the socket effect. A fresh array each render reopened the WebSocket on
+  // every keystroke in the message box.
+  const key = useMemo(() => ['trips', tripId, 'messages'] as const, [tripId]);
 
   const query = useQuery({
     queryKey: key,
@@ -67,7 +70,8 @@ export function useTripChat(tripId: string, me: Profile | null, enabled: boolean
     isPending: query.isPending,
     isError: query.isError,
     error: query.error,
-    send: (text: string) => send.mutate(text),
+    send: (text: string, onSent?: () => void) =>
+      send.mutate(text, { onSuccess: () => onSent?.() }),
     isSending: send.isPending,
     sendError: send.error,
   };

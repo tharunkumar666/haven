@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { listChats } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { Avatar } from '@/components/Avatar';
+import { Empty, LoadFail } from '@/components/States';
 import { cityName, firstName, formatDate, timeAgo } from '@/lib/format';
 
 /** Every conversation you are in, one row per trip. */
@@ -10,7 +11,7 @@ export function Chats() {
   const { me } = useSession();
   const userId = me?.userId ?? '';
 
-  const { data, isPending } = useQuery({
+  const { data, isPending, isError, refetch } = useQuery({
     queryKey: ['me', 'chats', userId],
     queryFn: () => listChats(userId),
     enabled: Boolean(userId),
@@ -25,16 +26,24 @@ export function Chats() {
 
       <section className="container sec sec--trip">
         <div className="board">
-          {isPending ? (
-            <p className="board__state">Loading.</p>
+          {isError ? (
+            <LoadFail onRetry={() => refetch()} />
+          ) : isPending ? (
+            <ul className="board__list">
+              <ChatRowSkeleton />
+              <ChatRowSkeleton />
+            </ul>
           ) : !data || data.length === 0 ? (
-            <div className="empty">
-              <h3>No conversations yet</h3>
-              <p>A trip gets its chat when you are accepted on it, or you accept someone.</p>
-              <Link className="btn btn--secondary" to="/">
-                Search a route
-              </Link>
-            </div>
+            <Empty
+              title="No conversations yet"
+              action={
+                <Link className="btn btn--secondary" to="/">
+                  Search a route
+                </Link>
+              }
+            >
+              A trip gets its chat when you are accepted on it, or you accept someone.
+            </Empty>
           ) : (
             <ul className="board__list">
               {data.map((row) => (
@@ -66,5 +75,18 @@ export function Chats() {
         </div>
       </section>
     </>
+  );
+}
+
+function ChatRowSkeleton() {
+  return (
+    <li className="chat" aria-hidden="true">
+      <span className="skel skel--face" />
+      <span>
+        <span className="skel skel--title" />
+        <span className="skel skel--meta" />
+      </span>
+      <span />
+    </li>
   );
 }

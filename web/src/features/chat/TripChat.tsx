@@ -11,21 +11,38 @@ import { clockTime, firstName } from '@/lib/format';
  * mostly short bursts from the same person and a bubble each turns it into
  * noise.
  */
-export function TripChat({ tripId, me }: { tripId: string; me: Profile }) {
-  const { messages, isPending, isError, error, send, isSending } = useTripChat(tripId, me, true);
-  const [text, setText] = useState('');
-  const endRef = useRef<HTMLDivElement>(null);
+/** Break a run of messages when the gap is long enough to be a new thought. */
+const GROUP_GAP_MS = 5 * 60 * 1000;
 
+export function TripChat({ tripId, me }: { tripId: string; me: Profile }) {
+  const { messages, isPending, isError, error, send, isSending, sendError } = useTripChat(
+    tripId,
+    me,
+    true,
+  );
+  const [text, setText] = useState('');
+  const logRef = useRef<HTMLDivElement>(null);
+
+  /**
+   * Scroll the log, never the window.
+   *
+   * scrollIntoView walks every scrollable ancestor, so the old version pushed
+   * the whole page down past the route and the condition reading on load. This
+   * also leaves the scroll alone when someone is reading back through history.
+   */
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: 'nearest' });
+    const log = logRef.current;
+    if (!log) return;
+    const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 48;
+    if (atBottom) log.scrollTop = log.scrollHeight;
   }, [messages.length]);
 
   function submit(e: FormEvent) {
     e.preventDefault();
     const value = text.trim();
     if (!value || isSending) return;
-    send(value);
-    setText('');
+    // The text stays put until the send lands, so a failure does not eat it.
+    send(value, () => setText(''));
   }
 
   return (
@@ -34,7 +51,15 @@ export function TripChat({ tripId, me }: { tripId: string; me: Profile }) {
         Trip chat
       </h2>
 
-      <div className="talk__log" role="log" aria-live="polite" aria-label="Trip chat">
+      <div
+        className="talk__log"
+        ref={logRef}
+        role="log"
+        tabIndex={0}
+        aria-live="polite"
+        aria-relevant="additions"
+        aria-label="Trip chat"
+      >
         {isError ? (
           <p className="talk__state">
             {error instanceof Error ? error.message : 'The chat could not be loaded.'}
@@ -49,7 +74,10 @@ export function TripChat({ tripId, me }: { tripId: string; me: Profile }) {
         ) : (
           messages.map((m, i) => {
             const mine = m.sender.userId === me.userId;
-            const runOn = i > 0 && messages[i - 1]?.sender.userId === m.sender.userId;
+            const prev = i > 0 ? messages[i - 1] : undefined;
+            const runOn =
+              prev?.sender.userId === m.sender.userId &&
+              new Date(m.sentAt).getTime() - new Date(prev.sentAt).getTime() < GROUP_GAP_MS;
             return (
               <div className={`say${mine ? ' say--mine' : ''}${runOn ? ' say--run' : ''}`} key={m.messageId}>
                 {runOn ? (
@@ -70,7 +98,6 @@ export function TripChat({ tripId, me }: { tripId: string; me: Profile }) {
             );
           })
         )}
-        <div ref={endRef} />
       </div>
 
       <form className="talk__form" onSubmit={submit}>
@@ -87,10 +114,15 @@ export function TripChat({ tripId, me }: { tripId: string; me: Profile }) {
           maxLength={1000}
           onChange={(e) => setText(e.currentTarget.value)}
         />
-        <button className="btn btn--primary" type="submit" disabled={!text.trim() || isSending}>
+        <button className="btn btn--primary btn--small" type="submit" disabled={!text.trim() || isSending}>
           {isSending ? 'Sending' : 'Send'}
         </button>
       </form>
+      {sendError ? (
+        <p className="f__error" role="alert">
+          That did not send. Your message is still in the box, try again.
+        </p>
+      ) : null}
     </section>
   );
 }

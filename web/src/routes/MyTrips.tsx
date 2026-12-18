@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { myRequests, myTrips, type TripView } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { TripRow, TripRowSkeleton } from '@/features/trips/TripRow';
+import { Empty, LoadFail } from '@/components/States';
 import { cityName, conditionOf, formatDate, modeWord, seatsLabel } from '@/lib/format';
 
 /** Everything you are part of: trips you posted, trips you were accepted on, and asks. */
@@ -36,30 +37,40 @@ export function MyTrips() {
         <Group
           title="Posted by you"
           empty={
-            <div className="empty">
-              <h3>You have not posted a trip</h3>
-              <p>Post one and students searching your route will find it.</p>
-              <Link className="btn btn--primary" to="/trips/new">
-                Post a trip
-              </Link>
-            </div>
+            <Empty
+              title="You have not posted a trip"
+              action={
+                <Link className="btn btn--secondary" to="/trips/new">
+                  Post a trip
+                </Link>
+              }
+            >
+              Post one and students searching your route will find it.
+            </Empty>
           }
           loading={trips.isPending}
+          failed={trips.isError}
+          onRetry={() => trips.refetch()}
           views={trips.data?.posted ?? []}
         />
 
         <Group
           title="You are travelling on"
           empty={
-            <div className="empty">
-              <h3>Nothing yet</h3>
-              <p>Search a route and ask to join someone going the same way.</p>
-              <Link className="btn btn--secondary" to="/">
-                Search a route
-              </Link>
-            </div>
+            <Empty
+              title="Nothing yet"
+              action={
+                <Link className="btn btn--secondary" to="/">
+                  Search a route
+                </Link>
+              }
+            >
+              Search a route and ask to join someone going the same way.
+            </Empty>
           }
           loading={trips.isPending}
+          failed={trips.isError}
+          onRetry={() => trips.refetch()}
           views={trips.data?.joined ?? []}
         />
 
@@ -93,21 +104,28 @@ function Group({
   title,
   views,
   loading,
+  failed,
+  onRetry,
   empty,
 }: {
   title: string;
   views: TripView[];
   loading: boolean;
+  failed: boolean;
+  onRetry: () => void;
   empty: ReactNode;
 }) {
   return (
     <div className="board">
       <div className="board__head">
         <h2>{title}</h2>
-        <span>{loading ? '' : views.length}</span>
+        <span>{loading || failed ? '' : views.length}</span>
       </div>
-      {loading ? (
+      {failed ? (
+        <LoadFail onRetry={onRetry} />
+      ) : loading ? (
         <ul className="board__list">
+          <TripRowSkeleton />
           <TripRowSkeleton />
         </ul>
       ) : views.length === 0 ? (

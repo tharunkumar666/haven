@@ -27,6 +27,8 @@ export function NewTrip() {
   const [mode, setMode] = useState<CreateTripInput['mode']>('train');
   const [seatsTotal, setSeatsTotal] = useState('2');
   const [notes, setNotes] = useState('');
+  const [meetingPoint, setMeetingPoint] = useState('');
+  const [womenOnly, setWomenOnly] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const post = useMutation({
@@ -48,6 +50,8 @@ export function NewTrip() {
       mode,
       seatsTotal: Number(seatsTotal),
       notes: notes.trim() || undefined,
+      meetingPoint: meetingPoint.trim() || undefined,
+      womenOnly,
     });
     if (!parsed.success) {
       const next: Record<string, string> = {};
@@ -149,6 +153,34 @@ export function NewTrip() {
             </option>
           ))}
         </SelectField>
+
+        <TextField
+          id="meetingPoint"
+          label="Where you meet, optional"
+          placeholder="IIIT main gate, then one cab to the station"
+          maxLength={120}
+          value={meetingPoint}
+          hint="Only the people you accept ever see this."
+          error={errors['meetingPoint']}
+          onChange={(e) => setMeetingPoint(e.currentTarget.value)}
+        />
+
+        {me?.gender === 'woman' ? (
+          <div className="f f--check">
+            <input
+              className="f__check"
+              id="womenOnly"
+              name="womenOnly"
+              type="checkbox"
+              checked={womenOnly}
+              onChange={(e) => setWomenOnly(e.currentTarget.checked)}
+            />
+            <label htmlFor="womenOnly">
+              Open this trip to women only. It will not be listed to anyone else. We verify a
+              college email, not gender, so your approval is still what decides who joins.
+            </label>
+          </div>
+        ) : null}
 
         <div className="f">
           <label className="f__label" htmlFor="notes">

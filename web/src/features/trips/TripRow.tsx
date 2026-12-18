@@ -29,7 +29,7 @@ export function TripRow({
   condition,
 }: TripRowProps) {
   return (
-    <li className="trip">
+    <li className="trip settle">
       <div>
         <div className="trip__time">{departStart}</div>
         <div className="trip__date">to {departEnd}</div>

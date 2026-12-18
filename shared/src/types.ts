@@ -1,4 +1,11 @@
-import type { AlertKind, AlertLevel, TripMode, TripStatus } from './schemas.js';
+import type {
+  AlertKind,
+  AlertLevel,
+  Gender,
+  ReportReason,
+  TripMode,
+  TripStatus,
+} from './schemas.js';
 
 /**
  * Shapes the API returns. These are the wire format, not the DynamoDB items.
@@ -11,6 +18,8 @@ export interface Profile {
   college: string;
   homeCity: string;
   avatarUrl?: string;
+  /** Private. Never on a PublicUser, and never shown to another student. */
+  gender: Gender;
   emailAlerts: boolean;
   createdAt: string;
 }
@@ -35,6 +44,17 @@ export interface Trip {
   seatsTotal: number;
   seatsTaken: number;
   notes?: string;
+  /** Where you meet. Sent only to the owner and accepted members. */
+  meetingPoint?: string;
+  /**
+   * Open to women only, set by the poster.
+   *
+   * Enforced two ways: the search index leaves these out for anyone who did
+   * not answer `woman`, and the poster still approves every request by hand.
+   * We verify a college email, not gender, so this is a stated preference the
+   * poster enforces, not something the platform can guarantee. The UI says so.
+   */
+  womenOnly: boolean;
   status: TripStatus;
   createdAt: string;
   /** Most recent weather check. Absent until fogCheck has run. */
@@ -80,6 +100,30 @@ export interface TripDetail {
   members: TripMember[];
   requests?: JoinRequest[];
   alerts: TripAlert[];
+}
+
+/** What a shared link shows a parent or a friend. No chat, no join, no email. */
+export interface SharedTrip {
+  fromCity: string;
+  toCity: string;
+  date: string;
+  departStart: string;
+  departEnd: string;
+  mode: TripMode;
+  /** First names and colleges only. */
+  travellers: { name: string; college: string }[];
+  sharedBy: string;
+  latestAlert?: TripAlert;
+}
+
+export interface Report {
+  reportId: string;
+  reportedUserId: string;
+  byUserId: string;
+  tripId?: string;
+  reason: ReportReason;
+  detail?: string;
+  createdAt: string;
 }
 
 export interface AssistantSuggestion {

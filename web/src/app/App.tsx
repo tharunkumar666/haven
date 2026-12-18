@@ -1,4 +1,5 @@
-import { Link, NavLink, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { Wordmark } from '@/components/Brand';
 import { RequireAuth, useSession } from '@/lib/session';
 import { Home } from '@/routes/Home';
@@ -11,7 +12,23 @@ import { Profile } from '@/routes/Profile';
 import { SignIn } from '@/routes/SignIn';
 import { SignUp } from '@/routes/SignUp';
 import { How } from '@/routes/How';
+import { SharedTrip } from '@/routes/SharedTrip';
 import { firstName } from '@/lib/format';
+
+/**
+ * Put every navigation back at the top of its page.
+ *
+ * Without this the browser keeps the old scroll offset, so clicking a trip from
+ * halfway down a board lands you below that trip's own heading and condition
+ * reading. Every route in the product was affected.
+ */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
 
 function SiteHeader() {
   const { me, signOut } = useSession();
@@ -36,7 +53,7 @@ function SiteHeader() {
         </nav>
         {me ? (
           <div className="nav__acts">
-            <Link className="btn btn--primary btn--small" to="/trips/new">
+            <Link className="btn btn--secondary btn--small" to="/trips/new">
               Post a trip
             </Link>
             <button className="linkish" type="button" onClick={signOut}>
@@ -44,9 +61,14 @@ function SiteHeader() {
             </button>
           </div>
         ) : (
-          <Link className="btn btn--primary btn--small" to="/signup">
-            Create account
-          </Link>
+          <div className="nav__acts">
+            <Link className="nav__signin" to="/signin">
+              Sign in
+            </Link>
+            <Link className="btn btn--primary btn--small" to="/signup">
+              Create account
+            </Link>
+          </div>
         )}
       </div>
     </header>
@@ -60,16 +82,19 @@ function SiteHeader() {
  * actually moves between deserve to be one tap apart. Hidden from 48rem up,
  * where the header nav already carries them.
  */
+const isSearch = (pathname: string) => pathname === '/' || pathname.startsWith('/search');
+
 function TabBar() {
   const { me } = useSession();
+  const { pathname } = useLocation();
   if (!me) return null;
   return (
     <nav className="tabs" aria-label="Sections">
-      <NavLink to="/" end>
+      <NavLink to="/" className={() => (isSearch(pathname) ? 'active' : '')}>
         <Icon d="M11 3.2 2.6 10h2.1v8.8h5v-5.4h2.6v5.4h5V10h2.1Z" />
         Search
       </NavLink>
-      <NavLink to="/trips">
+      <NavLink to="/trips" end>
         <Icon d="M3 5h16v11H3Zm3 11v2m10-2v2M3 11h16" />
         Trips
       </NavLink>
@@ -128,17 +153,26 @@ export function App() {
 
   return (
     <div className={me ? 'app' : undefined}>
+      <ScrollToTop />
       <a className="skip" href="#main">
         Skip to content
       </a>
       <SiteHeader />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/how" element={<How />} />
           <Route path="/signin" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />
-          <Route path="/search" element={<Search />} />
+          <Route path="/s/:token" element={<SharedTrip />} />
+          <Route
+            path="/search"
+            element={
+              <RequireAuth>
+                <Search />
+              </RequireAuth>
+            }
+          />
           <Route
             path="/trips"
             element={
@@ -155,7 +189,14 @@ export function App() {
               </RequireAuth>
             }
           />
-          <Route path="/trips/:tripId" element={<TripDetail />} />
+          <Route
+            path="/trips/:tripId"
+            element={
+              <RequireAuth>
+                <TripDetail />
+              </RequireAuth>
+            }
+          />
           <Route
             path="/chats"
             element={

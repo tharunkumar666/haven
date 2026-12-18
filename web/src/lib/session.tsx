@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import type { Profile } from '@saath-home/shared';
+import type { Gender, Profile } from '@saath-home/shared';
 import { mutate, read } from './mockStore';
 import { setIdToken } from './api';
 
@@ -20,7 +20,13 @@ export interface Session {
   /** The address awaiting its code, between sign-up and verification. */
   pendingEmail: string | null;
   startSignUp: (email: string) => void;
-  confirmSignUp: (code: string, name: string, college: string, homeCity: string) => Profile;
+  confirmSignUp: (
+    code: string,
+    name: string,
+    college: string,
+    homeCity: string,
+    gender: Gender,
+  ) => Profile;
   signIn: (email: string) => Profile;
   signOut: () => void;
   setMe: (p: Profile) => void;
@@ -67,7 +73,11 @@ function storeUserId(userId: string | null): void {
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [me, setMeState] = useState<Profile | null>(() => {
     const userId = loadStoredUserId();
-    return userId ? (read().profiles[userId] ?? null) : null;
+    const profile = userId ? (read().profiles[userId] ?? null) : null;
+    // Without this, every request after a page reload goes out unauthenticated
+    // the moment the real API is wired up.
+    if (profile) setIdToken(`mock.${profile.userId}`);
+    return profile;
   });
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
 
@@ -83,7 +93,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       me,
       pendingEmail,
       startSignUp: (email) => setPendingEmail(email.trim().toLowerCase()),
-      confirmSignUp: (_code, name, college, homeCity) => {
+      confirmSignUp: (_code, name, college, homeCity, gender) => {
         const email = pendingEmail ?? '';
         const userId = idFor(email);
         const profile: Profile = {
@@ -91,6 +101,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           name,
           college,
           homeCity,
+          gender,
           emailAlerts: true,
           createdAt: new Date().toISOString(),
         };
@@ -110,6 +121,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           name: email.split('@')[0] ?? 'Student',
           college: 'Add your college',
           homeCity: 'delhi',
+          gender: 'unsaid',
           emailAlerts: true,
           createdAt: new Date().toISOString(),
         };

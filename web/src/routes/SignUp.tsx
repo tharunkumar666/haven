@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { isCollegeEmail, useSession } from '@/lib/session';
+import type { Gender } from '@saath-home/shared';
 import { CitySelect } from '@/components/CitySelect';
-import { TextField } from '@/components/Field';
+import { SelectField, TextField } from '@/components/Field';
 
 /**
  * Create an account, in two steps on one screen.
@@ -22,6 +23,7 @@ export function SignUp() {
   const [name, setName] = useState('');
   const [college, setCollege] = useState('');
   const [homeCity, setHomeCity] = useState('');
+  const [gender, setGender] = useState<Gender>('unsaid');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   function submitEmail(e: FormEvent) {
@@ -42,7 +44,7 @@ export function SignUp() {
     if (!homeCity) next['homeCity'] = 'Pick the city you go home to';
     setErrors(next);
     if (Object.keys(next).length > 0) return;
-    confirmSignUp(code.trim(), name.trim(), college.trim(), homeCity);
+    confirmSignUp(code.trim(), name.trim(), college.trim(), homeCity, gender);
     navigate('/trips', { replace: true });
   }
 
@@ -124,6 +126,18 @@ export function SignUp() {
           onChange={setHomeCity}
           error={errors['homeCity']}
         />
+        <SelectField
+          id="gender"
+          label="Gender"
+          value={gender}
+          hint="Never shown to another student. It is only what lets you post, or see, a trip that is open to women only."
+          onChange={(e) => setGender(e.currentTarget.value as Gender)}
+        >
+          <option value="unsaid">Rather not say</option>
+          <option value="woman">Woman</option>
+          <option value="man">Man</option>
+          <option value="other">Other</option>
+        </SelectField>
         <div className="stack__act">
           <button className="btn btn--primary" type="submit">
             Create my account

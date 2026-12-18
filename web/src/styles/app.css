@@ -68,7 +68,7 @@
 
 .hero--inner { padding-block: var(--space-2xl) 0; }
 .hero--inner h1 { font-size: clamp(2.25rem, 4.5vw + 0.5rem, 4rem); }
-.hero--inner + .sec { padding-top: var(--space-2xl); }
+.hero--inner + .sec, .hero--inner + .board-sec { padding-top: var(--space-2xl); }
 .report__more { margin-top: var(--space-xl); font-size: var(--text-md); font-weight: 600; }
 .report__more a { color: var(--color-accent-ink); }
 
@@ -310,6 +310,7 @@
 .settle:nth-of-type(2) { animation-delay: 140ms; }
 .settle:nth-of-type(3) { animation-delay: 220ms; }
 .settle:nth-of-type(4) { animation-delay: 300ms; }
+.settle:nth-of-type(n+5) { animation-delay: 380ms; }
 
 /* ---------- forms ----------
    One field shape everywhere: label above, control, error below. The control
@@ -323,7 +324,7 @@
   font-size: var(--text-md);
   transition: border-color var(--dur-micro) var(--ease-out); }
 .f__input:hover { border-color: var(--color-muted); }
-.f__input:focus-visible { border-color: var(--color-accent); }
+
 .f__input[aria-invalid="true"] { border-color: var(--color-error); border-width: var(--rule-bar); }
 textarea.f__input { min-height: 0; line-height: 1.5; resize: vertical; }
 select.f__input { appearance: none;
@@ -452,3 +453,87 @@ select.f__input { appearance: none;
 .linkish:hover { color: var(--color-ink); }
 @media (max-width: 48rem) { .linkish { display: none; } }
 .nav__links a[aria-current="page"] { color: var(--color-accent); font-weight: 600; }
+
+/* ---------- added after the three reviews ---------- */
+
+/* Consecutive sections were stacking two full gaps. */
+.sec + .sec { padding-top: 0; }
+
+/* One intermediate heading step, so a section head stops looking like a row of
+   data. Product heads are condensed; sub-heads stay in the body face. */
+.board__head h2, .panel h2, .talk__head { font-size: var(--text-xl); font-family: var(--font-display);
+  font-weight: 600; letter-spacing: -0.01em; }
+.board__state h3, .empty h3 { font-family: var(--font-body); font-weight: 600;
+  font-size: var(--text-lg); max-width: 40ch; }
+.trip__route, .facts dd { font-size: var(--text-md); }
+.facts dd { font-size: var(--text-lg); }
+
+/* The destructive action needs its own treatment: cobalt means "go" everywhere
+   else, and the palette has no red that is not the error hue. Ink fill. */
+.btn--danger { background: var(--color-ink); color: var(--color-paper); }
+.btn--danger:hover { background: var(--color-ink-2); }
+
+.panel--quiet { border-top-color: var(--color-rule); border-top-width: var(--rule-hair); }
+.panel__fine { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted);
+  max-width: 56ch; }
+.panel__act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); }
+
+/* women only, said plainly and with its own limit attached */
+.flag { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs);
+  margin-top: var(--space-lg); padding-block: var(--space-sm);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+  font-size: var(--text-sm); color: var(--color-ink-2); }
+.flag__word { font-weight: 600; color: var(--color-accent); white-space: nowrap; }
+.flag span:last-child { max-width: 64ch; }
+
+/* the leg: how it travels, drawn rather than mapped */
+.leg { margin: var(--space-xl) 0 0; }
+.leg__draw { width: 100%; height: auto; max-width: 34rem; }
+.leg__rule { stroke: var(--color-rule); stroke-width: 2; }
+.leg__end { fill: var(--color-ink); }
+.leg__end--to { fill: var(--color-accent); }
+.leg__ends { display: flex; align-items: baseline; justify-content: space-between;
+  gap: var(--space-md); max-width: 34rem; margin-top: var(--space-2xs);
+  font-size: var(--text-sm); }
+.leg__ends b { font-weight: 600; font-size: var(--text-md); display: block; }
+.leg__at { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.leg__mid { color: var(--color-muted); text-align: center; }
+.leg__to { text-align: right; }
+@media (max-width: 30rem) { .leg__mid { display: none; } }
+
+/* the link you send a parent */
+.share { margin-top: var(--space-md); display: flex; flex-direction: column;
+  gap: var(--space-2xs); }
+.share code { font-family: ui-monospace, monospace; font-size: var(--text-sm);
+  padding: var(--space-xs) var(--space-sm); background: var(--color-paper-2);
+  overflow-wrap: anywhere; }
+.share span { font-size: var(--text-sm); color: var(--color-muted); }
+
+/* a route with nothing on it is the commonest screen, so it offers a way out */
+.nearby { margin-top: var(--space-xl); border-top: var(--rule-hair) solid var(--color-rule);
+  padding-top: var(--space-sm); }
+.nearby h4 { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); }
+.nearby ul { list-style: none; margin: var(--space-xs) 0 0; padding: 0; }
+.nearby li { display: flex; gap: var(--space-md); justify-content: space-between;
+  max-width: 24rem; padding-block: var(--space-2xs); font-size: var(--text-md); }
+.nearby span { color: var(--color-muted); font-size: var(--text-sm); }
+
+/* chat: paper, not a tinted slab, and it keeps its own scroll to itself */
+.talk__log { background: none; border: var(--rule-hair) solid var(--color-rule);
+  max-height: min(26rem, 55dvh); overscroll-behavior: contain; }
+.say--mine .say__text { color: var(--color-ink); }
+
+.nav__signin { font-size: var(--text-sm); white-space: nowrap; }
+.linkish--shown { display: inline; margin-left: auto; }
+.tabs a.active { color: var(--color-accent); font-weight: 600; }
+.skel--face { display: block; width: 34px; height: 34px; }
+
+/* the aside carried "N waiting" and "Declined", which phones were dropping */
+@media (max-width: 40rem) {
+  .trip__who { display: block; grid-column: 2; margin-top: var(--space-2xs);
+    white-space: normal; }
+}
+
+/* Send stops being the loudest thing on a phone */
+@media (max-width: 30rem) { .talk__form { grid-template-columns: minmax(0, 1fr) auto; } }

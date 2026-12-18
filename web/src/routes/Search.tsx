@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { isCitySlug } from '@saath-home/shared';
-import { searchTrips } from '@/lib/api';
+import { nearbyDates, searchTrips } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { RouteForm } from '@/features/search/RouteForm';
 import { TripRow, TripRowSkeleton } from '@/features/trips/TripRow';
@@ -24,10 +24,16 @@ export function Search() {
   const date = params.get('date') ?? '';
   const ready = isCitySlug(from) && isCitySlug(to) && from !== to && /^\d{4}-\d{2}-\d{2}$/.test(date);
 
+  const near = useQuery({
+    queryKey: ['trips', 'nearby', from, to, date, me?.userId ?? null],
+    queryFn: () => nearbyDates({ from, to, date, start: '00:00', end: '23:59' }, me),
+    enabled: ready,
+  });
+
   const { data, isPending, isError, error, refetch } = useQuery({
     queryKey: ['trips', 'search', from, to, date, me?.userId ?? null],
     queryFn: () =>
-      searchTrips({ from, to, date, start: '00:00', end: '23:59' }, me?.userId ?? null),
+      searchTrips({ from, to, date, start: '00:00', end: '23:59' }, me),
     enabled: ready,
   });
 
@@ -86,6 +92,23 @@ export function Search() {
               <Link className="btn btn--primary" to={`/trips/new?from=${from}&to=${to}&date=${date}`}>
                 Post this trip
               </Link>
+              {near.data && near.data.length > 0 ? (
+                <div className="nearby">
+                  <h4>Other days on this route</h4>
+                  <ul>
+                    {near.data.map((d) => (
+                      <li key={d.date}>
+                        <Link to={`/search?from=${from}&to=${to}&date=${d.date}`}>
+                          {formatDate(d.date)}
+                        </Link>
+                        <span>
+                          {d.count} {d.count === 1 ? 'trip' : 'trips'}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
             </div>
           ) : (
             <ul className="board__list">
@@ -96,7 +119,9 @@ export function Search() {
                   departStart={v.trip.departStart}
                   departEnd={v.trip.departEnd}
                   title={`${firstName(v.trip.owner.name)} is on a ${modeWord(v.trip.mode).toLowerCase()}`}
-                  meta={`${v.trip.owner.college}. ${seatsLabel(v.seatsLeft)}.`}
+                  meta={`${v.trip.owner.college}. ${seatsLabel(v.seatsLeft)}.${
+                    v.trip.womenOnly ? ' Women only.' : ''
+                  }`}
                   aside={v.viewerRole === 'none' ? undefined : roleWord(v.viewerRole)}
                   condition={conditionOf(v.trip.latestAlert)}
                 />

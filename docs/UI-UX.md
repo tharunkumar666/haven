@@ -1,97 +1,118 @@
-# UI/UX design
+# UI and UX
 
-A new user should go from landing page to seeing a match in four screens. Every screen has one main action.
+This describes what is built in `web/`, not an intention. When the code and
+this file disagree, the code is right and this file is the bug.
 
-## Principles
+## The one rule the design is built around
 
-1. **One main action per screen**, shown as the single filled button.
-2. **Safety is visible.** Fog and cold status appears on every trip card, not buried in a detail page.
-3. **Trust comes from the college.** Every person shows their college beside their name.
-4. **Calm, wintry, warm.** Cool blues for the interface, warm amber for people and actions.
-5. **Works on a bad connection.** Skeletons, optimistic chat, clear retry states.
+**Nothing about who else is travelling appears until you say where you are
+going.** The home page fetches no trips and shows no person. Discovery lives on
+`/search`, and only with a complete route and date in the URL.
 
-## Visual language
+This is not a UI preference. A browsable directory of students' travel plans,
+with their college and the hour they leave a hostel, is a safety problem. The
+API enforces the same cut: the search index is keyed on `ROUTE#from#to#date`
+and there is no query that returns everyone.
 
-| Token | Value | Use |
-|---|---|---|
-| Primary | Deep winter blue `#1E3A8A` | Headers, links, primary buttons |
-| Accent | Warm amber `#F59E0B` | Actions on people ("Request to join") |
-| Surface | Snow `#F8FAFC` / dark `#0B1220` | Page background |
-| Severe | `#DC2626` | Dense fog |
-| Warning | `#D97706` | Fog likely, cold |
-| Clear | `#16A34A` | Conditions clear |
-| Heading | Plus Jakarta Sans 600 | Titles |
-| Body | Inter 400/500, min 16px mobile | Everything else |
-| Radius | 12px cards, 8px inputs | Soft, friendly |
-| Spacing | 4px grid; 16px page padding mobile, 24px desktop | Rhythm |
-| Icons | lucide: `Snowflake` `CloudFog` `Train` `Car` `Bus` `Plane` `Users` `MessageCircle` | Mode and status |
+## What each person is allowed to see
 
-Dark mode follows the system setting via Tailwind CSS variables.
+| | Route, window, condition | Owner's full name, notes | Members | Chat | Requests |
+|---|---|---|---|---|---|
+| Signed out | yes | no | no | no | no |
+| Signed in, not on the trip | yes | first name only | count only | no | no |
+| Requested, not yet answered | yes | first name only | count only | no | no |
+| Accepted member | yes | yes | yes | yes | no |
+| Owner | yes | yes | yes | yes | yes |
 
-## Navigation
-
-Mobile: a bottom bar with Home, Search, **Post** (raised centre), Assistant and Profile.
-Desktop: the same items in a left sidebar.
+Carried in the type system as `TripView` in `web/src/lib/api.ts`: `members` and
+`requests` are optional and are only populated for the roles above, so a screen
+cannot render what the server would not have sent.
 
 ## Screens
 
-**Landing**
-- Headline: *Nobody should travel home alone at 5 AM in fog.*
-- Subline: find classmates going your way by train, bus or cab, and get warned before the weather turns.
-- Button: "Find my travel buddy".
-- Three feature rows, **fog alerts first**, then Match, then Chat.
-- A sample trip card showing a fog warning, the value lands before sign-up.
+| Route | What it is for | Auth |
+|---|---|---|
+| `/` | One question: where are you going. Then what the product does. | open |
+| `/search` | The board for one route and day. The gate. | open |
+| `/trips/:id` | One trip. Join, decide, members, chat, layered by role. | open |
+| `/trips/new` | Post a trip. | required |
+| `/trips` | Posted by you, travelling on, waiting on a reply. | required |
+| `/chats` | One row per trip you are on. | required |
+| `/profile` | Name, college, home city, email alerts. | required |
+| `/how` | The four steps, the three readings, what we do not do. | open |
+| `/signin`, `/signup` | College email, then a code and who you are. | open |
 
-**Sign up / verify**
-- Email, password (show toggle, rules listed), Turnstile widget.
-- Then a 6-box code input, "Resend code" after 30s.
-- Plain-language errors: "That code has expired. We sent a new one."
+`/` carries the hero, one features section and a link to `/how`. The steps, the
+condition levels and the safety claims are on `/how`, not stacked on the home
+page.
 
-**Onboarding**, one screen: name, college (searchable, free text allowed), home city (from the city list). Email-alert opt-in ticked by default.
+## Visual language
 
-**Home**
-- Greeting with days until the next trip.
-- Trip cards: route, date, time window, mode icon, member avatars, seats left, weather badge.
-- Empty state: snowy illustration, "No trips yet", button "Post your trip home".
+The theme is **Piste**, dealt by Hallmark and recorded in the stamp at the top
+of `web/src/styles/app.css`. Tokens live in `tokens.css` and nothing outside
+that file declares a colour or a font.
 
-**Post a trip**, bottom sheet on mobile. From (defaults to college city), To (defaults to home city), Date, two time pickers, Mode as four icon toggles, Seats stepper 1 to 6, optional 200-char note. After posting, go straight to search results with your trip pinned on top.
-
-**Find travel buddies**
-- Filters: from, to, date, time window, mode.
-- Cards sorted by overlap, labelled "Leaves 20 min after you".
-- Each: owner name + college, mode, seats left, weather badge, "Request to join".
-- No results: "No one on this route yet. Your trip is posted, and we'll show you anyone who joins."
-
-**Trip page**
-- Header: route, date, window, mode, status pill (Open / Full / Departed / Cancelled).
-- **Weather card**: alert icon and colour, visibility in metres, temperature, when checked, and the owner's "Run check now" button.
-- Members with "reached home" ticks. Requests (owner only) with Accept / Decline.
-- Fare split: total input, per-person share.
-- Chat below on mobile, right panel on desktop. Alerts also appear in chat as system messages.
-
-**Assistant**, text box with three example chips, answer card, suggested trips as trip cards, and "7 of 10 questions left today".
-
-## Components
-
-| Component | States |
+| | |
 |---|---|
-| `TripCard` | default, own trip, full, cancelled, skeleton |
-| `WeatherBadge` | clear, cold, fog, dense fog, not checked |
-| `AlertCard` | info, warning, severe |
-| `MemberList` | owner view (with remove), member view |
-| `RequestItem` | pending, accepted, declined |
-| `ChatPanel` | connecting, live, reconnecting, offline |
-| `CityCombobox` | empty, typing, selected |
-| `ModeToggle` | cab, train, bus, flight |
-| `FareSplit` | empty, calculated |
-| `EmptyState` | one per list |
+| Paper | `oklch(98.5% 0.005 260)`, a cold near-white |
+| Ink | `oklch(16% 0.012 260)` |
+| Accent | Cobalt `oklch(52% 0.25 265)`, every control, nothing else |
+| Display | Barlow Condensed, 700, sentence case |
+| Body | Barlow |
+| Radius | 0 everywhere |
+| Rules | 1px hairline between rows, 2px above a section |
+| Shadows | none |
 
-## Feedback and accessibility
+No cards. Sections are separated by rules and space, which is why a page of
+twelve trips still reads as one list rather than twelve boxes.
 
-- **Loading**: skeleton cards, never a blank page.
-- **Errors**: toast for actions; inline banner + Retry for page loads.
-- **Optimistic**: chat messages show immediately with a sending mark; join requests flip to "Requested" at once.
-- **Connection**: chat header shows Live / Reconnecting / Offline.
-- **Accessibility**: WCAG AA contrast, visible focus rings, labels on all inputs, 44px tap targets, keyboard-usable Radix dialogs.
-- **Colour is never the only signal** for fog level, every badge pairs an icon and a word with its colour.
-- **Times** always in IST with the day: "Tue 22 Dec, 05:00".
+### The condition line
+
+Three states, and the worst one is still information. Colour sits on an 8px pip
+and the level word only; the sentence stays ink, because tinting a whole line
+red is the form-validation idiom and that is what made an earlier draft read as
+an error.
+
+| Level | Word | Pip |
+|---|---|---|
+| `info` | Clear | green circle |
+| `warning` | Heads up | amber square |
+| `severe` | Poor | red diamond |
+| none yet | (none) | hollow circle, muted |
+
+The pip differs in **shape** as well as hue, so the line survives colour
+blindness and a monochrome print. A trip with no reading is the normal case,
+not a failure: the check runs about three hours before departure.
+
+## Navigation
+
+Signed out: wordmark, How it works, Sign in, and one filled button.
+
+Signed in: the header carries Your trips, Chats, How it works and your first
+name; the filled button is Post a trip. Below 48rem the header links drop and a
+four-item bottom bar takes over (Search, Trips, Chats, You). No hamburger, and
+nothing hidden behind a menu.
+
+## Forms
+
+One shape everywhere, in `web/src/components/Field.tsx`: label above, control,
+then hint or error, wired with `aria-describedby`. Cities are a native
+`<select>` over the fixed 66-city list, because route keys have to match exactly
+and a native select is already accessible on every phone.
+
+Validation runs the zod schemas in `shared/src/schemas.ts`, which the Lambda
+handlers import too, so the two cannot disagree about what a valid trip is.
+
+## Motion
+
+Piste is still by default. One exception, on the record in the stylesheet
+stamp: the board settles once on load, like a departure board taking an update.
+`transform` and `opacity` only, and `prefers-reduced-motion` leaves the rows
+visible without it.
+
+## Copy
+
+Plain sentences, sentence case, no tracked capitals, no eyebrows, no em dashes.
+Buttons say what happens: *Ask to join*, *Post this trip*, *Accept*. Empty
+states say what to do next and link to it. Errors say what happened and offer
+the retry.
