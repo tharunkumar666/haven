@@ -22,6 +22,20 @@ reading on the route before they leave. The rule everything is built around:
 The three `VITE_*` values live in the Cloudflare Pages project settings, not in
 git. For local work, `web/.env.local` holds the same three and is gitignored.
 
+## Where things are in the code
+
+| | |
+|---|---|
+| `web/src/routes/` | One file per screen |
+| `web/src/lib/api.ts` | Every call to the backend |
+| `web/src/lib/session.tsx` | Cognito sign-in |
+| `web/src/styles/` | The design: `tokens.css`, `base.css`, `app.css` |
+| `shared/src/` | Types, validation and the 66 cities, used by both sides |
+| `backend/template.yaml` | All the AWS resources |
+| `backend/src/api.ts` | All API routes, and the assistant |
+| `backend/src/fogCheck.ts` | The weather reading and its email |
+| `docs/mockups/v4/c-furrow/` | The chosen design; `CONTENT.md` beside it holds the agreed copy |
+
 ## How to work on it
 
 ```sh
@@ -42,12 +56,17 @@ sam deploy --stack-name haven --region ap-southeast-2 --capabilities CAPABILITY_
 
 Do not pass `AlertEmail` again; the stack remembers it.
 
-## What works, checked on the live site
+## What works, checked against the live API
+
+Sign in and the board were checked on the deployed site. Saving a profile and
+posting a trip were done from the local site, pointed at the same live API.
 
 - Sign in with Cognito, and a profile saved to DynamoDB
 - Posting a trip, which also creates its EventBridge schedule three hours
   before departure
 - The fog check, run by hand against real Open-Meteo data
+- The alert address is verified in SES, and SES accepted a test email to it. The
+  fog check's own email has not fired yet, because no reading has been Poor
 - The board reading that trip back with its reading, first name and college only
 
 ## Built and deployed, but never tried against the live API
@@ -60,7 +79,6 @@ with two accounts before filming.
 
 | What | State |
 |---|---|
-| Alert email address | Verification requested in SES, waiting for the link in the inbox to be clicked. Check: `aws sesv2 get-email-identity --email-identity <address> --query VerifiedForSendingStatus` should print `True` |
 | Who gets the fog email | Only the alert address, not the people on the trip. And only when the reading is Poor |
 | Email on a join request | Not written, although the profile screen offers it as a checkbox, and the trip screen shows alert checkboxes that do nothing |
 | Trip assistant (Bedrock) | The endpoint is deployed but has never been called, and no screen uses it. Nova in Sydney is unconfirmed |
@@ -80,15 +98,14 @@ separates a hired cab from a student's own car.
 
 ## Left to do, in order
 
-1. Click the SES link, then confirm the address is verified
-2. Test the untried features above with two accounts
-3. Correct `README.md`
-4. Remove or finish the alert checkboxes, so the app does not promise emails it
+1. Test the untried features above with two accounts
+2. Correct `README.md`
+3. Remove or finish the alert checkboxes, so the app does not promise emails it
    does not send
-5. Try the assistant, or cut it from the writeup
-6. Record the video. It has to show AWS being used
-7. Write the submission text, including the AI tools list from `README.md`
-8. Fill in the submission form. Its URL is still blank in `docs/RULES.md`, along
+4. Try the assistant, or cut it from the writeup
+5. Record the video. It has to show AWS being used
+6. Write the submission text, including the AI tools list from `README.md`
+7. Fill in the submission form. Its URL is still blank in `docs/RULES.md`, along
    with the unticked checks there
 
 ## Test account
