@@ -166,6 +166,16 @@ Resources:
         Shared:
           Type: HttpApi
           Properties: { ApiId: !Ref HttpApi, Path: '/shared/{token}', Method: GET, Auth: { Authorizer: NONE } }
+        # The browser's CORS preflight must never meet the authorizer. ANY
+        # matches OPTIONS, so without this the preflight for every PUT, PATCH
+        # and DELETE comes back 401 and the real request is never sent.
+        Preflight:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref HttpApi
+            Path: '/{proxy+}'
+            Method: OPTIONS
+            Auth: { Authorizer: NONE }
         Any:
           Type: HttpApi
           Properties: { ApiId: !Ref HttpApi, Path: '/{proxy+}', Method: ANY }
