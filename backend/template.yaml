@@ -109,11 +109,10 @@ Resources:
   PreSignUpFn:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: src/preSignUp.handler
+      Handler: preSignUp.handler
       Timeout: 5
     Metadata:
-      BuildMethod: esbuild
-      BuildProperties: { Target: es2022, Sourcemap: true, EntryPoints: [src/preSignUp.ts] }
+      BuildMethod: makefile
 
   # ---- the API ----
   HttpApi:
@@ -136,7 +135,7 @@ Resources:
   ApiFn:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: src/api.handler
+      Handler: api.handler
       Environment:
         Variables:
           SCHEDULE_ROLE_ARN: !GetAtt SchedulerRole.Arn
@@ -171,14 +170,13 @@ Resources:
           Type: HttpApi
           Properties: { ApiId: !Ref HttpApi, Path: '/{proxy+}', Method: ANY }
     Metadata:
-      BuildMethod: esbuild
-      BuildProperties: { Target: es2022, Sourcemap: true, EntryPoints: [src/api.ts] }
+      BuildMethod: makefile
 
   # ---- the reading, which is the product ----
   FogCheckFn:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: src/fogCheck.handler
+      Handler: fogCheck.handler
       Timeout: 30
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref Table }
@@ -187,8 +185,7 @@ Resources:
               Action: [ses:SendEmail]
               Resource: '*'
     Metadata:
-      BuildMethod: esbuild
-      BuildProperties: { Target: es2022, Sourcemap: true, EntryPoints: [src/fogCheck.ts] }
+      BuildMethod: makefile
 
   SchedulerRole:
     Type: AWS::IAM::Role
