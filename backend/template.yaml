@@ -166,10 +166,10 @@ Resources:
         # route and the reading, and nothing else.
         Shared:
           Type: HttpApi
-          Properties: { ApiId: !Ref HttpApi, Path: /shared/{token}, Method: GET, Auth: { Authorizer: NONE } }
+          Properties: { ApiId: !Ref HttpApi, Path: '/shared/{token}', Method: GET, Auth: { Authorizer: NONE } }
         Any:
           Type: HttpApi
-          Properties: { ApiId: !Ref HttpApi, Path: /{proxy+}, Method: ANY }
+          Properties: { ApiId: !Ref HttpApi, Path: '/{proxy+}', Method: ANY }
     Metadata:
       BuildMethod: esbuild
       BuildProperties: { Target: es2022, Sourcemap: true, EntryPoints: [api.ts] }
