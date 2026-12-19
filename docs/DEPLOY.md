@@ -15,13 +15,15 @@ The three `VITE_*` values live in the Pages project's environment variables,
 not in this repo. They are not secrets, they ship inside the browser bundle,
 but there is no reason for them to sit in git.
 
-**Known gap: the two halves cannot talk yet.** `web/src/lib/session.tsx` is
-still the stand-in from before the backend existed. It mints a fake token
-(`mock.<userId>`), the Cognito JWT authorizer rejects it, and because the
-authorizer's 401 carries no CORS headers the browser reports it as "Failed to
-fetch" rather than as a 401. Two things fix it: real Cognito sign-in in the
-frontend, and a Gateway Response on the API so a rejected token comes back
-legible.
+**Verified end to end on 19 Dec 2026**, on the deployed site, not locally:
+Cognito sign-in, a real ID token, `PUT /me` writing a profile to DynamoDB,
+`POST /trips` writing a trip and creating its EventBridge schedule, and the
+board reading it back through GSI1 with the fog reading on it.
+
+The fog check was run against the new trip and came back from real Open-Meteo
+data: `{"level":"info","visibilityM":1688,"tempC":9.6}`. Its schedule was
+`at(2026-12-20T20:50:00)` UTC for a 05:20 IST departure, which is three hours
+ahead to the minute, with `ActionAfterCompletion: DELETE` so it cleans itself up.
 
 
 Everything runs in **ap-southeast-2 (Sydney)**. That is not a choice: the AWS
