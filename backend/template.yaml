@@ -15,7 +15,7 @@ Parameters:
 
 Globals:
   Function:
-    CodeUri: src/
+    CodeUri: ./
     Runtime: nodejs22.x
     Architectures: [arm64]
     MemorySize: 512
@@ -109,11 +109,11 @@ Resources:
   PreSignUpFn:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: preSignUp.handler
+      Handler: src/preSignUp.handler
       Timeout: 5
     Metadata:
       BuildMethod: esbuild
-      BuildProperties: { Target: es2022, Sourcemap: true, EntryPoints: [preSignUp.ts] }
+      BuildProperties: { Target: es2022, Sourcemap: true, EntryPoints: [src/preSignUp.ts] }
 
   # ---- the API ----
   HttpApi:
@@ -136,7 +136,7 @@ Resources:
   ApiFn:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: api.handler
+      Handler: src/api.handler
       Environment:
         Variables:
           SCHEDULE_ROLE_ARN: !GetAtt SchedulerRole.Arn
@@ -172,13 +172,13 @@ Resources:
           Properties: { ApiId: !Ref HttpApi, Path: '/{proxy+}', Method: ANY }
     Metadata:
       BuildMethod: esbuild
-      BuildProperties: { Target: es2022, Sourcemap: true, EntryPoints: [api.ts] }
+      BuildProperties: { Target: es2022, Sourcemap: true, EntryPoints: [src/api.ts] }
 
   # ---- the reading, which is the product ----
   FogCheckFn:
     Type: AWS::Serverless::Function
     Properties:
-      Handler: fogCheck.handler
+      Handler: src/fogCheck.handler
       Timeout: 30
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref Table }
@@ -188,7 +188,7 @@ Resources:
               Resource: '*'
     Metadata:
       BuildMethod: esbuild
-      BuildProperties: { Target: es2022, Sourcemap: true, EntryPoints: [fogCheck.ts] }
+      BuildProperties: { Target: es2022, Sourcemap: true, EntryPoints: [src/fogCheck.ts] }
 
   SchedulerRole:
     Type: AWS::IAM::Role
