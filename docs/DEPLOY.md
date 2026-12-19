@@ -15,7 +15,8 @@ The three `VITE_*` values live in the Pages project's environment variables,
 not in this repo. They are not secrets, they ship inside the browser bundle,
 but there is no reason for them to sit in git.
 
-**Verified end to end on 19 Dec 2026**, on the deployed site, not locally:
+**Verified end to end on 19 Dec 2026**, against the live
+API (sign-in and the board on the deployed site, the writes from a local one):
 Cognito sign-in, a real ID token, `PUT /me` writing a profile to DynamoDB,
 `POST /trips` writing a trip and creating its EventBridge schedule, and the
 board reading it back through GSI1 with the fog reading on it.
