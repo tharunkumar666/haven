@@ -1,51 +1,67 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { isCollegeEmail, useSession } from '@/lib/session';
-import type { Gender } from '@saath-home/shared';
-import { CitySelect } from '@/components/CitySelect';
-import { SelectField, TextField } from '@/components/Field';
 
 /**
  * Create an account, in two steps on one screen.
  *
- * The address first, then the code and who you are. Keeping both steps on one
- * route means the back button never strands anyone halfway through, which is
- * the usual failure of a three-page sign-up.
+ * The address and a password first, then the code from the inbox. Keeping both
+ * steps on one route means the back button never strands anyone halfway, which
+ * is the usual failure of a three-page sign-up.
+ *
+ * Who you are comes after, on the profile screen, because the board needs a
+ * name and a college and the account does not exist until the code is in.
  */
 export function SignUp() {
   const navigate = useNavigate();
-  const { pendingEmail, startSignUp, confirmSignUp } = useSession();
+  const { pendingEmail, signUp, confirmSignUp, resendCode, signIn } = useSession();
 
   const [email, setEmail] = useState('');
-  const [emailError, setEmailError] = useState<string | undefined>();
-
+  const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  const [name, setName] = useState('');
-  const [college, setCollege] = useState('');
-  const [homeCity, setHomeCity] = useState('');
-  const [gender, setGender] = useState<Gender>('unsaid');
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | undefined>();
+  const [note, setNote] = useState<string | undefined>();
+  const [busy, setBusy] = useState(false);
 
-  function submitEmail(e: FormEvent) {
+  async function submitAddress(e: FormEvent) {
     e.preventDefault();
     if (!isCollegeEmail(email)) {
-      setEmailError('Use your college address, the one ending in .ac.in or .edu.');
+      setError('Use your college address, the one ending in .ac.in or .edu.');
       return;
     }
-    startSignUp(email);
+    if (password.length < 10) {
+      setError('Use at least 10 characters, with an upper case letter and a number.');
+      return;
+    }
+    setBusy(true);
+    setError(undefined);
+    try {
+      await signUp(email, password);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'That did not work.');
+    } finally {
+      setBusy(false);
+    }
   }
 
-  function submitDetails(e: FormEvent) {
+  async function submitCode(e: FormEvent) {
     e.preventDefault();
-    const next: Record<string, string> = {};
-    if (code.trim().length < 4) next['code'] = 'Enter the code from your inbox';
-    if (name.trim().length < 2) next['name'] = 'Tell us your name';
-    if (college.trim().length < 2) next['college'] = 'Which college?';
-    if (!homeCity) next['homeCity'] = 'Pick the city you go home to';
-    setErrors(next);
-    if (Object.keys(next).length > 0) return;
-    confirmSignUp(code.trim(), name.trim(), college.trim(), homeCity, gender);
-    navigate('/trips', { replace: true });
+    if (code.trim().length < 4) {
+      setError('Enter the code from your inbox.');
+      return;
+    }
+    setBusy(true);
+    setError(undefined);
+    try {
+      await confirmSignUp(code);
+      // Straight in, so nobody has to type the password they just chose.
+      await signIn(pendingEmail ?? email, password);
+      navigate('/profile', { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'That did not work.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (!pendingEmail) {
@@ -55,44 +71,63 @@ export function SignUp() {
           <div>
             <h1>Create your account</h1>
             <p className="lead">
-              One address, one account. We send a code to check the inbox is yours, and your
-              address is never shown to anyone.
+              One address, one account. We send a code to check the inbox is yours.
             </p>
             <dl className="facts">
               <div>
-                <dt>Verified by college email</dt>
-                <dd>It is what keeps the board students only.</dd>
+                <dt>Students only</dt>
+                <dd>A college address, verified. Public mailboxes are refused.</dd>
               </div>
               <div>
-                <dt>No money moves</dt>
-                <dd>No payments pass through Haven.</dd>
+                <dt>Your email stays yours</dt>
+                <dd>It is never shown to another student.</dd>
               </div>
             </dl>
           </div>
+
           <div className="card">
             <div className="card__head">
               <h2>Your college email</h2>
-              <span className="small">step one of two</span>
+              <span className="small">step 1 of 2</span>
             </div>
             <div className="card__body">
-              <form className="gate" onSubmit={submitEmail} noValidate>
-                <TextField
-                  id="email"
-                  label="College email"
-                  type="email"
-                  inputMode="email"
-                  autoComplete="email"
-                  placeholder="you@iiitd.ac.in"
-                  value={email}
-                  error={emailError}
-                  onChange={(e) => {
-                    setEmail(e.currentTarget.value);
-                    setEmailError(undefined);
-                  }}
-                />
-                <button className="btn btn--primary" type="submit">
-                  Send me a code
+              <form className="gate" onSubmit={submitAddress} noValidate>
+                <label className="field">
+                  <span>College email</span>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="username"
+                    placeholder="you@iiitd.ac.in"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.currentTarget.value);
+                      setError(undefined);
+                    }}
+                  />
+                </label>
+                <label className="field">
+                  <span>Choose a password</span>
+                  <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.currentTarget.value);
+                      setError(undefined);
+                    }}
+                  />
+                </label>
+                <button className="btn btn--primary" type="submit" disabled={busy}>
+                  {busy ? 'Sending the code' : 'Send me a code'}
                 </button>
+                <p className="help" role="alert">
+                  {error ?? 'At least 10 characters, with an upper case letter and a number.'}
+                </p>
               </form>
             </div>
             <div className="card__foot">
@@ -107,78 +142,68 @@ export function SignUp() {
   }
 
   return (
-    <>
-      <div className="strip">
-        <div className="container strip__in">
-          <div>
-            <h1>Check your inbox</h1>
+    <section className="gap-s">
+      <div className="container split">
+        <div>
+          <h1>Check your inbox</h1>
+          <p className="lead">
+            We sent a six digit code to {pendingEmail}. It is good for an hour.
+          </p>
+        </div>
+
+        <div className="card">
+          <div className="card__head">
+            <h2>The code</h2>
+            <span className="small">step 2 of 2</span>
+          </div>
+          <div className="card__body">
+            <form className="gate" onSubmit={submitCode} noValidate>
+              <label className="field">
+                <span>Six digit code</span>
+                <input
+                  id="code"
+                  name="code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  placeholder="123456"
+                  maxLength={6}
+                  value={code}
+                  onChange={(e) => {
+                    setCode(e.currentTarget.value);
+                    setError(undefined);
+                  }}
+                />
+              </label>
+              <button className="btn btn--primary" type="submit" disabled={busy}>
+                {busy ? 'Checking' : 'Confirm and continue'}
+              </button>
+              <p className="help" role="alert">
+                {error ?? note ?? ''}
+              </p>
+            </form>
+          </div>
+          <div className="card__foot">
             <p className="small">
-              We sent a six digit code to {pendingEmail}. It is good for an hour.
+              Nothing arrived?{' '}
+              <button
+                className="linkish"
+                type="button"
+                onClick={async () => {
+                  setError(undefined);
+                  try {
+                    await resendCode();
+                    setNote('Sent again. It can take a minute.');
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : 'That did not work.');
+                  }
+                }}
+              >
+                Send it again
+              </button>
             </p>
           </div>
         </div>
       </div>
-
-      <section className="gap-s">
-        <div className="container">
-          <form className="stack" onSubmit={submitDetails} noValidate>
-            <TextField
-              id="code"
-              label="The code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              placeholder="123456"
-              maxLength={6}
-              value={code}
-              error={errors['code']}
-              onChange={(e) => setCode(e.currentTarget.value)}
-            />
-            <TextField
-              id="name"
-              label="Your name"
-              autoComplete="name"
-              placeholder="Priya Sharma"
-              hint="Only your first name shows on the board. The rest appears once someone accepts you."
-              value={name}
-              error={errors['name']}
-              onChange={(e) => setName(e.currentTarget.value)}
-            />
-            <TextField
-              id="college"
-              label="Your college"
-              autoComplete="organization"
-              placeholder="IIIT Delhi"
-              value={college}
-              error={errors['college']}
-              onChange={(e) => setCollege(e.currentTarget.value)}
-            />
-            <CitySelect
-              id="homeCity"
-              label="The city you go home to"
-              value={homeCity}
-              onChange={setHomeCity}
-              error={errors['homeCity']}
-            />
-            <SelectField
-              id="gender"
-              label="Gender"
-              value={gender}
-              hint="Never shown to another student. It is only what lets you post, or see, a trip that is open to women only."
-              onChange={(e) => setGender(e.currentTarget.value as Gender)}
-            >
-              <option value="unsaid">Rather not say</option>
-              <option value="woman">Woman</option>
-              <option value="man">Man</option>
-              <option value="other">Other</option>
-            </SelectField>
-            <div className="stack__act">
-              <button className="btn btn--primary" type="submit">
-                Create my account
-              </button>
-            </div>
-          </form>
-        </div>
-      </section>
-    </>
+    </section>
   );
 }

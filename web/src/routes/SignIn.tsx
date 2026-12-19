@@ -1,32 +1,47 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { isCollegeEmail, useSession } from '@/lib/session';
-import { TextField } from '@/components/Field';
+
 
 /**
- * Sign in with a college address.
+ * Sign in, against the Cognito pool.
  *
- * Cognito does the real work, with a preSignUp Lambda that refuses anything
- * that is not a college domain. The domain check runs here too, so the person
- * is told before a round trip rather than after it.
+ * The college address check runs here only so someone is told before a round
+ * trip. The pool's preSignUp Lambda is what actually refuses a public mailbox,
+ * because a check in a browser is a courtesy and not a gate.
  */
 export function SignIn() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const { signIn } = useSession();
+
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | undefined>();
+  const [busy, setBusy] = useState(false);
 
   const next = params.get('next') ?? '/trips';
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
     if (!isCollegeEmail(email)) {
       setError('Use your college address, the one ending in .ac.in or .edu.');
       return;
     }
-    signIn(email);
-    navigate(next, { replace: true });
+    if (!password) {
+      setError('Enter your password.');
+      return;
+    }
+    setBusy(true);
+    setError(undefined);
+    try {
+      await signIn(email, password);
+      navigate(next, { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'That did not work.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -48,6 +63,7 @@ export function SignIn() {
             </div>
           </dl>
         </div>
+
         <div className="card">
           <div className="card__head">
             <h2>Your college email</h2>
@@ -55,23 +71,42 @@ export function SignIn() {
           </div>
           <div className="card__body">
             <form className="gate" onSubmit={submit} noValidate>
-              <TextField
-                id="email"
-                label="College email"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                placeholder="you@iiitd.ac.in"
-                value={email}
-                error={error}
-                onChange={(e) => {
-                  setEmail(e.currentTarget.value);
-                  setError(undefined);
-                }}
-              />
-              <button className="btn btn--primary" type="submit">
-                Continue
+              <label className="field">
+                <span>College email</span>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="username"
+                  placeholder="you@iiitd.ac.in"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.currentTarget.value);
+                    setError(undefined);
+                  }}
+                />
+              </label>
+              <label className="field">
+                <span>Password</span>
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.currentTarget.value);
+                    setError(undefined);
+                  }}
+                />
+              </label>
+              <button className="btn btn--primary" type="submit" disabled={busy}>
+                {busy ? 'Signing in' : 'Continue'}
               </button>
+              <p className="help" role="alert">
+                {error ?? ''}
+              </p>
             </form>
           </div>
           <div className="card__foot">

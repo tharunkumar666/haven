@@ -35,15 +35,38 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Where the ID token comes from.
+ *
+ * A function rather than a value, because Cognito refreshes tokens on its own
+ * and an hour-old one is the commonest way an app like this starts failing
+ * silently. The session registers this at start-up.
+ */
+type TokenSource = () => Promise<string | null>;
+let tokenSource: TokenSource = async () => null;
+export function setTokenSource(fn: TokenSource): void {
+  tokenSource = fn;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
-    ...init,
-    headers: {
-      'content-type': 'application/json',
-      ...(init?.headers ?? {}),
-      ...authHeader(),
-    },
-  });
+  const token = await tokenSource();
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      ...init,
+      headers: {
+        'content-type': 'application/json',
+        ...(init?.headers ?? {}),
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+      },
+    });
+  } catch {
+    // fetch only throws for a network or CORS failure, never for a 4xx.
+    throw new ApiError('offline', 'Could not reach Haven. Check your connection.');
+  }
+  if (res.status === 401) {
+    throw new ApiError('unauthenticated', 'Your session has expired. Sign in again.');
+  }
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as
       | { error?: { code?: string; message?: string } }
@@ -53,15 +76,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       body?.error?.message ?? 'Something went wrong. Try again.',
     );
   }
-  return (await res.json()) as T;
-}
-
-let idToken: string | null = null;
-export function setIdToken(token: string | null): void {
-  idToken = token;
-}
-function authHeader(): Record<string, string> {
-  return idToken ? { authorization: `Bearer ${idToken}` } : {};
+  if (res.status === 204 || res.headers.get('content-length') === '0') {
+    return undefined as T;
+  }
+  const text = await res.text();
+  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 // --- latency, so loading states are real in the demo ---
@@ -174,7 +193,7 @@ export async function searchTrips(
   if (BASE) {
     const params = new URLSearchParams({ from: q.from, to: q.to, date: q.date, start: q.start, end: q.end });
     if (q.mode) params.set('mode', q.mode);
-    return request<TripView[]>(`/v1/trips/search?${params.toString()}`);
+    return request<TripView[]>(`/trips/search?${params.toString()}`);
   }
   await wait();
   const s = read();
@@ -211,7 +230,7 @@ export async function nearbyDates(
 ): Promise<{ date: string; count: number }[]> {
   if (BASE) {
     const params = new URLSearchParams({ from: q.from, to: q.to, date: q.date });
-    return request<{ date: string; count: number }[]>(`/v1/trips/nearby?${params.toString()}`);
+    return request<{ date: string; count: number }[]>(`/trips/nearby?${params.toString()}`);
   }
   await wait(160);
   const s = read();
@@ -232,7 +251,7 @@ export async function nearbyDates(
 }
 
 export async function getTrip(tripId: string, userId: string | null): Promise<TripView> {
-  if (BASE) return request<TripView>(`/v1/trips/${tripId}`);
+  if (BASE) return request<TripView>(`/trips/${tripId}`);
   await wait(220);
   const t = read().trips[tripId];
   if (!t) throw new ApiError('not_found', 'That trip is not here any more.');
@@ -240,7 +259,7 @@ export async function getTrip(tripId: string, userId: string | null): Promise<Tr
 }
 
 export async function createTrip(input: CreateTripInput, me: Profile): Promise<Trip> {
-  if (BASE) return request<Trip>('/v1/trips', { method: 'POST', body: JSON.stringify(input) });
+  if (BASE) return request<Trip>('/trips', { method: 'POST', body: JSON.stringify(input) });
   await wait();
   const tripId = `tr-${Math.random().toString(36).slice(2, 9)}`;
   const now = new Date().toISOString();
@@ -276,7 +295,7 @@ export async function createTrip(input: CreateTripInput, me: Profile): Promise<T
 
 export async function cancelTrip(tripId: string): Promise<void> {
   if (BASE) {
-    await request(`/v1/trips/${tripId}`, { method: 'PATCH', body: JSON.stringify({ status: 'cancelled' }) });
+    await request(`/trips/${tripId}`, { method: 'PATCH', body: JSON.stringify({ status: 'cancelled' }) });
     return;
   }
   await wait(200);
@@ -288,7 +307,7 @@ export async function cancelTrip(tripId: string): Promise<void> {
 
 /** Trips you posted and trips you were accepted on. */
 export async function myTrips(userId: string): Promise<{ posted: TripView[]; joined: TripView[] }> {
-  if (BASE) return request<{ posted: TripView[]; joined: TripView[] }>('/v1/me/trips');
+  if (BASE) return request<{ posted: TripView[]; joined: TripView[] }>('/me/trips');
   await wait(260);
   const s = read();
   const all = Object.values(s.trips).filter((t) => t.status !== 'cancelled');
@@ -307,7 +326,7 @@ export async function myTrips(userId: string): Promise<{ posted: TripView[]; joi
 
 export async function requestJoin(tripId: string, message: string | undefined, me: Profile): Promise<void> {
   if (BASE) {
-    await request(`/v1/trips/${tripId}/requests`, { method: 'POST', body: JSON.stringify({ message }) });
+    await request(`/trips/${tripId}/requests`, { method: 'POST', body: JSON.stringify({ message }) });
     return;
   }
   await wait();
@@ -326,7 +345,7 @@ export async function decideRequest(
   decision: 'accepted' | 'declined',
 ): Promise<void> {
   if (BASE) {
-    await request(`/v1/trips/${tripId}/requests/${requesterId}`, {
+    await request(`/trips/${tripId}/requests/${requesterId}`, {
       method: 'PATCH',
       body: JSON.stringify({ status: decision }),
     });
@@ -350,7 +369,7 @@ export async function decideRequest(
 
 /** Requests you have sent that are still waiting, for the Requests tab. */
 export async function myRequests(userId: string): Promise<{ trip: Trip; status: JoinRequest['status'] }[]> {
-  if (BASE) return request<{ trip: Trip; status: JoinRequest['status'] }[]>('/v1/me/requests');
+  if (BASE) return request<{ trip: Trip; status: JoinRequest['status'] }[]>('/me/requests');
   await wait(240);
   const s = read();
   const out: { trip: Trip; status: JoinRequest['status'] }[] = [];
@@ -365,7 +384,7 @@ export async function myRequests(userId: string): Promise<{ trip: Trip; status: 
 // --- chat, members only ---
 
 export async function listMessages(tripId: string, userId: string | null): Promise<ChatMessage[]> {
-  if (BASE) return request<ChatMessage[]>(`/v1/trips/${tripId}/messages`);
+  if (BASE) return request<ChatMessage[]>(`/trips/${tripId}/messages`);
   await wait(200);
   const role = viewerRoleOf(tripId, userId);
   if (role !== 'owner' && role !== 'member') {
@@ -376,7 +395,7 @@ export async function listMessages(tripId: string, userId: string | null): Promi
 
 export async function sendMessage(tripId: string, text: string, me: Profile): Promise<ChatMessage> {
   if (BASE) {
-    return request<ChatMessage>(`/v1/trips/${tripId}/messages`, {
+    return request<ChatMessage>(`/trips/${tripId}/messages`, {
       method: 'POST',
       body: JSON.stringify({ tripId, text }),
     });
@@ -400,7 +419,7 @@ export async function sendMessage(tripId: string, text: string, me: Profile): Pr
 export async function listChats(
   userId: string,
 ): Promise<{ trip: Trip; members: TripMember[]; last?: ChatMessage }[]> {
-  if (BASE) return request<{ trip: Trip; members: TripMember[]; last?: ChatMessage }[]>('/v1/me/chats');
+  if (BASE) return request<{ trip: Trip; members: TripMember[]; last?: ChatMessage }[]>('/me/chats');
   await wait(240);
   const s = read();
   return Object.values(s.trips)
@@ -422,7 +441,7 @@ export async function listChats(
 
 export async function getShareLink(tripId: string): Promise<string> {
   if (BASE) {
-    const { token } = await request<{ token: string }>(`/v1/trips/${tripId}/share`, {
+    const { token } = await request<{ token: string }>(`/trips/${tripId}/share`, {
       method: 'POST',
     });
     return `${window.location.origin}/s/${token}`;
@@ -440,7 +459,7 @@ export async function getShareLink(tripId: string): Promise<string> {
  * the condition reading. No chat, no email, no way to join, no surnames.
  */
 export async function getSharedTrip(token: string): Promise<SharedTrip> {
-  if (BASE) return request<SharedTrip>(`/v1/shared/${token}`);
+  if (BASE) return request<SharedTrip>(`/shared/${token}`);
   await wait(220);
   const s = read();
   const trip = Object.values(s.trips).find((t) => t.shareToken === token);
@@ -467,7 +486,7 @@ export async function getSharedTrip(token: string): Promise<SharedTrip> {
 
 export async function reportUser(input: ReportInput, byUserId: string): Promise<void> {
   if (BASE) {
-    await request('/v1/reports', { method: 'POST', body: JSON.stringify(input) });
+    await request('/reports', { method: 'POST', body: JSON.stringify(input) });
     return;
   }
   await wait();
@@ -494,7 +513,7 @@ export async function reportUser(input: ReportInput, byUserId: string): Promise<
  */
 export async function blockUser(userId: string, byUserId: string): Promise<void> {
   if (BASE) {
-    await request('/v1/blocks', { method: 'POST', body: JSON.stringify({ userId }) });
+    await request('/blocks', { method: 'POST', body: JSON.stringify({ userId }) });
     return;
   }
   await wait(200);
@@ -506,7 +525,7 @@ export async function blockUser(userId: string, byUserId: string): Promise<void>
 
 export async function unblockUser(userId: string, byUserId: string): Promise<void> {
   if (BASE) {
-    await request(`/v1/blocks/${userId}`, { method: 'DELETE' });
+    await request(`/blocks/${userId}`, { method: 'DELETE' });
     return;
   }
   await wait(200);
@@ -516,7 +535,7 @@ export async function unblockUser(userId: string, byUserId: string): Promise<voi
 }
 
 export async function listBlocked(byUserId: string): Promise<PublicUserLite[]> {
-  if (BASE) return request<PublicUserLite[]>('/v1/blocks');
+  if (BASE) return request<PublicUserLite[]>('/blocks');
   await wait(160);
   const s = read();
   return (s.blocks[byUserId] ?? []).flatMap((id) => {
@@ -534,7 +553,8 @@ export interface PublicUserLite {
 // --- profile ---
 
 export async function getProfile(userId: string): Promise<Profile> {
-  if (BASE) return request<Profile>(`/v1/users/${userId}`);
+  // Cognito says who is asking, so the server only ever returns your own.
+  if (BASE) return request<Profile>('/me');
   await wait(180);
   const p = read().profiles[userId];
   if (!p) throw new ApiError('not_found', 'No profile for that account.');
@@ -542,7 +562,7 @@ export async function getProfile(userId: string): Promise<Profile> {
 }
 
 export async function updateProfile(userId: string, input: ProfileInput): Promise<Profile> {
-  if (BASE) return request<Profile>('/v1/me', { method: 'PUT', body: JSON.stringify(input) });
+  if (BASE) return request<Profile>('/me', { method: 'PUT', body: JSON.stringify(input) });
   await wait();
   let next: Profile | undefined;
   mutate((s) => {

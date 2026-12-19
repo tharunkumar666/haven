@@ -8,9 +8,15 @@ import { SelectField, TextField } from '@/components/Field';
 import { Avatar } from '@/components/Avatar';
 import { cityName } from '@/lib/format';
 
-/** Your profile: the three facts other students judge a trip on, and alerts. */
+/**
+ * Your profile: the three facts other students judge a trip on, and alerts.
+ *
+ * Also the first screen a new account sees. Cognito knows the address by then,
+ * but Haven has no row until this is saved, and the board needs a name and a
+ * college before anyone can post or ask.
+ */
 export function Profile() {
-  const { me, setMe, signOut } = useSession();
+  const { me, setMe, signOut, needsProfile } = useSession();
   const qc = useQueryClient();
   const [name, setName] = useState(me?.name ?? '');
   const [college, setCollege] = useState(me?.college ?? '');
@@ -27,10 +33,10 @@ export function Profile() {
       homeCity: string;
       gender: Gender;
       emailAlerts: boolean;
-    }) => {
-      if (!me) throw new Error('Sign in first');
-      return updateProfile(me.userId, input);
-    },
+    }) =>
+      // Cognito says who is asking, so the id in the path is ignored by the
+      // server. A new account has no profile to carry one anyway.
+      updateProfile(me?.userId ?? 'me', input),
     onSuccess: (profile) => {
       setMe(profile);
       setSaved(true);
@@ -51,7 +57,8 @@ export function Profile() {
     },
   });
 
-  if (!me) return null;
+  // A brand new account has no profile yet, which is not an error state.
+  if (!me && !needsProfile) return null;
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -74,13 +81,25 @@ export function Profile() {
     <>
       <div className="strip">
         <div className="container strip__in">
-          <div>
-            <h1>{me.name}</h1>
-            <p className="small">
-              {me.college}. Home is {cityName(me.homeCity)}.
-            </p>
-          </div>
-          <Avatar name={me.name} src={me.avatarUrl} size={56} />
+          {me ? (
+            <>
+              <div>
+                <h1>{me.name}</h1>
+                <p className="small">
+                  {me.college}. Home is {cityName(me.homeCity)}.
+                </p>
+              </div>
+              <Avatar name={me.name} src={me.avatarUrl} size={56} />
+            </>
+          ) : (
+            <div>
+              <h1>Tell us who you are</h1>
+              <p className="small">
+                Your address is verified. This is the last step: the board shows a first
+                name and a college, and it needs them before you can post or ask.
+              </p>
+            </div>
+          )}
         </div>
       </div>
 

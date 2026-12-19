@@ -1,145 +1,231 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import type { Gender, Profile } from '@saath-home/shared';
-import { mutate, read } from './mockStore';
-import { setIdToken } from './api';
+import { createCognitoAuth } from 'amazon-cognito-identity-js';
+import type { Profile } from '@saath-home/shared';
+import { getProfile, setTokenSource } from './api';
 
 /**
- * Who is signed in.
+ * Who is signed in, on Amazon Cognito.
  *
- * Cognito is the real thing here: a hosted sign-up gated to college email
- * domains by a preSignUp Lambda, then an ID token on every request. Until that
- * is deployed this keeps the same shape, so swapping it touches this file and
- * nothing else: the screens only ever ask for `me`.
+ * The pool refuses anything that is not a college address, in a preSignUp
+ * Lambda. The check below runs first only so someone is told before a round
+ * trip; the server is what decides.
+ *
+ * Cognito keeps and refreshes its own tokens, so nothing here stores one. The
+ * API client is handed a function instead and asks for a fresh ID token on
+ * every request, because an hour-old token is the commonest way an app like
+ * this starts failing silently.
  */
 
-const KEY = 'caravan.session.v1';
+const POOL_ID = import.meta.env['VITE_COGNITO_USER_POOL_ID'] as string | undefined;
+const CLIENT_ID = import.meta.env['VITE_COGNITO_CLIENT_ID'] as string | undefined;
 
-export interface Session {
-  me: Profile | null;
-  /** The address awaiting its code, between sign-up and verification. */
-  pendingEmail: string | null;
-  startSignUp: (email: string) => void;
-  confirmSignUp: (
-    code: string,
-    name: string,
-    college: string,
-    homeCity: string,
-    gender: Gender,
-  ) => Profile;
-  signIn: (email: string) => Profile;
-  signOut: () => void;
-  setMe: (p: Profile) => void;
-}
+/** Null when the app runs on its local store with no AWS behind it. */
+const auth =
+  POOL_ID && CLIENT_ID
+    ? createCognitoAuth({ userPoolId: POOL_ID, clientId: CLIENT_ID })
+    : null;
 
-const Ctx = createContext<Session | null>(null);
+export const hasCognito = (): boolean => auth !== null;
 
-/** Colleges issue addresses on their own domains, never on a public mailbox. */
 const PUBLIC_DOMAINS = new Set([
   'gmail.com', 'yahoo.com', 'yahoo.co.in', 'outlook.com', 'hotmail.com',
   'live.com', 'proton.me', 'protonmail.com', 'icloud.com', 'rediffmail.com',
 ]);
 
 export function isCollegeEmail(email: string): boolean {
-  const at = email.trim().toLowerCase().split('@');
-  const domain = at[1];
-  if (!domain || at.length !== 2 || !domain.includes('.')) return false;
+  const parts = email.trim().toLowerCase().split('@');
+  if (parts.length !== 2) return false;
+  const domain = parts[1];
+  if (!domain || !domain.includes('.')) return false;
   if (PUBLIC_DOMAINS.has(domain)) return false;
-  return /\.(ac\.in|edu|edu\.in|ernet\.in)$/.test(domain) || domain.endsWith('.ac.in');
+  return /\.(ac\.in|edu|edu\.in|ernet\.in)$/.test(domain);
 }
 
-/** A stable id from the address, so signing in twice lands on one account. */
-const idFor = (email: string) =>
-  `u-${email.trim().toLowerCase().replace(/[^a-z0-9]/g, '-').slice(0, 40)}`;
-
-function loadStoredUserId(): string | null {
-  try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? ((JSON.parse(raw) as { userId?: string }).userId ?? null) : null;
-  } catch {
-    return null;
+/** Cognito's messages are written for developers. These are for students. */
+function readable(e: unknown): string {
+  const name = (e as { name?: string })?.name ?? '';
+  const message = (e as { message?: string })?.message ?? 'That did not work.';
+  switch (name) {
+    case 'UserNotFoundException':
+    case 'NotAuthorizedException':
+      return 'That email and password do not match an account.';
+    case 'UsernameExistsException':
+      return 'There is already an account on that address. Sign in instead.';
+    case 'CodeMismatchException':
+      return 'That code is not right. Check the latest email.';
+    case 'ExpiredCodeException':
+      return 'That code has expired. Ask for a new one.';
+    case 'InvalidPasswordException':
+      return 'Use at least 10 characters, with an upper case letter and a number.';
+    case 'TooManyRequestsException':
+      return 'Too many tries. Wait a minute and go again.';
+    default:
+      // The preSignUp Lambda's refusal arrives as a plain message, and it is
+      // already written for a student, so it is passed through as it is.
+      return message;
   }
 }
 
-function storeUserId(userId: string | null): void {
-  try {
-    if (userId) localStorage.setItem(KEY, JSON.stringify({ userId }));
-    else localStorage.removeItem(KEY);
-  } catch {
-    /* the session simply does not survive a reload */
-  }
+export interface Session {
+  me: Profile | null;
+  /** True until the stored Cognito session has been checked on first paint. */
+  loading: boolean;
+  /** Set between sign-up and the code, so the verify step knows the address. */
+  pendingEmail: string | null;
+  /** True when Cognito knows you but Haven has no profile row yet. */
+  needsProfile: boolean;
+  signUp: (email: string, password: string) => Promise<void>;
+  confirmSignUp: (code: string) => Promise<void>;
+  resendCode: () => Promise<void>;
+  signIn: (email: string, password: string) => Promise<void>;
+  signOut: () => void;
+  setMe: (p: Profile) => void;
 }
+
+const Ctx = createContext<Session | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [me, setMeState] = useState<Profile | null>(() => {
-    const userId = loadStoredUserId();
-    const profile = userId ? (read().profiles[userId] ?? null) : null;
-    // Without this, every request after a page reload goes out unauthenticated
-    // the moment the real API is wired up.
-    if (profile) setIdToken(`mock.${profile.userId}`);
-    return profile;
-  });
+  const [me, setMeState] = useState<Profile | null>(null);
+  const [loading, setLoading] = useState(true);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [needsProfile, setNeedsProfile] = useState(false);
 
-  const land = useCallback((p: Profile) => {
-    storeUserId(p.userId);
-    setIdToken(`mock.${p.userId}`);
-    setMeState(p);
-    return p;
+  // The API client asks per request rather than being handed a token, so a
+  // refresh inside Cognito is picked up without anything here firing.
+  useEffect(() => {
+    setTokenSource(async () => {
+      if (!auth) return null;
+      try {
+        const session = await auth.fetchAuthSession();
+        return session.tokens?.idToken?.toString() ?? null;
+      } catch {
+        return null;
+      }
+    });
   }, []);
+
+  const loadProfile = useCallback(async () => {
+    try {
+      const profile = await getProfile('me');
+      setMeState(profile);
+      setNeedsProfile(false);
+    } catch {
+      // Signed in to Cognito, but Haven has no profile row yet. That is the
+      // normal state between confirming an address and filling in the form.
+      setMeState(null);
+      setNeedsProfile(true);
+    }
+  }, []);
+
+  // Pick up a session left by a previous visit.
+  useEffect(() => {
+    let live = true;
+    if (!auth) {
+      setLoading(false);
+      return;
+    }
+    auth
+      .fetchAuthSession()
+      .then((session) => {
+        if (!live) return;
+        if (!session.tokens?.idToken) return;
+        return loadProfile();
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (live) setLoading(false);
+      });
+    return () => {
+      live = false;
+    };
+  }, [loadProfile]);
 
   const value = useMemo<Session>(
     () => ({
       me,
+      loading,
       pendingEmail,
-      startSignUp: (email) => setPendingEmail(email.trim().toLowerCase()),
-      confirmSignUp: (_code, name, college, homeCity, gender) => {
-        const email = pendingEmail ?? '';
-        const userId = idFor(email);
-        const profile: Profile = {
-          userId,
-          name,
-          college,
-          homeCity,
-          gender,
-          emailAlerts: true,
-          createdAt: new Date().toISOString(),
-        };
-        mutate((s) => {
-          s.profiles[userId] = profile;
-        });
-        setPendingEmail(null);
-        return land(profile);
+      needsProfile,
+
+      signUp: async (email, password) => {
+        if (!auth) throw new Error('Sign up is not available here.');
+        const username = email.trim().toLowerCase();
+        try {
+          await auth.signUp({
+            username,
+            password,
+            options: { userAttributes: { email: username } },
+          });
+          setPendingEmail(username);
+        } catch (e) {
+          throw new Error(readable(e));
+        }
       },
-      signIn: (email) => {
-        const userId = idFor(email);
-        const existing = read().profiles[userId];
-        if (existing) return land(existing);
-        // No account yet: make one so the demo never dead-ends on sign in.
-        const profile: Profile = {
-          userId,
-          name: email.split('@')[0] ?? 'Student',
-          college: 'Add your college',
-          homeCity: 'delhi',
-          gender: 'unsaid',
-          emailAlerts: true,
-          createdAt: new Date().toISOString(),
-        };
-        mutate((s) => {
-          s.profiles[userId] = profile;
-        });
-        return land(profile);
+
+      confirmSignUp: async (code) => {
+        if (!auth || !pendingEmail) throw new Error('Start again from sign up.');
+        try {
+          await auth.confirmSignUp({
+            username: pendingEmail,
+            confirmationCode: code.trim(),
+          });
+        } catch (e) {
+          throw new Error(readable(e));
+        }
       },
+
+      resendCode: async () => {
+        if (!auth || !pendingEmail) throw new Error('Start again from sign up.');
+        try {
+          await auth.resendSignUpCode({ username: pendingEmail });
+        } catch (e) {
+          throw new Error(readable(e));
+        }
+      },
+
+      signIn: async (email, password) => {
+        if (!auth) throw new Error('Sign in is not available here.');
+        const username = email.trim().toLowerCase();
+        try {
+          // Someone already signed in on this device would otherwise be
+          // refused with UserAlreadyAuthenticatedException.
+          await auth.signOut().catch(() => undefined);
+          const out = await auth.signIn({ username, password });
+          if (!out.isSignedIn) {
+            throw new Error(
+              out.nextStep.signInStep === 'CONFIRM_SIGN_UP'
+                ? 'Check your inbox for the code first.'
+                : 'That sign in needs another step we do not support yet.',
+            );
+          }
+          setPendingEmail(null);
+          await loadProfile();
+        } catch (e) {
+          throw new Error(readable(e));
+        }
+      },
+
       signOut: () => {
-        storeUserId(null);
-        setIdToken(null);
+        void auth?.signOut().catch(() => undefined);
         setMeState(null);
+        setNeedsProfile(false);
       },
+
       setMe: (p) => {
-        land(p);
+        setMeState(p);
+        setNeedsProfile(false);
       },
     }),
-    [me, pendingEmail, land],
+    [me, loading, pendingEmail, needsProfile, loadProfile],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
@@ -151,12 +237,30 @@ export function useSession(): Session {
   return ctx;
 }
 
-/** Sends a signed-out visitor to sign in, and back here once they are in. */
+/**
+ * Sends a signed-out visitor to sign in, and back here once they are in.
+ *
+ * Someone Cognito knows but Haven has no profile for goes to the profile form
+ * instead, because every screen behind this needs a name and a college.
+ */
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { me } = useSession();
+  const { me, loading, needsProfile } = useSession();
   const location = useLocation();
-  if (!me) {
-    const next = `${location.pathname}${location.search}`;
+  const next = `${location.pathname}${location.search}`;
+
+  if (loading) {
+    return (
+      <section className="gap-s">
+        <div className="container">
+          <p className="lead">One moment.</p>
+        </div>
+      </section>
+    );
+  }
+  if (!me && needsProfile && location.pathname !== '/profile') {
+    return <Navigate to="/profile" replace />;
+  }
+  if (!me && !needsProfile) {
     return <Navigate to={`/signin?next=${encodeURIComponent(next)}`} replace />;
   }
   return <>{children}</>;
