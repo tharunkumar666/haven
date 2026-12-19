@@ -1,5 +1,29 @@
 # Deploying Haven
 
+## What is live, as of 19 Dec 2026
+
+| | |
+|---|---|
+| Frontend | https://haven-d3h.pages.dev, Cloudflare Pages, auto-deploys on push to main |
+| API | https://2xwd62zrud.execute-api.ap-southeast-2.amazonaws.com/v1 |
+| Cognito pool | `ap-southeast-2_HEmkA90sw` |
+| Cognito client | `6dfa04ci4nqstq7f8rb1m3q3mg` |
+| Table | `haven-Table-JNLK1NTKTA3N` |
+| Repo | https://github.com/tharunkumar666/haven |
+
+The three `VITE_*` values live in the Pages project's environment variables,
+not in this repo. They are not secrets, they ship inside the browser bundle,
+but there is no reason for them to sit in git.
+
+**Known gap: the two halves cannot talk yet.** `web/src/lib/session.tsx` is
+still the stand-in from before the backend existed. It mints a fake token
+(`mock.<userId>`), the Cognito JWT authorizer rejects it, and because the
+authorizer's 401 carries no CORS headers the browser reports it as "Failed to
+fetch" rather than as a 401. Two things fix it: real Cognito sign-in in the
+frontend, and a Gateway Response on the API so a rejected token comes back
+legible.
+
+
 Everything runs in **ap-southeast-2 (Sydney)**. That is not a choice: the AWS
 Free Plan console has no region selector, and `settings.aws.com/projects` lists
 the region as account metadata. See `ARCHITECTURE.md`.
