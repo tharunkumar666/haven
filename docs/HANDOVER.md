@@ -1,0 +1,117 @@
+# Handover
+
+Written 19 Dec 2026. Submission closes 20 Dec. Read this, then `docs/RULES.md`,
+then `docs/DEPLOY.md`.
+
+## What it is
+
+Haven: Indian college students find another student travelling the same route
+home for the winter break, ask to join their trip, and get a fog and cold
+reading on the route before they leave. The rule everything is built around:
+**nobody is listed until you say where you are going.**
+
+## Where it runs
+
+| | |
+|---|---|
+| Site | https://haven-d3h.pages.dev (Cloudflare Pages, rebuilds on every push to `main`) |
+| API | `https://2xwd62zrud.execute-api.ap-southeast-2.amazonaws.com/v1` |
+| AWS | Stack `haven`, region `ap-southeast-2`. The region cannot be changed on this account |
+| Repo | https://github.com/tharunkumar666/haven (public) |
+
+The three `VITE_*` values live in the Cloudflare Pages project settings, not in
+git. For local work, `web/.env.local` holds the same three and is gitignored.
+
+## How to work on it
+
+```sh
+npm install
+npm run dev --workspace web        # local site
+npm run typecheck                  # web and backend
+```
+
+**Frontend change:** push to `main`. Cloudflare deploys it.
+
+**Backend change:** push, then in AWS CloudShell:
+
+```sh
+cd ~/haven && git pull && npm install --omit=dev
+sam build --template backend/template.yaml
+sam deploy --stack-name haven --region ap-southeast-2 --capabilities CAPABILITY_IAM CAPABILITY_AUTO_EXPAND --resolve-s3 --no-confirm-changeset --no-fail-on-empty-changeset
+```
+
+Do not pass `AlertEmail` again; the stack remembers it.
+
+## What works, checked on the live site
+
+- Sign in with Cognito, and a profile saved to DynamoDB
+- Posting a trip, which also creates its EventBridge schedule three hours
+  before departure
+- The fog check, run by hand against real Open-Meteo data
+- The board reading that trip back with its reading, first name and college only
+
+## Built and deployed, but never tried against the live API
+
+Asking to join, accept and decline, the trip chat, the parent link, report and
+block, and cancelling a trip. They worked against the old local store. Test them
+with two accounts before filming.
+
+## Not working or not built
+
+| What | State |
+|---|---|
+| Alert email address | Verification requested in SES, waiting for the link in the inbox to be clicked. Check: `aws sesv2 get-email-identity --email-identity <address> --query VerifiedForSendingStatus` should print `True` |
+| Who gets the fog email | Only the alert address, not the people on the trip. And only when the reading is Poor |
+| Email on a join request | Not written, although the profile screen offers it as a checkbox, and the trip screen shows alert checkboxes that do nothing |
+| Trip assistant (Bedrock) | The endpoint is deployed but has never been called, and no screen uses it. Nova in Sydney is unconfirmed |
+| Live chat | Messages save, but the other person sees them only after reloading. No WebSocket exists |
+| Turnstile | A widget exists in Cloudflare, not connected to the app |
+| Tests | None |
+
+`README.md` still says the backend does not exist. **Fix that before submitting.**
+`docs/ARCHITECTURE.md` still describes a WebSocket API and an older route list.
+
+## Travel modes
+
+Cab, train, bus and flight already work: they are in the post-a-trip form, saved
+with the trip, and shown on the board. The search API can filter by mode, but the
+search screen has no control for it. There is no train number field, and nothing
+separates a hired cab from a student's own car.
+
+## Left to do, in order
+
+1. Click the SES link, then confirm the address is verified
+2. Test the untried features above with two accounts
+3. Correct `README.md`
+4. Remove or finish the alert checkboxes, so the app does not promise emails it
+   does not send
+5. Try the assistant, or cut it from the writeup
+6. Record the video. It has to show AWS being used
+7. Write the submission text, including the AI tools list from `README.md`
+8. Fill in the submission form. Its URL is still blank in `docs/RULES.md`, along
+   with the unticked checks there
+
+## Test account
+
+`demo.student@iiitd.ac.in` is in the Cognito pool with a profile and one trip,
+Delhi to Lucknow on 21 Dec. Its password is not written here because this repo is
+public. Set a new one in CloudShell:
+
+```sh
+aws cognito-idp admin-set-user-password --user-pool-id ap-southeast-2_HEmkA90sw --username demo.student@iiitd.ac.in --password '<new password>' --permanent
+```
+
+To make a second account, run `admin-create-user` first with
+`--message-action SUPPRESS`, so no email goes to a real mailbox.
+
+## Things that will waste your time if you do not know them
+
+- CloudShell disconnects and sometimes swallows a typed command. Nothing is lost,
+  `~/haven` survives, but check that the command actually ran.
+- SAM copies the source before building, so the Makefile changes back to the real
+  `backend/` folder. Do not switch it to SAM's esbuild method.
+- Every path in `template.yaml` that contains braces must be quoted.
+- The `OPTIONS` route must stay unauthenticated, or every save fails in the
+  browser while curl still works.
+- `sv/` is an old project's source. It must never be committed; delete it.
+- Keep text off the map drawing. Check 375, 1440 and 1920 widths.

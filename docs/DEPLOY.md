@@ -43,7 +43,7 @@ addresses it has verified. The fog alert has nowhere to go until this is done.
 Console → Amazon SES → Identities → Create identity → Email address
 ```
 
-Use `tharunkumarm2405@gmail.com`, then click the link in the inbox.
+Use the alert address (the one passed as `AlertEmail` at deploy), then click the link in the inbox.
 
 **Confirm Nova answers in Sydney.** `ap-southeast-2` has no in-region Nova, so
 the template uses the APAC inference profile `apac.amazon.nova-lite-v1:0`. This
