@@ -121,7 +121,8 @@ const toWire = (t: StoredTrip, onTrip: boolean): Trip => {
 
 // --- what a screen is allowed to see ---
 
-export type ViewerRole = 'owner' | 'member' | 'requested' | 'declined' | 'none';
+export type { ViewerRole, TripView } from '@saath-home/shared';
+import type { TripView, ViewerRole } from '@saath-home/shared';
 
 /** Who this account has blocked, and who blocked it. Hidden both ways. */
 function hiddenFrom(userId: string | null): Set<string> {
@@ -132,24 +133,6 @@ function hiddenFrom(userId: string | null): Set<string> {
     if (list.includes(userId)) out.add(other);
   }
   return out;
-}
-
-/**
- * A trip as one viewer sees it.
- *
- * Who is on a trip, and the conversation, are deliberately not part of Trip:
- * they are only ever sent to the owner and to accepted members. The same cut is
- * enforced server side; this type is what keeps the UI honest about it.
- */
-export interface TripView {
-  trip: Trip;
-  viewerRole: ViewerRole;
-  memberCount: number;
-  seatsLeft: number;
-  /** Owner and accepted members only. */
-  members?: TripMember[];
-  /** Owner only. */
-  requests?: JoinRequest[];
 }
 
 function viewerRoleOf(tripId: string, userId: string | null): ViewerRole {

@@ -94,13 +94,27 @@ export interface TripAlert {
   checkedAt: string;
 }
 
-/** What GET /trips/{id} returns. Requests are owner-only. */
-export interface TripDetail {
+/**
+ * A trip as one viewer sees it, and the wire shape of both GET /trips/{id}
+ * and every row of GET /trips/search.
+ *
+ * Who is on a trip, its notes and its meeting point are only ever sent to the
+ * owner and to accepted members; `requests` only to the owner. The optionality
+ * here is the privacy cut, enforced in the handler and mirrored in the client,
+ * so neither side can render what the other would not have sent.
+ */
+export interface TripView {
   trip: Trip;
-  members: TripMember[];
+  viewerRole: ViewerRole;
+  memberCount: number;
+  seatsLeft: number;
+  /** Owner and accepted members only. */
+  members?: TripMember[];
+  /** Owner only. */
   requests?: JoinRequest[];
-  alerts: TripAlert[];
 }
+
+export type ViewerRole = 'owner' | 'member' | 'requested' | 'declined' | 'none';
 
 /** What a shared link shows a parent or a friend. No chat, no join, no email. */
 export interface SharedTrip {

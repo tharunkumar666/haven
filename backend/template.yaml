@@ -1,0 +1,220 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Haven. Indian college students find another student travelling the same route
+  on the same day, and get a fog and cold reading on that route before they go.
+
+Parameters:
+  AlertEmail:
+    Type: String
+    Description: Verified SES address the alerts are sent from and to while in the sandbox.
+  BedrockModelId:
+    Type: String
+    Default: apac.amazon.nova-lite-v1:0
+    Description: APAC inference profile. ap-southeast-2 has no in-region Nova.
+
+Globals:
+  Function:
+    CodeUri: src/
+    Runtime: nodejs22.x
+    Architectures: [arm64]
+    MemorySize: 512
+    Timeout: 15
+    Tracing: Active
+    Environment:
+      Variables:
+        TABLE: !Ref Table
+        ALERT_EMAIL: !Ref AlertEmail
+        NODE_OPTIONS: --enable-source-maps
+  Api:
+    Cors:
+      AllowMethods: "'GET,POST,PUT,PATCH,DELETE,OPTIONS'"
+      AllowHeaders: "'content-type,authorization'"
+      AllowOrigin: "'*'"
+
+Resources:
+
+  # ---- data ----
+  # One table. Every access pattern in docs/ARCHITECTURE.md is a query on the
+  # partition key or on one of the two indexes, so nothing scans.
+  Table:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: PK,     AttributeType: S }
+        - { AttributeName: SK,     AttributeType: S }
+        - { AttributeName: GSI1PK, AttributeType: S }
+        - { AttributeName: GSI1SK, AttributeType: S }
+        - { AttributeName: GSI2PK, AttributeType: S }
+        - { AttributeName: GSI2SK, AttributeType: S }
+      KeySchema:
+        - { AttributeName: PK, KeyType: HASH }
+        - { AttributeName: SK, KeyType: RANGE }
+      GlobalSecondaryIndexes:
+        # Route search. The only way to read a board, which is why there is no
+        # query that returns every student.
+        - IndexName: GSI1
+          KeySchema:
+            - { AttributeName: GSI1PK, KeyType: HASH }
+            - { AttributeName: GSI1SK, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+        # Everything one user is on.
+        - IndexName: GSI2
+          KeySchema:
+            - { AttributeName: GSI2PK, KeyType: HASH }
+            - { AttributeName: GSI2SK, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+
+  # ---- who is a student ----
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 10
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireUppercase: true
+      Schema:
+        - { Name: email,   AttributeDataType: String, Required: true,  Mutable: true }
+        - { Name: name,    AttributeDataType: String, Required: false, Mutable: true }
+        - { Name: college, AttributeDataType: String, Required: false, Mutable: true }
+      LambdaConfig:
+        PreSignUp: !GetAtt PreSignUpFn.Arn
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      GenerateSecret: false
+      ExplicitAuthFlows: [ALLOW_USER_SRP_AUTH, ALLOW_REFRESH_TOKEN_AUTH]
+      SupportedIdentityProviders: [COGNITO]
+
+  PreSignUpPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !GetAtt PreSignUpFn.Arn
+      Principal: cognito-idp.amazonaws.com
+      SourceArn: !GetAtt UserPool.Arn
+
+  # Refuses anything that is not a college address. The client checks the same
+  # rule so a student is told before a round trip, but this is the one that
+  # decides, because a client check is a courtesy and not a gate.
+  PreSignUpFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: preSignUp.handler
+      Timeout: 5
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties: { Target: es2022, Sourcemap: true, EntryPoints: [preSignUp.ts] }
+
+  # ---- the API ----
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: v1
+      Auth:
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              audience: [!Ref UserPoolClient]
+              issuer: !Sub https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}
+        DefaultAuthorizer: CognitoJwt
+      CorsConfiguration:
+        AllowMethods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+        AllowHeaders: [content-type, authorization]
+        AllowOrigins: ['*']
+
+  ApiFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: api.handler
+      Environment:
+        Variables:
+          SCHEDULE_ROLE_ARN: !GetAtt SchedulerRole.Arn
+          FOG_CHECK_ARN: !GetAtt FogCheckFn.Arn
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - Statement:
+            - Effect: Allow
+              Action: [scheduler:CreateSchedule, scheduler:DeleteSchedule, scheduler:GetSchedule]
+              Resource: !Sub arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/default/trip-*
+            - Effect: Allow
+              Action: iam:PassRole
+              Resource: !GetAtt SchedulerRole.Arn
+            - Effect: Allow
+              Action: [bedrock:InvokeModel]
+              Resource: '*'
+            - Effect: Allow
+              Action: [ses:SendEmail]
+              Resource: '*'
+      Events:
+        Health:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /health, Method: GET, Auth: { Authorizer: NONE } }
+        # The parent link. No auth on purpose: the whole point is that someone
+        # who does not have an account can open it. It carries first names, the
+        # route and the reading, and nothing else.
+        Shared:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /shared/{token}, Method: GET, Auth: { Authorizer: NONE } }
+        Any:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /{proxy+}, Method: ANY }
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties: { Target: es2022, Sourcemap: true, EntryPoints: [api.ts] }
+
+  # ---- the reading, which is the product ----
+  FogCheckFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: fogCheck.handler
+      Timeout: 30
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref Table }
+        - Statement:
+            - Effect: Allow
+              Action: [ses:SendEmail]
+              Resource: '*'
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties: { Target: es2022, Sourcemap: true, EntryPoints: [fogCheck.ts] }
+
+  SchedulerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: scheduler.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: InvokeFogCheck
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource: !GetAtt FogCheckFn.Arn
+
+Outputs:
+  ApiUrl:
+    Description: Put this in VITE_API_URL.
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/v1
+  UserPoolId:
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Value: !Ref UserPoolClient
+  TableName:
+    Value: !Ref Table
