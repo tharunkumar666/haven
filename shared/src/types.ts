@@ -127,7 +127,11 @@ export interface SharedTrip {
   /** First names and colleges only. */
   travellers: { name: string; college: string }[];
   sharedBy: string;
-  latestAlert?: TripAlert;
+  /**
+   * Without the trip id. Whoever opens this link was given a link and nothing
+   * else, and the id is the handle on everything else about the trip.
+   */
+  latestAlert?: Omit<TripAlert, 'tripId'>;
 }
 
 export interface Report {

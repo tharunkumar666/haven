@@ -669,7 +669,10 @@ async function getShared({ params }: Ctx) {
     sharedBy: firstName(owner.name),
   };
   if (trip['latestAlert']) {
-    out.latestAlert = publicAlert(trip['latestAlert']) as SharedTrip['latestAlert'];
+    // The reading, with the trip id taken off too. A link holder has no
+    // account, and the id is the handle on everything else about the trip.
+    const { tripId: _tripId, ...reading } = publicAlert(trip['latestAlert']);
+    out.latestAlert = reading;
   }
   return out;
 }

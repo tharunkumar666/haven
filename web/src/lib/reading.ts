@@ -23,7 +23,7 @@ export interface Reading {
  * The short form, because the verdict is set at display size and a full
  * sentence there wraps to four lines and stops being a verdict.
  */
-function headlineFor(alert: TripAlert): string {
+function headlineFor(alert: Omit<TripAlert, 'tripId'>): string {
   if (alert.kind === 'cold') {
     return alert.tempC !== undefined ? `Near ${alert.tempC} C at departure` : 'Cold at departure';
   }
@@ -46,7 +46,9 @@ const TONE = {
   severe: 'poor',
 } as const;
 
-export function stateOf(alert: TripAlert | undefined): Reading {
+// The trip id is not asked for, because the reading is read the same way
+// wherever it comes from, and the parent link's copy deliberately has none.
+export function stateOf(alert: Omit<TripAlert, 'tripId'> | undefined): Reading {
   if (!alert) {
     return {
       tone: 'pending',
