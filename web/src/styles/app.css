@@ -222,6 +222,27 @@ ul.rows, ol.rows { list-style: none; margin: 0; padding: 0; }
 .members { list-style: none; margin: 0; padding: 0; border-top: var(--rule-hair) solid var(--color-ink); }
 .members li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .members b { font-weight: 500; }
+/* A row wraps rather than squeezing the note into a sliver beside the
+   buttons, which is what happened on a narrow screen. */
+.members li { flex-wrap: wrap; }
+
+/*
+ * Someone asking to join: who they are, then what they said.
+ *
+ * The note used to carry the board's `.where` class, which is only styled
+ * inside `.board`, so here it was an unstyled inline span: the message ran
+ * straight on from the college with no space and no line break, reading as
+ * "IIT patnaHi i wanna join".
+ */
+.asker { display: grid; gap: var(--space-2xs); min-width: 0; flex: 1 1 18rem; }
+.asker__who { overflow-wrap: break-word; }
+.asker__said {
+  padding-left: var(--space-sm);
+  border-left: 2px solid var(--color-accent-soft);
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  overflow-wrap: break-word;
+}
 .chat { display: grid; gap: var(--space-md); margin: 0; padding: 0; list-style: none; }
 .chat li { display: grid; gap: var(--space-2xs); max-width: 44ch; padding: var(--space-sm) var(--space-md); border-radius: var(--radius-card); background: var(--color-paper-3); }
 .chat li.me { margin-left: auto; background: var(--color-accent-soft); }

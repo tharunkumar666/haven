@@ -366,10 +366,18 @@ export function TripDetail() {
                     <ul className="members">
                       {requests.map((r) => (
                         <li key={r.user.userId}>
-                          <span>
-                            <b>{r.user.name}</b>, {r.user.college}
+                          {/*
+                            Who is asking, then what they said, on separate
+                            lines. The note is a stranger's own words and is
+                            the thing the poster is deciding on, so it is not
+                            run together with their college.
+                          */}
+                          <span className="asker">
+                            <span className="asker__who">
+                              <b>{r.user.name}</b>, {r.user.college}
+                            </span>
                             {r.message ? (
-                              <span className="where">{r.message}</span>
+                              <span className="asker__said">{r.message}</span>
                             ) : null}
                           </span>
                           <span className="keys">
