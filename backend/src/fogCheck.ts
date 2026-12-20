@@ -1,7 +1,7 @@
 import { GetCommand, PutCommand, UpdateCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2';
 import { getCity, type AlertKind, type AlertLevel } from '@saath-home/shared';
-import { ddb, TABLE, kTrip, kAlert } from './lib/ddb.js';
+import { ddb, TABLE, kTrip, kAlert, kProfile } from './lib/ddb.js';
 
 /**
  * The reading. This is the thing the product is for.
@@ -139,8 +139,9 @@ export const handler = async (event: { tripId?: string }) => {
     }),
   );
 
-  // Only a poor reading is worth an email. A clear one is news nobody needs.
-  if (reading.level === 'severe' && ALERT_EMAIL) {
+  // A poor reading is worth an email. A clear one is news nobody needs.
+  const sent: string[] = [];
+  if ((reading.level === 'severe' || reading.level === 'warning') && ALERT_EMAIL) {
     const members = await ddb.send(
       new QueryCommand({
         TableName: TABLE,
@@ -148,29 +149,64 @@ export const handler = async (event: { tripId?: string }) => {
         ExpressionAttributeValues: { ':p': `TRIP#${tripId}`, ':s': 'MEMBER#' },
       }),
     );
-    const names = (members.Items ?? []).map((m) => String(m['name'])).join(', ');
-    await ses
-      .send(
-        new SendEmailCommand({
-          FromEmailAddress: ALERT_EMAIL,
-          Destination: { ToAddresses: [ALERT_EMAIL] },
-          Content: {
-            Simple: {
-              Subject: { Data: `Haven: poor reading on ${from.name} to ${to.name}` },
-              Body: {
-                Text: {
-                  Data:
-                    `The reading on ${from.name} to ${to.name}, ${date}, is poor: ` +
-                    `${reading.message}.\n\nOn this trip: ${names}.\n\n` +
-                    `This is a measurement, not a warning. Decide with it.`,
+    const items = members.Items ?? [];
+    const names = items.map((m) => String(m['name'])).join(', ');
+
+    // The people actually travelling, each at the address on their own
+    // profile, and only those who asked to be told.
+    const travellers = await Promise.all(
+      items.map(async (m) => {
+        const userId = String(m['SK']).slice('MEMBER#'.length);
+        const got = await ddb.send(
+          new GetCommand({ TableName: TABLE, Key: kProfile(userId) }),
+        );
+        const p = got.Item;
+        if (!p || p['emailAlerts'] !== true) return null;
+        const email = String(p['email'] ?? '').trim();
+        return email.length > 0 ? email : null;
+      }),
+    );
+
+    // The alert address is always on the list, so a reading is never lost when
+    // nobody on the trip has alerts switched on.
+    const recipients = [
+      ...new Set([ALERT_EMAIL, ...travellers.filter((e): e is string => e !== null)]),
+    ];
+
+    const heading =
+      reading.level === 'severe'
+        ? `Haven: poor reading on ${from.name} to ${to.name}`
+        : `Haven: rough reading on ${from.name} to ${to.name}`;
+    const text =
+      `The reading on ${from.name} to ${to.name}, ${date}, taken about three ` +
+      `hours before you leave: ${reading.message}.\n\n` +
+      `On this trip: ${names}.\n\n` +
+      `This is a measurement, not a warning. Decide with it.`;
+
+    // One message per address, each with its own catch, so an address SES will
+    // not deliver to does not stop the rest.
+    await Promise.all(
+      recipients.map((address) =>
+        ses
+          .send(
+            new SendEmailCommand({
+              FromEmailAddress: ALERT_EMAIL,
+              Destination: { ToAddresses: [address] },
+              Content: {
+                Simple: {
+                  Subject: { Data: heading },
+                  Body: { Text: { Data: text } },
                 },
               },
-            },
-          },
-        }),
-      )
-      .catch((e) => console.error('ses send failed', e));
+            }),
+          )
+          .then(() => {
+            sent.push(address);
+          })
+          .catch((e) => console.error('ses send failed for one recipient', e)),
+      ),
+    );
   }
 
-  return { tripId, level: reading.level, visibilityM, tempC };
+  return { tripId, level: reading.level, visibilityM, tempC, sent: sent.length };
 };

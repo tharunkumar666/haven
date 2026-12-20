@@ -110,7 +110,10 @@ async function getMe({ event }: Ctx) {
   const me = callerOf(event);
   const item = await profileOf(me.userId);
   if (!item) throw notFound('No profile yet.');
-  return item as unknown as Profile;
+  // The stored item carries the address alerts are sent to. It is not part of
+  // a profile as the app knows it, so it does not go back over the wire.
+  const { email: _email, ...rest } = item;
+  return rest as unknown as Profile;
 }
 
 async function putMe({ event }: Ctx) {
@@ -126,8 +129,14 @@ async function putMe({ event }: Ctx) {
     emailAlerts: input.emailAlerts,
     createdAt: String(existing?.['createdAt'] ?? new Date().toISOString()),
   };
+  // The address comes from the ID token, never from the request body, so
+  // nobody can have the fog reading sent to someone else. It is stored on the
+  // profile item only, and is never returned or shown to another student.
   await ddb.send(
-    new PutCommand({ TableName: TABLE, Item: { ...kProfile(me.userId), ...profile } }),
+    new PutCommand({
+      TableName: TABLE,
+      Item: { ...kProfile(me.userId), ...profile, email: me.email },
+    }),
   );
   return profile;
 }
