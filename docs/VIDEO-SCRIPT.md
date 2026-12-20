@@ -2,16 +2,17 @@
 
 **Say where you are going.**
 
-WinterHacks 2026 submission. Runtime 3:00. Spoken word count: **451** (about 150
-words a minute). Per-section counts are given in each heading so no section can
-quietly overrun.
+WinterHacks 2026 submission. Runtime 3:00. Spoken word count: **432**, which is
+about 2 minutes 53 seconds at 150 words a minute, leaving roughly seven seconds
+of pause spread across the cuts. Per-section counts are in each heading, so no
+section can quietly overrun.
 
 Narration lines are the exact words to say. Read them as written. Do not
-improvise over the demo; the timings have no slack.
+improvise over the demo; the timings have very little slack.
 
 ---
 
-## 0:00-0:18, why this exists (46 words)
+## 0:00-0:18, why this exists (45 words)
 
 **ON SCREEN**
 
@@ -19,31 +20,33 @@ Open on the Haven home page at haven-d3h.pages.dev, signed out, scrolled to the
 top. Do not click anything for the first eight seconds. Let the page sit. Then
 scroll slowly once, so the viewer sees a page with no list of people on it.
 
-**NARRATION:** Winter break in India sends everyone home in the same few days. A
-lot of those journeys start at five in the morning, in fog, alone. The strange
+**NARRATION:** Winter break in India sends everyone home in the same few days.
+Many of those journeys start at five in the morning, in fog, alone. The strange
 part: classmates are on the same route on the same day. There is no way to find
 them.
 
 ---
 
-## 0:18-0:43, the one rule (64 words)
+## 0:18-0:42, the one rule (59 words)
 
 **ON SCREEN**
 
-Still signed out. Open the browser devtools Network tab on the home page and
+Start still signed out. Open the browser devtools Network tab on the home page and
 reload, so the viewer sees that no trip request goes out. Three seconds is
-enough. Close devtools. Then go to the search page and rest on the heading
-`Say where you are going`, with the `Leaving from` and `Going to` selects empty.
+enough. Close devtools. Then cut to the search page in the window already signed
+in as account B, and rest on the heading `Say where you are going`, with the
+`Leaving from` and `Going to` selects empty. Note: `/search` is behind
+`RequireAuth`, so it cannot be shown signed out. Do not try.
 
 **NARRATION:** One rule shapes all of Haven. Nobody is listed until you say where
-you are going. The home page names nobody. A board of students, their college,
-and the hour they leave a hostel is not something you hand a visitor. Discovery
-happens on one route and one day, and the database index is keyed that way, so
-it cannot be asked for everyone.
+you are going. A board of students, their college, and the hour they leave a
+hostel is not something you hand a visitor. Discovery happens on one route and
+one day, and the database index is keyed that way, so it cannot be asked for
+everyone.
 
 ---
 
-## 0:43-1:25, what it does (105 words)
+## 0:42-1:21, what it does (97 words)
 
 **ON SCREEN**
 
@@ -69,19 +72,22 @@ id in it.
 back: a first name, a college, the hour they leave, and the reading. That is all
 it ever shows. I ask to join with a short note. The poster accepts. Now the page
 opens up: the meeting point, the notes, the members, and a chat closed to
-everyone not on this trip. A non-member asking for it gets a 403. The poster can
-mark a trip women only, and can send a parent a read-only link: route, time,
-first names, the reading. No chat, no meeting point, not even the trip id.
+everyone not on this trip. The poster can mark a trip women only, and can send a
+parent a read-only link: route, time, first names, the reading. No chat, no
+meeting point, not even the trip id.
 
 ---
 
-## 1:25-1:54, the fog reading (72 words)
+## 1:21-1:49, the fog reading (70 words)
 
 **ON SCREEN**
 
-Back on the Delhi to Lucknow trip for 22 December, the one whose check has
-already run. Scroll to `The reading`. Hold on the word and the visibility scale,
-with the caption about the band under 200 m visible in frame.
+Back on the Delhi to Lucknow trip for 22 December, the one whose check you ran
+by hand before recording (see the checklist). Scroll to `The reading`. Hold on
+the state word and the visibility scale, with the caption about the band under
+200 m visible in frame. The board grades it `Poor`; `severe` is the level the
+Lambda returns internally, so say the sentence as written and do not point at
+the word expecting it to read "severe".
 
 Then cut to the AWS console, EventBridge Scheduler, schedule list in
 ap-southeast-2, showing one `trip-` schedule. Then the `FogCheckFn` function
@@ -90,48 +96,50 @@ page in the Lambda console.
 **NARRATION:** The reading is not fetched when you look. When a trip is posted it
 schedules its own check. Three hours before the departure window, EventBridge
 fires a Lambda. It reads Open-Meteo visibility and temperature at both ends of
-the route, keeps the worse of the two, and emails everyone on the trip who asked
-for alerts. Delhi on the twenty second came back at one hundred metres. The
-Lambda called it severe.
+the route, keeps the worse, and emails everyone on the trip who asked for
+alerts. When I tested it, Delhi on the twenty second came back at one hundred
+metres, graded severe.
 
 ---
 
-## 1:54-2:18, the assistant, and the bug that mattered (61 words)
+## 1:49-2:16, the assistant, and the bug that mattered (67 words)
 
 **ON SCREEN**
 
 Back on the board. Scroll to `Ask about this board`, type into `Your question`
 something like "Is anyone leaving before 8am?", and send it. Let the answer
-render. While the narration covers the fix, cut to the diff or the handler code
-where the assistant is handed the same filtered board the asker sees.
+render. While the narration covers the fix, cut to `askAssistant` in
+`backend/src/api.ts` (near the end of the file, with the comment about the model
+being handed the same board the asker could already read). Have that file open
+at that function before recording.
 
-**NARRATION:** There is a question box on the board, on Bedrock. The first
-version handed the model every trip on the route. The board hides women-only
-trips and people who blocked you. So asking in prose would have returned what the
-table refused. It now gets exactly the cut you can already read. Student-typed
-names are flattened before they reach the prompt.
+**NARRATION:** A question box on the board, on Bedrock. The first version handed
+the model every trip on the route. But the board hides women-only trips from
+anyone who did not answer woman, and hides anyone who blocked you. Asking in
+prose would have returned what the table refused. It now gets exactly the cut you
+can already read, and names are flattened before they reach the prompt.
 
 ---
 
-## 2:18-2:42, the stack, on screen (59 words)
+## 2:16-2:36, the stack, on screen (50 words)
 
 **ON SCREEN**
 
 This is the judged AWS shot. CloudFormation console, region ap-southeast-2,
 stack `haven`, **Resources** tab. One frame shows `PreSignUpFn`, `ApiFn`,
-`FogCheckFn`, the DynamoDB table, the HTTP API, the Scheduler role and the SES
-pieces. Scroll the list once, slowly. If there is room, cut for two seconds to
-the DynamoDB table overview showing the two secondary indexes.
+`FogCheckFn`, the DynamoDB table, the HTTP API and the Scheduler role. There is
+no SES resource in the template, only the permission to send, so do not point at
+the list expecting SES. Scroll the list once, slowly. If there is room, cut for
+two seconds to the DynamoDB table overview showing the two secondary indexes.
 
 **NARRATION:** This is the stack in Sydney. One CloudFormation stack: three Node
 22 Lambdas on arm64, one DynamoDB table with two indexes, the HTTP API with a
-Cognito authorizer, the Scheduler, and SES. Deployed with SAM. Accounts are
-college email only, enforced on the sign-up trigger and checked again on every
-request. The front end is React on Cloudflare Pages.
+Cognito authorizer, and the Scheduler. Deployed with SAM. Accounts are college
+email only, enforced on the sign-up trigger and checked again on every request.
 
 ---
 
-## 2:42-2:53, the honest limits (28 words)
+## 2:36-2:47, the honest limits (28 words)
 
 **ON SCREEN**
 
@@ -144,14 +152,14 @@ socket yet.
 
 ---
 
-## 2:53-3:00, close (16 words)
+## 2:47-3:00, close (16 words)
 
 **ON SCREEN**
 
 Back to the Haven home page, signed out, held still. Title card last:
 **Say where you are going.** with the live URL under it.
 
-**NARRATION:** Haven does not ask who you are. It asks one thing. Say where you
+**NARRATION:** Haven shows you no one until you tell it one thing. Say where you
 are going.
 
 ---
@@ -176,12 +184,18 @@ are going.
 
 - Both accounts signed in and token-fresh. Reload each once, so no sign-in form
   appears on screen.
-- The 22 December Delhi to Lucknow trip posted and its fog check already run. A
-  trip posted during recording shows `not yet taken` under The reading, which
-  kills the fog section.
-- Account B has not yet asked to join. Clear any prior request. A decline is
-  final and asking twice is refused, so a stale request means the flow cannot be
-  demonstrated.
+- The reading on the demo trip already populated. The schedule for a 22 December
+  trip does not fire until 22 December, so it will not run on its own today.
+  Post the trip as account A, then run the manual invoke from `docs/DEPLOY.md`
+  line 132 with that trip id. `FogCheckFn` writes `latestAlert` back onto the
+  trip, so the reading then renders. Reload the trip page and confirm it does not
+  say `not yet taken` before you record. The forecast is re-read at invoke time,
+  so the number on screen may not be one hundred metres. If it differs, change
+  that one sentence of narration to match the screen.
+- A trip account B has never touched. A decline is final and asking twice is
+  refused, so a stale request cannot be cleared from the UI. If B has already
+  asked on the demo trip, post a fresh trip as A and invoke the fog check on
+  that one instead.
 - One parent link already generated once, to confirm it works, then generate it
   again on camera.
 - Screen resolution set so the CloudFormation Resources list fits without
