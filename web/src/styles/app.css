@@ -189,6 +189,35 @@ main > :last-child:not(.band) { padding-bottom: var(--page-gap); }
 .rows > li { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--space-2xl); align-items: baseline; padding-block: var(--space-xl); border-bottom: var(--rule-hair) solid var(--color-rule); }
 .rows h3 { font-size: var(--text-title); }
 .rows p { color: var(--color-muted); }
+
+/*
+ * The conversation list.
+ *
+ * Three rows read as one block before this. Two reasons, and the faint line
+ * was only the second of them.
+ *
+ * The divider was `--color-rule`, which measures 1.06 to 1 against the grid
+ * lines of the card it sits on. It was not a faint separator; it was the same
+ * tone as the texture underneath it.
+ *
+ * The bigger problem was proximity. At the editorial ratio the first column is
+ * about 460px, so a short route ended near 290px while its own preview began
+ * at 525px. The gap inside a row was wider than the gap between rows, so the
+ * eye paired a route with the wrong line. The column is narrower here and the
+ * gutter smaller, which puts a route and its last message back together.
+ */
+.rows--chats > li {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: var(--space-xl);
+  border-bottom: var(--rule-hair) solid color-mix(in oklab, var(--color-ink) 28%, transparent);
+}
+.rows--chats > li:last-child { border-bottom: 0; }
+
+@media (max-width: 48rem) {
+  /* One column on a phone, where two would leave a route and its message
+     sharing about 160px each. */
+  .rows--chats > li { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+}
 ul.rows, ol.rows { list-style: none; margin: 0; padding: 0; }
 
 /* ---- the board ---- */

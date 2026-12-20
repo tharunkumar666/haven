@@ -60,7 +60,7 @@ export function Chats() {
                   A trip gets its chat when you are accepted on it, or you accept someone.
                 </Empty>
               ) : (
-                <ul className="rows">
+                <ul className="rows rows--chats">
                   {data.map((row) => (
                     <li key={row.trip.tripId}>
                       <h3>
