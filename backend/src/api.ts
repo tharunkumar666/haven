@@ -50,6 +50,7 @@ import {
   ok,
   token,
 } from './lib/http.js';
+import type { TripBundle } from './lib/trips.js';
 import {
   firstName,
   hiddenFrom,
@@ -240,7 +241,31 @@ async function getTrip({ event, params }: Ctx) {
   const me = callerOf(event);
   const bundle = await loadTrip(params['tripId'] ?? '');
   if (!bundle.trip) throw notFound('That trip is not here any more.');
+
+  await mustBeVisible(bundle, me.userId);
   return toView(bundle, me.userId);
+}
+
+/**
+ * The two cuts the board makes, applied again to anyone holding a trip id.
+ *
+ * A women-only trip is not shown to someone who did not answer woman, and a
+ * trip is not shown to someone its poster has blocked. The board filters both
+ * out of the list, but a list is not a boundary: the id is guessable from a
+ * link that was forwarded, and before this the trip page and the join button
+ * answered anyone who asked. Being on the trip beats both cuts, because the
+ * poster already approved that person.
+ *
+ * It throws notFound, not forbidden, because forbidden confirms the trip is
+ * real to whoever asked.
+ */
+async function mustBeVisible(bundle: TripBundle, userId: string): Promise<void> {
+  const role = roleOf(bundle, userId);
+  if (role === 'owner' || role === 'member') return;
+  const [viewer, hidden] = await Promise.all([requireProfile(userId), hiddenFrom(userId)]);
+  const blocked = hidden.has(String(bundle.trip?.['ownerId']));
+  const womenOnlyShut = Boolean(bundle.trip?.['womenOnly']) && viewer.gender !== 'woman';
+  if (blocked || womenOnlyShut) throw notFound('That trip is not here any more.');
 }
 
 /**
@@ -376,6 +401,8 @@ async function requestJoin({ event, params }: Ctx) {
   const bundle = await loadTrip(tripId);
   if (!bundle.trip) throw notFound();
   if (bundle.trip['ownerId'] === me.userId) throw badRequest('That is your own trip.');
+  // You cannot ask to join what you are not allowed to see.
+  await mustBeVisible(bundle, me.userId);
 
   const role = roleOf(bundle, me.userId);
   if (role === 'member') throw badRequest('You are already on this trip.');

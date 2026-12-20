@@ -18,6 +18,7 @@
     "node": ">=22"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "typescript": "^5.8.3"
   }
 }

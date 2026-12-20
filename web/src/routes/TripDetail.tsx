@@ -426,17 +426,22 @@ export function TripDetail() {
                       <code>{shareUrl}</code>
                     </p>
                   ) : null}
-                  <fieldset className="alerts">
-                    <legend>Email me</legend>
-                    <label>
-                      <input type="checkbox" name="alert-request" defaultChecked /> A request on
-                      this trip
-                    </label>
-                    <label>
-                      <input type="checkbox" name="alert-poor" defaultChecked /> A poor reading
-                      before you leave
-                    </label>
-                  </fieldset>
+                  {/*
+                    This was two checkboxes that were wired to nothing. The
+                    reading email is real and is switched on in your profile,
+                    so it says that and links there. A request email is not
+                    built, and a page that says so is better than a tick box
+                    that quietly promises it.
+                  */}
+                  <p className="small mt-s">
+                    {me?.emailAlerts
+                      ? 'If the reading is poor before you leave, Haven emails you.'
+                      : 'Haven can email you if the reading is poor before you leave.'}{' '}
+                    <Link to="/profile">
+                      {me?.emailAlerts ? 'Change that in your profile' : 'Switch that on'}
+                    </Link>
+                    . There is no email for a new request yet; the requests show up here.
+                  </p>
                 </>
               ) : null}
 
