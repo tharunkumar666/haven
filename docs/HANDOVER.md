@@ -65,8 +65,13 @@ posting a trip were done from the local site, pointed at the same live API.
 - Posting a trip, which also creates its EventBridge schedule three hours
   before departure
 - The fog check, run by hand against real Open-Meteo data
-- The alert address is verified in SES, and SES accepted a test email to it. The
-  fog check's own email has not fired yet, because no reading has been Poor
+- The alert address is verified in SES, and SES accepted a test email to it
+- The fog email itself, on 20 Dec, against a seeded Delhi to Lucknow trip on
+  22 Dec, where Open-Meteo really did forecast 100 m visibility at 08:00. The
+  Lambda returned `level: severe` and sent one message. A second member who had
+  alerts switched off got nothing, and a traveller at an address SES has not
+  verified was rejected on its own without stopping the first. The seeded rows
+  were deleted afterwards
 - The board reading that trip back with its reading, first name and college only
 
 ## Built and deployed, but never tried against the live API
@@ -79,8 +84,9 @@ with two accounts before filming.
 
 | What | State |
 |---|---|
-| Who gets the fog email | Only the alert address, not the people on the trip. And only when the reading is Poor |
-| Email on a join request | Not written, although the profile screen offers it as a checkbox, and the trip screen shows alert checkboxes that do nothing |
+| Who gets the fog email | Everyone on the trip who switched alerts on, at the address on their own profile, plus the alert address. Sent on a Poor or a Rough reading. **SES is in sandbox, so only verified addresses actually receive**; the rest are rejected and logged. Leaving sandbox is a request to AWS, about a day |
+| The stored address | Taken from the Cognito ID token when a profile is saved, so a profile saved before 20 Dec has none. Re-save the profile once, or no email can reach that person |
+| Email on a join request | Not written, although the trip screen shows alert checkboxes that do nothing |
 | Trip assistant (Bedrock) | The endpoint is deployed but has never been called, and no screen uses it. Nova in Sydney is unconfirmed |
 | Live chat | Messages save, but the other person sees them only after reloading. No WebSocket exists |
 | Turnstile | A widget exists in Cloudflare, not connected to the app |
@@ -100,8 +106,8 @@ separates a hired cab from a student's own car.
 
 1. Test the untried features above with two accounts
 2. Correct `README.md`
-3. Remove or finish the alert checkboxes, so the app does not promise emails it
-   does not send
+3. Remove or finish the trip screen's alert checkboxes, so the app does not
+   promise emails it does not send. The profile's own alerts checkbox now works
 4. Try the assistant, or cut it from the writeup
 5. Record the video. It has to show AWS being used
 6. Write the submission text, including the AI tools list from `README.md`
