@@ -145,10 +145,25 @@ To make a second account, run `admin-create-user` first with
 - The `OPTIONS` route must stay unauthenticated, or every save fails in the
   browser while curl still works.
 - `sv/` is an old project's source. It must never be committed; delete it.
-- The college address rule is enforced at sign up only, by the `preSignUp`
-  Lambda. The sign in form deliberately does not repeat it: the account already
-  exists and was vetted when it was made, so a second check there gates nothing
-  and only locks out an address that has since changed. Do not add an allow list
-  of permitted addresses to the front end. The browser would have to be told
-  which addresses are on it, which publishes them.
+- The college address rule runs in three places. `preSignUp` decides who may
+  open an account. `callerOf` in `backend/src/lib/http.ts` applies the same rule
+  to every authenticated request, and that is the one that binds. The sign in
+  form applies it too, but only as a courtesy.
+- The one exemption is the `admin` group in the Cognito pool. No address is
+  written in the source. To exempt an account, add it to the group; to stop
+  exempting it, remove it. Neither is a deploy.
+
+  ```sh
+  aws cognito-idp admin-add-user-to-group --region ap-southeast-2 --user-pool-id ap-southeast-2_HEmkA90sw --username <sub> --group-name admin
+  aws cognito-idp list-users-in-group --region ap-southeast-2 --user-pool-id ap-southeast-2_HEmkA90sw --group-name admin
+  ```
+
+  Checked on 20 Dec by calling the deployed API with made up claims: the admin
+  address with the group got 200, a different gmail without it got 403, and a
+  `.ac.in` address got 200.
+- Do not swap the group for a list of allowed addresses in the front end, and do
+  not try to hide one behind a hash. The browser would have to carry it either
+  way, and an address hash is guessable: there are only so many addresses worth
+  testing, so hashing publishes the address to anyone willing to try. The group
+  keeps the answer on the server, where the browser never sees it.
 - Keep text off the map drawing. Check 375, 1440 and 1920 widths.
