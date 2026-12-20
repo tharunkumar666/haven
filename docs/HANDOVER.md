@@ -104,15 +104,17 @@ separates a hired cab from a student's own car.
 
 ## Left to do, in order
 
-1. Test the untried features above with two accounts
-2. Correct `README.md`
-3. Remove or finish the trip screen's alert checkboxes, so the app does not
+1. Test the untried features above with two accounts. This is the only item
+   that could still change what the README claims
+2. Remove or finish the trip screen's alert checkboxes, so the app does not
    promise emails it does not send. The profile's own alerts checkbox now works
-4. Done: the assistant works and the board page has a question box for it
-5. Record the video. It has to show AWS being used
-6. Write the submission text, including the AI tools list from `README.md`
-7. Fill in the submission form. Its URL is still blank in `docs/RULES.md`, along
+3. Record the video. It has to show AWS being used
+4. Write the submission text, including the AI tools list from `README.md`
+5. Fill in the submission form. Its URL is still blank in `docs/RULES.md`, along
    with the unticked checks there
+
+Done on 20 Dec: the README now describes what exists, the assistant works and
+has a question box on the board, and the fog email reaches the people on a trip.
 
 ## Test account
 
