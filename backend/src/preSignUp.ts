@@ -15,6 +15,9 @@ const PUBLIC_DOMAINS = new Set([
 export function isCollegeEmail(email: string): boolean {
   const parts = email.trim().toLowerCase().split('@');
   if (parts.length !== 2) return false;
+  // An empty local part still split into two, so "@college.ac.in" passed the
+  // domain rule and was accepted as a student.
+  if (!parts[0]) return false;
   const domain = parts[1];
   if (!domain || !domain.includes('.')) return false;
   if (PUBLIC_DOMAINS.has(domain)) return false;

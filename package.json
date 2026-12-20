@@ -12,13 +12,16 @@
   "scripts": {
     "dev": "npm run dev --workspace web",
     "build": "npm run build --workspace web",
-    "typecheck": "tsc -b web --noEmit && tsc -b backend --noEmit"
+    "typecheck": "tsc -b web --noEmit && tsc -b backend --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test"
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2"
   }
 }

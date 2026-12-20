@@ -7,7 +7,11 @@ import {
   TransactWriteCommand,
   UpdateCommand,
 } from '@aws-sdk/lib-dynamodb';
-import { CreateScheduleCommand, SchedulerClient } from '@aws-sdk/client-scheduler';
+import {
+  CreateScheduleCommand,
+  DeleteScheduleCommand,
+  SchedulerClient,
+} from '@aws-sdk/client-scheduler';
 import { BedrockRuntimeClient, InvokeModelCommand } from '@aws-sdk/client-bedrock-runtime';
 import {
   assistantSchema,
@@ -61,6 +65,7 @@ import {
   toView,
   toWire,
 } from './lib/trips.js';
+import { enforce, JOIN_REQUESTS, MESSAGES } from './lib/limit.js';
 
 const scheduler = new SchedulerClient({});
 const bedrock = new BedrockRuntimeClient({});
@@ -298,6 +303,28 @@ async function scheduleFogCheck(tripId: string, date: string, departStart: strin
     .catch((e) => console.error('could not schedule the reading', e));
 }
 
+/**
+ * Takes the schedule back when a trip is called off.
+ *
+ * A completed schedule deletes itself, but a cancelled trip's never fires, so
+ * without this every cancellation leaves a dated schedule behind until its
+ * time passes. The fog check already skips a cancelled trip, so this is tidy
+ * rather than a correctness fix, and a season of cancellations is a season of
+ * litter against the Scheduler quota.
+ *
+ * A missing schedule is the normal case when the reading has already run, so
+ * that error is swallowed rather than reported.
+ */
+async function unscheduleFogCheck(tripId: string) {
+  await scheduler
+    .send(new DeleteScheduleCommand({ Name: `trip-${tripId}` }))
+    .catch((e: { name?: string }) => {
+      if (e?.name !== 'ResourceNotFoundException') {
+        console.error('could not remove the schedule', e);
+      }
+    });
+}
+
 async function createTrip({ event }: Ctx) {
   const me = callerOf(event);
   const input = createTripSchema.parse(body(event));
@@ -389,6 +416,7 @@ async function patchTrip({ event, params }: Ctx) {
       ExpressionAttributeValues: values,
     }),
   );
+  if (input.status === 'cancelled') await unscheduleFogCheck(tripId);
   return undefined;
 }
 
@@ -403,6 +431,8 @@ async function requestJoin({ event, params }: Ctx) {
   if (bundle.trip['ownerId'] === me.userId) throw badRequest('That is your own trip.');
   // You cannot ask to join what you are not allowed to see.
   await mustBeVisible(bundle, me.userId);
+  // Counted after that check, so a refusal here never tells you a trip exists.
+  await enforce(JOIN_REQUESTS, me.userId);
 
   const role = roleOf(bundle, me.userId);
   if (role === 'member') throw badRequest('You are already on this trip.');
@@ -546,6 +576,7 @@ async function sendMessage({ event, params }: Ctx) {
   const me = callerOf(event);
   const tripId = params['tripId'] ?? '';
   await assertOnTrip(tripId, me.userId);
+  await enforce(MESSAGES, me.userId);
   const profile = await requireProfile(me.userId);
   const input = sendMessageSchema.parse({ ...body<object>(event), tripId });
 

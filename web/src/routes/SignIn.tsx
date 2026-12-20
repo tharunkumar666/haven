@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSession } from '@/lib/session';
+import { localPath } from '@/lib/localPath';
 
 
 /**
@@ -23,7 +24,7 @@ export function SignIn() {
   const [error, setError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
 
-  const next = params.get('next') ?? '/trips';
+  const next = localPath(params.get('next'));
 
   async function submit(e: FormEvent) {
     e.preventDefault();

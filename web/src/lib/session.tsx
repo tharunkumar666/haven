@@ -44,6 +44,7 @@ const PUBLIC_DOMAINS = new Set([
 export function isCollegeEmail(email: string): boolean {
   const parts = email.trim().toLowerCase().split('@');
   if (parts.length !== 2) return false;
+  if (!parts[0]) return false;
   const domain = parts[1];
   if (!domain || !domain.includes('.')) return false;
   if (PUBLIC_DOMAINS.has(domain)) return false;
