@@ -1,14 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { isCollegeEmail, useSession } from '@/lib/session';
+import { useSession } from '@/lib/session';
 
 
 /**
  * Sign in, against the Cognito pool.
  *
- * The college address check runs here only so someone is told before a round
- * trip. The pool's preSignUp Lambda is what actually refuses a public mailbox,
- * because a check in a browser is a courtesy and not a gate.
+ * There is deliberately no college address check here. The gate is on who can
+ * open an account, and that is the pool's preSignUp Lambda, which runs at sign
+ * up. Checking again at sign in gates nothing: the account already exists and
+ * was already vetted. It only locks out someone whose address has since
+ * changed, which is exactly what a college does when it renames a domain or
+ * moves a student to an alumni address. Sign up still refuses a public mailbox.
  */
 export function SignIn() {
   const [params] = useSearchParams();
@@ -24,8 +27,8 @@ export function SignIn() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!isCollegeEmail(email)) {
-      setError('Use your college address, the one ending in .ac.in or .edu.');
+    if (!email.trim()) {
+      setError('Enter the email you signed up with.');
       return;
     }
     if (!password) {
@@ -66,13 +69,13 @@ export function SignIn() {
 
         <div className="card">
           <div className="card__head">
-            <h2>Your college email</h2>
+            <h2>Welcome back</h2>
             <span className="small">students only</span>
           </div>
           <div className="card__body">
             <form className="gate" onSubmit={submit} noValidate>
               <label className="field">
-                <span>College email</span>
+                <span>Email</span>
                 <input
                   id="email"
                   name="email"
