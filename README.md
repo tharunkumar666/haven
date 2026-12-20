@@ -108,11 +108,11 @@ selector. See `docs/DEPLOY.md` for the live resources and how to redeploy.
 web/        React + Vite frontend, organised by feature
 shared/     zod schemas, types and the city list, used by the frontend and the Lambdas
 backend/    SAM template and the three Lambda handlers
-docs/       handover, deploy, architecture, rules compliance, UI and UX, design comps
+docs/       architecture, deploy, rules compliance, UI and UX, design comps
 ```
 
-Start with `docs/HANDOVER.md`. It is the current state of the project, what has
-been tested against the live stack and what has not.
+`docs/ARCHITECTURE.md` is the place to start: the three Lambdas, the single
+table and its two indexes, and what each viewer is allowed to see.
 
 ## Local development
 
