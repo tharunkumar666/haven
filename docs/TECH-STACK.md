@@ -1,93 +1,110 @@
 # Tech stack
 
-TypeScript end to end, except the AI assistant which is Python for Strands Agents. Every hosted service is free on Cloudflare or covered by AWS free allowances plus the new-account credits.
+Rewritten 20 Dec 2026 from the actual `package.json` files and the deployed
+template. Where this disagrees with those, they are right.
+
+TypeScript end to end. There is no Python anywhere in the project, and no
+Strands Agents: an earlier draft of this document planned both, and neither
+was built. The assistant is a direct Bedrock call from the same TypeScript
+Lambda that serves everything else.
+
+Everything is either free on Cloudflare or inside an AWS free allowance,
+except Bedrock, which is metered.
 
 ## Frontend
 
-| Tool | Version | Why |
+Deliberately small. No UI kit, no CSS framework, no form library, no icon
+package: the design is a hand-written stylesheet built on tokens, and the
+forms are native controls validated by the same schemas the API uses.
+
+| Package | Version | Why |
 |---|---|---|
-| React | 18 | Team knows it |
-| Vite | 5 | Fast dev server; static output suits Cloudflare Pages |
-| TypeScript | 5 | Shared types with the backend |
-| Tailwind CSS | 3 | Quick, consistent styling under time pressure |
-| shadcn/ui (Radix) | latest | Accessible primitives: dialog, sheet, select, toast, tabs |
-| React Router | 6 | Client-side routes |
-| TanStack Query | 5 | Server cache, retries, loading and error states |
-| react-hook-form + zod | 7 / 3 | Forms validated by the **same schemas as the API** |
-| aws-amplify (Auth only) | 6 | Cognito sign-up, confirm, login, token refresh |
-| lucide-react | latest | Icons |
-| date-fns | 3 | IST formatting |
-| Turnstile widget | script tag | Bot check on sign-up |
+| react, react-dom | 18 | |
+| vite | 8 | Static output, which is what Cloudflare Pages wants |
+| typescript | 5 | Types shared with the Lambdas |
+| react-router-dom | 7 | Client routes |
+| @tanstack/react-query | 5 | Server cache, retries, loading and error states |
+| amazon-cognito-identity-js | 10 | Sign up, confirm, sign in, token refresh |
+| zod | 4 | The same schemas the API validates with |
+
+Dropped from the plan and never added: Tailwind, shadcn/ui, Radix, AWS
+Amplify, react-hook-form, lucide-react, date-fns. Dates are formatted by
+`Intl`, in `web/src/lib/format.ts`.
 
 ## Backend
 
-| Tool | Why |
+| Package | Why |
 |---|---|
-| **Node.js 22 on Lambda (arm64), runtime `nodejs22.x`** | Fast cold starts, arm64 is cheaper, and 22 matches local so dev and cloud agree |
-| TypeScript bundled by esbuild via SAM | One small bundle per function |
-| AWS SDK v3 (`lib-dynamodb`, `client-scheduler`, `client-sns`, `client-s3`, `client-apigatewaymanagementapi`) | Modular clients keep bundles small |
+| Node 22 on Lambda, arm64 | Fast cold starts, cheaper, and matches local |
+| esbuild via a Makefile | One small bundle per function |
+| @aws-sdk/lib-dynamodb, client-dynamodb | All data |
+| @aws-sdk/client-scheduler | Creates and removes a trip's fog check |
+| @aws-sdk/client-sesv2 | The reading, by email |
+| @aws-sdk/client-bedrock-runtime | The assistant |
 | zod | Request validation, schemas shared from `shared/` |
-| aws-jwt-verify | Verifies Cognito tokens on WebSocket connect |
-| ulid | Sortable IDs for trips and messages |
-| Python 3.12 + Strands Agents + boto3 | The assistant Lambda |
+
+No `ulid`: ids are random hex. No `aws-jwt-verify`: API Gateway's own Cognito
+authorizer verifies the token before a Lambda is reached, so nothing in our
+code parses a JWT.
+
+## Three Lambdas, not five
+
+| Function | Trigger |
+|---|---|
+| `ApiFn` | Every HTTP route, through one small router |
+| `PreSignUpFn` | Cognito's PreSignUp trigger |
+| `FogCheckFn` | An EventBridge schedule, one per trip |
 
 ## AWS services
 
-| Service | Used for | Free allowance |
+| Service | Used for | Allowance |
 |---|---|---|
-| Lambda | All backend logic (5 functions) | 1M requests + 400k GB-s/month, always free |
-| API Gateway (HTTP + WebSocket) | REST and realtime | Low per-million; covered by credits |
-| DynamoDB on-demand | All data | 25 GB storage always free |
-| Cognito | Sign-up and login | Free well past hackathon scale |
-| EventBridge Scheduler | Fog-check timing | 14M invocations/month free |
-| SNS | Email alerts | 1,000 email notifications/month free |
-| S3 | Profile photos | 5 GB free tier |
-| **Bedrock (Nova Lite)** | AI assistant | **Metered, the only real cost.** Needs `apac.amazon.nova-lite-v1:0` and a **Paid** account plan |
-| CloudWatch | Logs and alarms | 5 GB logs, 10 alarms free |
-| SSM Parameter Store | Turnstile secret | Standard parameters free |
-| AWS Budgets | Cost alarms | 2 budgets free |
+| Lambda | All backend logic | 1M requests and 400k GB-s a month, always free |
+| API Gateway HTTP API | The REST surface, with a Cognito JWT authorizer | 1M calls a month for 12 months |
+| DynamoDB, on demand | All data, one table, two indexes | 25 GB always free |
+| Cognito | Accounts | Free well past hackathon scale |
+| EventBridge Scheduler | One schedule per trip | 14M invocations a month free |
+| SES | The fog email | Billed per message, cents at demo volume. **Still in sandbox**, so only verified addresses receive |
+| Bedrock, Nova Lite | The assistant | Metered, the only real cost, which is why it is capped at ten questions a day per account |
+| S3 | SAM deploy artifacts only | 5 GB free. **No user uploads**: there are no profile photos |
+| CloudWatch | Logs | 5 GB free |
+| AWS Budgets | A cost alarm | 2 budgets free |
+
+Not used, despite appearing in the original plan: **SNS** (SES sends directly),
+**API Gateway WebSocket** (there is no realtime channel), **SSM Parameter
+Store** (nothing needs a secret at runtime, because Turnstile was never wired
+up).
+
+Region is **ap-southeast-2 (Sydney)** and is not a choice: the account is on
+the AWS Free Plan, whose console has no region selector.
 
 ## Cloudflare
 
-| Service | Used for | Status |
-|---|---|---|
-| Pages | Hosting the built frontend, preview per branch | Not yet created, needs the repo |
-| Turnstile | Bot check on sign-up | **Done**, widget `saath-home`, Managed mode, hostname `localhost` |
-| DNS + SSL | `*.pages.dev`, or a custom domain | Free |
-
-> When the Pages project is created, **add its `*.pages.dev` hostname to the Turnstile widget**. Turnstile rejects challenges from hostnames not on its list, so skipping this breaks signup on the deployed site.
-
-## Third-party APIs
-
-| API | Used for | Notes |
-|---|---|---|
-| [Open-Meteo](https://open-meteo.com/en/docs) | Hourly visibility and temperature | Free, no key, non-commercial |
-
-## Developer tools
-
-| Tool | Status |
+| Service | Used for |
 |---|---|
-| AWS CLI v2 | Installed (2.44.1) |
-| AWS SAM CLI | Installed (1.175.0), also on the hackathon's open-source tool list |
-| Node | Installed (v22.12.0) |
-| Python | Installed (3.13.1) |
-| npm workspaces | One repo: `shared`, `web`, `backend` |
-| Vitest | Unit tests for matching, fog rules, validators |
-| GitHub Actions | Lint, typecheck, test on push |
+| Pages | Builds `web/` on every push to `main` and serves it, with DNS and TLS |
 
-## Repo layout
+Turnstile has a widget registered but is **not connected to the app**.
+
+## Tooling
+
+| Tool | Used for |
+|---|---|
+| AWS SAM | Builds and deploys the backend, run from AWS CloudShell |
+| Vitest | 24 unit tests on the fog grading, the address rule and the redirect guard |
+| Playwright | 17 browser checks on the deployed site, desktop and phone |
+| @axe-core/playwright | WCAG 2.1 AA scan of the public pages |
+
+`npm test` runs the unit tests, `npm run e2e` the browser ones. `npm audit`
+reports zero vulnerabilities, in production dependencies and across the whole
+tree including build tools.
+
+## Repository layout
 
 ```
-saath-home/
-  web/        React app, routes, features, shadcn components, api/ws clients
-  backend/
-    template.yaml   SAM: every AWS resource
-    src/api/  src/ws/  src/fogCheck/  src/preSignUp/  src/lib/
-    assistant/       Python Strands agent
-  shared/     zod schemas, types, city list, imported by both sides
-  docs/       RULES.md, ARCHITECTURE.md, TECH-STACK.md, FRONTEND.md, UI-UX.md
+web/        React and Vite frontend
+shared/     zod schemas, types and the 66-city list, used by both sides
+backend/    SAM template and the three Lambda handlers
+e2e/        Playwright specs
+docs/       These documents
 ```
-
-## Account status
-
-The AWS account is on the **Free plan**, which blocks IAM and almost certainly Bedrock. Until it is upgraded to Paid: no access key, no `sam deploy`, no Bedrock. Local development is unaffected.

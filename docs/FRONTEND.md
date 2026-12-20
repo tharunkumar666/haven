@@ -1,110 +1,123 @@
 # Frontend
 
-Mobile-first React SPA. Students plan trips on their phones; desktop is the secondary case.
+Rewritten 20 Dec 2026 against `web/src`. The previous version of this file
+described a plan: feature folders with their own API clients, shadcn
+primitives, an Amplify wrapper, a WebSocket client, an avatar upload and an
+`/assistant` route. None of it was built. What follows is the code that
+exists.
+
+For the design itself, the theme and what each viewer is allowed to see, read
+`UI-UX.md`. This file is about how the code is arranged.
 
 ## Principles
 
-1. **Pages never call `fetch` directly.** They compose components and call feature hooks. Every network call lives in a feature's `api.ts`.
-2. **One source of truth for validation.** Forms use the zod schemas from `@saath-home/shared`, the same objects the Lambdas validate against.
-3. **No polling.** Live data arrives over the WebSocket and updates the TanStack Query cache.
-4. **Nothing secret in the bundle.** Every `VITE_*` value is public by definition.
+1. **One seam to the backend.** Every network call is a function in
+   `lib/api.ts`. No component calls `fetch`. Swapping the live API for the
+   local store is one environment variable, because that is the only place
+   that knows the difference.
+2. **One source of truth for validation.** Forms use the zod schemas from
+   `@saath-home/shared`, the same objects the Lambdas parse with, so the two
+   sides cannot disagree about what a valid trip is.
+3. **The server decides, the UI reflects.** A hidden control is not a
+   permission. Every rule the screens follow is enforced again in the API.
+4. **Nothing secret in the bundle.** Every `VITE_` value ships to the browser.
 
 ## Structure
 
 ```
 web/src/
-  app/
-    router.tsx          routes + guards
-    providers.tsx       QueryClient, AuthProvider, Toaster
-    layout/             AppShell, BottomNav, Sidebar
+  main.tsx              mounts the app
+  app/App.tsx           routes, the header, the footer, the guards
+  routes/               one file per screen, named for the screen
   features/
-    auth/               signup, login, verify code, AuthProvider
-    onboarding/         name, college, home city
-    trips/              post a trip, my trips, trip detail
-    search/             find travel buddies
-    chat/               ChatPanel, message list, composer
-    alerts/             WeatherBadge, AlertCard
-    assistant/          question box, answer card
-    profile/            edit profile, avatar upload
-  components/ui/        shadcn primitives
+    search/RouteForm    the route and date form
+    search/AskBox       the Bedrock question box, on the board
+    chat/TripChat       the trip conversation and its composer
+    chat/useTripChat    its data hook
+  components/           Field, CitySelect, Avatar, States, Skeleton,
+                        Brand, SurveyMap, VisibilityScale
   lib/
-    api.ts              typed fetch client
-    ws.ts               WebSocket client with reconnect
-    queryClient.ts
-    auth.ts             Amplify Auth wrapper
-    format.ts           IST dates and times
+    api.ts              every call to the backend, and the local store switch
+    session.tsx         Cognito, the profile, RequireAuth
+    reading.ts          turns an alert into the words on screen
+    format.ts           dates, times, city names, first names
+    localPath.ts        narrows ?next= to a path inside Haven
+    mockStore.ts        the local store used when there is no API
+  styles/               tokens.css, base.css, app.css
 ```
 
-Each feature folder holds `api.ts`, `hooks.ts`, `components/` and, where needed, local types. Nothing imports across features; shared pieces move to `components/` or `lib/`.
+There are only two feature folders, because only two screens have enough
+behaviour to need one. A screen with no feature folder is a single file in
+`routes/`, which is easier to read than a folder holding one component.
 
 ## Routes
 
-| Route | Screen | Access |
-|---|---|---|
-| `/` | Landing | Public |
-| `/signup` `/login` `/verify` | Auth | Public |
-| `/onboarding` | Profile setup | Logged in, no profile |
-| `/home` | My trips | Logged in |
-| `/trips/new` | Post a trip | Logged in |
-| `/search` | Find travel buddies | Logged in |
-| `/trips/:id` | Trip detail + chat | Members; others see a summary |
-| `/assistant` | Plan my trip home | Logged in |
-| `/profile` | Edit profile | Logged in |
+The real list, from `app/App.tsx`. `UI-UX.md` carries the same table with
+what each screen is for.
 
-Two guards: `RequireAuth` sends logged-out users to `/login`; `RequireProfile` sends users without a profile to `/onboarding`.
+| Route | Guard |
+|---|---|
+| `/`, `/how`, `/signin`, `/signup` | open |
+| `/shared/:token` | open, and needs no account |
+| `/search`, `/trips`, `/trips/new`, `/trips/:id`, `/chats`, `/profile` | `RequireAuth` |
+
+`RequireAuth` sends a signed out visitor to `/signin?next=<where they were>`
+and brings them back afterwards. That `next` goes through `localPath`, so a
+crafted link cannot bounce someone to another site after they have typed
+their password on the real one.
+
+There is no separate onboarding route. A signed in account with no profile
+row sets `needsProfile`, and the profile screen handles both cases.
 
 ## Data layer
 
-**API client** (`lib/api.ts`)
-- Attaches the Cognito ID token.
-- Converts `{ error: { code, message } }` into a typed `ApiError`.
-- On 401, refreshes the token once and retries; a second 401 logs out.
+**`lib/api.ts`** is the whole client.
 
-**WebSocket client** (`lib/ws.ts`)
-- One connection per session, opened after login.
-- Reconnect backoff 1s, 2s, 4s, then every 8s. Re-sends `joinTrip` on reconnect.
-- Keep-alive ping every 5 minutes, because API Gateway drops idle connections at 10.
-- Incoming events write straight into the query cache:
-  - `message` → append to `['messages', tripId]`
-  - `alert` → prepend to `['trip', tripId].alerts` and update the badge
-  - `member` → invalidate `['trip', tripId]`
+- `VITE_API_URL` already contains the `/v1` stage, so paths here have none.
+- The Cognito **ID** token is fetched per request through `setTokenSource`,
+  rather than handed over once, so a refresh inside Cognito is picked up
+  without anything re-rendering.
+- `{ error: { code, message } }` becomes a typed `ApiError`. A 401 clears the
+  session, a 204 returns nothing, and a dropped connection is reported as a
+  dropped connection rather than as an empty list.
+- With no `VITE_API_URL` the same functions read `mockStore.ts`, so the app
+  runs with no AWS at all. Sign in is the exception: it needs a real pool.
 
-**Query keys**
+**TanStack Query** holds server state. Nothing polls. The chat updates when
+the page is reloaded, because there is no WebSocket; this is a known gap, not
+a design.
 
-```
-['me']
-['trips','mine']
-['trips','search', params]
-['trip', id]
-['messages', tripId]
-```
+## States
 
-## Conventions
+Every list has four, and `components/States.tsx` and `Skeleton.tsx` exist so
+no screen invents its own:
 
-- **Optimistic updates** for chat (message appears at once with a "sending" mark) and join requests (button flips to "Requested" immediately), rolled back on error.
-- **Loading** is skeleton cards, never a full-screen spinner or a blank page.
-- **Errors**: toast for actions, inline banner with Retry for failed page loads.
-- **Times** always rendered in IST with the weekday: `Tue 22 Dec, 05:00`.
-- **Lazy-load routes**; first-load JS target under 150 KB gzipped.
+| State | What is shown |
+|---|---|
+| Loading | A skeleton in the shape of the rows, so the page does not jump |
+| Failed | "That did not load" and a retry, never an empty list |
+| Empty | What to do next, and a link to do it |
+| Has rows | The rows |
 
-## Environment
+Telling the third apart from the second matters: an earlier version showed
+"You have not posted a trip" with a button inviting a duplicate, when the
+real problem was a dropped connection.
 
-```
-VITE_API_URL
-VITE_WS_URL
-VITE_COGNITO_USER_POOL_ID
-VITE_COGNITO_CLIENT_ID
-VITE_TURNSTILE_SITE_KEY
-```
+## Forms
 
-All of these are public; they ship in the bundle. The Turnstile **secret** key is backend-only and lives in SSM. See `.env.example`.
+One shape, in `components/Field.tsx`: the label inside the control's top
+edge, then the hint or error, wired with `aria-describedby`. Cities are a
+native `<select>` over the fixed 66-city list, because route keys have to
+match exactly and a native select is already accessible on every phone.
 
-## Build and deploy
+## Tests
 
-```sh
-npm install
-npm run dev --workspace web     # http://localhost:5173
-npm run build --workspace web   # -> web/dist
-```
+| | |
+|---|---|
+| `lib/localPath.test.ts` | The redirect guard, including the backslash and tab bypasses |
+| `e2e/visitor.spec.ts` | What a signed out visitor gets, and what they must not |
+| `e2e/layout.spec.ts` | The frame around a page at 375, 768 and 1280 |
+| `e2e/a11y.spec.ts` | axe at WCAG 2.1 AA on the public pages |
 
-Cloudflare Pages: build command `npm run build`, output directory `web/dist`, preview per branch.
+The signed in screens are not covered by any of these, because they need an
+account. That is the largest gap in the frontend's testing.

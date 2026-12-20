@@ -1,6 +1,6 @@
 # Deploying Haven
 
-## What is live, as of 19 Dec 2026
+## What is live, as of 20 Dec 2026
 
 | | |
 |---|---|
@@ -15,17 +15,23 @@ The three `VITE_*` values live in the Pages project's environment variables,
 not in this repo. They are not secrets, they ship inside the browser bundle,
 but there is no reason for them to sit in git.
 
-**Verified end to end on 19 Dec 2026**, against the live
-API (sign-in and the board on the deployed site, the writes from a local one):
-Cognito sign-in, a real ID token, `PUT /me` writing a profile to DynamoDB,
-`POST /trips` writing a trip and creating its EventBridge schedule, and the
-board reading it back through GSI1 with the fog reading on it.
+**Verified end to end against the live API on 20 Dec 2026.** Signing in,
+saving a profile, posting a trip and the board reading it back through GSI1.
+Asking to join, the poster accepting and declining, the trip chat, the parent
+link, report and block, and cancelling a trip, each checked by calling the
+deployed Lambda with a real account's claims.
 
-The fog check was run against the new trip and came back from real Open-Meteo
-data: `{"level":"info","visibilityM":1688,"tempC":9.6}`. Its schedule was
-`at(2026-12-20T20:50:00)` UTC for a 05:20 IST departure, which is three hours
-ahead to the minute, with `ActionAfterCompletion: DELETE` so it cleans itself up.
+The fog check was run against a Delhi to Lucknow trip for 22 December, where
+Open-Meteo really did forecast 100 m visibility at 08:00. It returned
+`{"level":"severe","visibilityM":100,"tempC":11.5}` and sent the mail. A member
+with alerts switched off got nothing, and an address SES has not verified was
+rejected on its own without stopping the rest.
 
+The assistant was called against the real board and answered from it, and
+Nova Lite was confirmed to respond in Sydney on `apac.amazon.nova-lite-v1:0`.
+
+Not yet done against the live API: signing up from scratch with a code sent to
+a real mailbox.
 
 Everything runs in **ap-southeast-2 (Sydney)**. That is not a choice: the AWS
 Free Plan console has no region selector, and `settings.aws.com/projects` lists
@@ -137,13 +143,13 @@ aws lambda invoke --function-name $(aws cloudformation describe-stack-resource -
 Lambda, DynamoDB on demand, API Gateway and Cognito at demo volume are inside
 the always-free limits or a few cents.
 
-**Bedrock and SES have no free allowance at all.** Both bill from the first
-call, and both come out of the $119 of Free Plan credits. A demo's worth of Nova
-Lite calls and alert emails is cents, so this is a fact to know rather than a
-problem to solve.
+**Bedrock and SES are the two that meter.** Both bill per call and come out of
+the Free Plan credits. A demo's worth of Nova Lite questions and alert emails is
+cents, which is a fact to know rather than a problem to solve. The assistant is
+capped at ten questions a day per account for exactly this reason.
 
-The guard is the budget alarm, which **is still inert** until the SNS
-subscription email is accepted. Step 0 fixes that too.
+The guard is the budget alarm, which **stays inert** until the subscription
+email it sends is accepted. Step 0 covers that.
 
 ## Tearing it down
 

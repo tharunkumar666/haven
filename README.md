@@ -83,24 +83,95 @@ Written down rather than implied. Nothing in the UI claims these work.
 
 ---
 
+## How it works
+
+From a student opening the site to the fog reading landing in their inbox.
+
+```mermaid
+flowchart TD
+    Start([A student needs to get home]) --> Gate{Has an account?}
+
+    Gate -- No --> Signup[Sign up]
+    Signup --> Check{"PreSignUp Lambda:<br/>is it a college address?"}
+    Check -- "A public mailbox" --> Refused[Refused. Students only]
+    Check -- "ac.in, edu, edu.in" --> Confirm[Confirm the emailed code]
+    Confirm --> Route
+    Gate -- Yes --> Route["Say where you are going:<br/>the route and the day"]
+
+    Route --> Query[("DynamoDB route index.<br/>No key returns everyone")]
+    Query --> Board["The board: first name,<br/>college, hour, reading"]
+
+    Board --> Join[Ask to join, with a note]
+    Board --> Post[Or post your own trip]
+    Board --> Assistant["Ask a question about<br/>this board, in plain words"]
+
+    Join --> Decide{The poster decides}
+    Decide -- Declines --> Final([Final. No asking twice])
+    Decide -- Accepts --> Member["Meeting point, members,<br/>and the trip chat open"]
+
+    Assistant --> Nova["Bedrock Nova Lite, given only<br/>the board you can already see"]
+
+    Post --> Schedule[/"EventBridge schedule,<br/>3 hours before departure"/]
+    Schedule --> Fog["FogCheck Lambda reads Open-Meteo<br/>at both ends of the route"]
+    Fog --> Grade{Worst visibility and temperature}
+    Grade -- "Under 200 m" --> Poor[Poor]
+    Grade -- "Under 1 km, or 5°C and below" --> Heads[Heads up]
+    Grade -- Otherwise --> Clear[Clear]
+
+    Poor --> Email["SES emails everyone on the trip<br/>who asked for alerts"]
+    Heads --> Email
+    Clear --> Shown[Shown on the trip, no email]
+    Email --> Shown
+    Shown --> Member
+```
+
+Nothing on the left of that diagram can see anything on the right of it. The
+gate is not a screen that hides a list; the index the board is read from is
+keyed on route and day, so there is no query that returns every student.
+
 ## Architecture
 
-```
-Browser ──▶ Cloudflare Pages (React + Vite, built on push to main)
-        │
-        │  HTTPS, Authorization: Cognito ID token
-        ▼
-AWS ap-southeast-2 (Sydney), all serverless
-  API Gateway HTTP API ─┬─▶ Lambda api ─┬─▶ DynamoDB (single table, GSI1 route, GSI2 user)
-   (Cognito JWT authorizer)             └─▶ Bedrock, Nova Lite (the trip assistant)
-  Cognito user pool ────▶ Lambda preSignUp (college addresses only)
-  EventBridge Scheduler ▶ Lambda fogCheck ──▶ Open-Meteo ──▶ SES (the reading, by email)
-  S3 (SAM deploy artifacts) · CloudWatch
+```mermaid
+flowchart LR
+    subgraph CF["Cloudflare"]
+        Pages["Pages<br/>React and Vite<br/>builds on push to main"]
+    end
+
+    subgraph AWS["AWS ap-southeast-2, Sydney"]
+        direction TB
+        APIGW["API Gateway HTTP API<br/>Cognito JWT authorizer"]
+        Api["Lambda: ApiFn"]
+        Pre["Lambda: PreSignUpFn"]
+        FogFn["Lambda: FogCheckFn"]
+        Cognito[("Cognito<br/>user pool")]
+        DDB[("DynamoDB<br/>one table<br/>GSI1 route, GSI2 user")]
+        Sched["EventBridge Scheduler<br/>one per trip"]
+        Bedrock["Bedrock<br/>Nova Lite"]
+        SES["SES"]
+    end
+
+    Meteo["Open-Meteo"]
+    Inbox["The students on the trip"]
+
+    Browser([Browser]) --> Pages
+    Browser -- "ID token" --> APIGW
+    APIGW --> Api
+    Api --> DDB
+    Api --> Bedrock
+    Api -- "creates and deletes" --> Sched
+    Browser -- "sign up and sign in" --> Cognito
+    Cognito --> Pre
+    Sched --> FogFn
+    FogFn --> Meteo
+    FogFn --> DDB
+    FogFn --> SES
+    SES --> Inbox
 ```
 
-Three Lambdas, Node 22 on arm64, deployed with AWS SAM. The region is not a
-choice: the account is on the AWS Free Plan, whose console has no region
-selector. See `docs/DEPLOY.md` for the live resources and how to redeploy.
+Three Lambdas, Node 22 on arm64, deployed with AWS SAM from CloudShell. The
+region is not a choice: the account is on the AWS Free Plan, whose console
+has no region selector. See `docs/ARCHITECTURE.md` for the data model and
+`docs/DEPLOY.md` for the live resources and how to redeploy.
 
 ## Repo layout
 
