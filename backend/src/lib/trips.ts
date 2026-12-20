@@ -79,10 +79,24 @@ export function toWire(item: Record<string, unknown>, onTrip: boolean): Trip {
     status: item['status'] as Trip['status'],
     createdAt: String(item['createdAt']),
   };
-  if (item['latestAlert']) trip.latestAlert = item['latestAlert'] as TripAlert;
+  if (item['latestAlert']) trip.latestAlert = publicAlert(item['latestAlert']);
   if (onTrip && item['notes']) trip.notes = String(item['notes']);
   if (onTrip && item['meetingPoint']) trip.meetingPoint = String(item['meetingPoint']);
   return trip;
+}
+
+/**
+ * The reading, without the row it was stored in.
+ *
+ * The alert is written as its own item and then copied onto the trip, so it
+ * arrives carrying `PK` and `SK`. Those name the trip, and the reading is the
+ * one part of a trip that an unauthenticated parent link shows, so sending
+ * them hands a trip id to someone who was given a link and nothing else. The
+ * reading itself is what was promised; the keys are storage.
+ */
+export function publicAlert(raw: unknown): TripAlert {
+  const { PK: _pk, SK: _sk, ...rest } = (raw ?? {}) as Record<string, unknown>;
+  return rest as unknown as TripAlert;
 }
 
 export const firstName = (name: string): string => name.trim().split(/\s+/)[0] ?? name;

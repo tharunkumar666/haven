@@ -55,6 +55,7 @@ import {
   hiddenFrom,
   loadTrip,
   profileOf,
+  publicAlert,
   roleOf,
   toView,
   toWire,
@@ -667,7 +668,9 @@ async function getShared({ params }: Ctx) {
     travellers: bundle.members.map((m) => ({ name: firstName(m.name), college: m.college })),
     sharedBy: firstName(owner.name),
   };
-  if (trip['latestAlert']) out.latestAlert = trip['latestAlert'] as SharedTrip['latestAlert'];
+  if (trip['latestAlert']) {
+    out.latestAlert = publicAlert(trip['latestAlert']) as SharedTrip['latestAlert'];
+  }
   return out;
 }
 
