@@ -360,3 +360,21 @@ ul.rows, ol.rows { list-style: none; margin: 0; padding: 0; }
   }
   .hero__in { padding-block: var(--space-2xl) var(--space-xl); }
 }
+
+/* ---- the ask box ---- */
+/* The question and its button sit on one line while there is room for both,
+   and stack once the input would be too narrow to read a question back in. */
+.ask { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: stretch; }
+.ask .field { flex: 1 1 22rem; }
+.ask .btn { flex: 0 0 auto; align-self: stretch; }
+
+/* The answer is the model's, so it is set apart from the page's own voice by
+   a rule in the accent rather than by a box, which would make a card inside a
+   card. */
+.ask__out {
+  max-width: 62ch;
+  margin-top: var(--space-md);
+  padding-left: var(--space-md);
+  border-left: 2px solid var(--color-accent);
+  color: var(--color-ink-2);
+}

@@ -552,6 +552,35 @@ export interface PublicUserLite {
 
 // --- profile ---
 
+export interface AssistantReply {
+  answer: string;
+  suggestions: string[];
+  remainingToday: number;
+}
+
+/**
+ * A question about one day's board, answered from that board and nothing else.
+ *
+ * The route goes in the query string because the server builds the model's
+ * context from it, exactly the board the asker can already read. Without the
+ * API behind it there is no model, so the local store says so rather than
+ * inventing an answer.
+ */
+export async function askAssistant(
+  route: { from: string; to: string; date: string },
+  question: string,
+): Promise<AssistantReply> {
+  if (BASE) {
+    const qs = new URLSearchParams(route).toString();
+    return request<AssistantReply>(`/assistant?${qs}`, {
+      method: 'POST',
+      body: JSON.stringify({ question }),
+    });
+  }
+  await wait(200);
+  throw new ApiError('unavailable', 'The assistant needs the live API behind it.');
+}
+
 export async function getProfile(userId: string): Promise<Profile> {
   // Cognito says who is asking, so the server only ever returns your own.
   if (BASE) return request<Profile>('/me');

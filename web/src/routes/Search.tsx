@@ -4,6 +4,7 @@ import { isCitySlug } from '@saath-home/shared';
 import { nearbyDates, searchTrips, type TripView } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { RouteForm } from '@/features/search/RouteForm';
+import { AskBox } from '@/features/search/AskBox';
 import { SurveyMap } from '@/components/SurveyMap';
 import { cityName, firstName, formatDate, modeWord, seatsLabel } from '@/lib/format';
 import { stateOf } from '@/lib/reading';
@@ -169,6 +170,14 @@ export function Search() {
           </article>
         </div>
       </section>
+
+      {data && data.length > 0 ? (
+        <section className="gap-s">
+          <div className="container">
+            <AskBox from={from} to={to} date={date} />
+          </div>
+        </section>
+      ) : null}
 
       <section className="gap-l">
         <div className="container">
