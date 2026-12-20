@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { myRequests, myTrips, type TripView } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { Empty, LoadFail } from '@/components/States';
+import { Loading, RowsSkeleton } from '@/components/Skeleton';
 import { cityName, formatDate, modeWord, seatsLabel } from '@/lib/format';
 import { stateOf } from '@/lib/reading';
 
@@ -157,9 +158,9 @@ function Group({
       {failed ? (
         <LoadFail onRetry={onRetry} />
       ) : loading ? (
-        <div className="locked">
-          <p>Opening your trips.</p>
-        </div>
+        <Loading what="Opening your trips.">
+          <RowsSkeleton rows={2} cols={3} />
+        </Loading>
       ) : views.length === 0 ? (
         empty
       ) : (

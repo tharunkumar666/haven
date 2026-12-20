@@ -408,3 +408,61 @@ ul.rows, ol.rows { list-style: none; margin: 0; padding: 0; }
   border-left: 2px solid var(--color-accent);
   color: var(--color-ink-2);
 }
+
+/* ---- skeletons ---- */
+/*
+ * The shape of the rows that are coming. Ink at a low alpha rather than a
+ * grey, so it sits in the manila palette instead of looking like a hole.
+ */
+.skel {
+  display: block;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--color-ink) 9%, var(--color-paper-2));
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklab, var(--color-sheet) 70%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 180% 100%;
+  background-repeat: no-repeat;
+  animation: skel-sweep 1.4s var(--ease-in-out) infinite;
+}
+.skel + .skel { margin-top: var(--space-xs); }
+
+@keyframes skel-sweep {
+  from { background-position: -80% 0; }
+  to { background-position: 180% 0; }
+}
+
+/* The sweep is decoration. Without it the bars are still the right shape,
+   which is the part that does the work. */
+@media (prefers-reduced-motion: reduce) {
+  .skel { animation: none; background-image: none; }
+}
+
+.skel__wrap { padding: var(--space-lg); }
+.skel__rows { display: grid; gap: var(--space-md); }
+.skel__row {
+  display: grid;
+  gap: var(--space-lg);
+  align-items: start;
+  padding-block: var(--space-sm);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+.skel__row:first-child { border-top: 0; }
+.skel__trip { display: grid; gap: var(--space-md); padding: var(--space-lg); }
+.skel__card {
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+  padding: var(--space-lg);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper-2);
+}
+
+@media (max-width: 40rem) {
+  .skel__row { grid-template-columns: 1fr 1fr !important; gap: var(--space-sm); }
+  .skel__row > .skel__cell:last-child { display: none; }
+}

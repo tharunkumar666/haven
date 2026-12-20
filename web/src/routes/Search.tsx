@@ -5,6 +5,7 @@ import { nearbyDates, searchTrips, type TripView } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { RouteForm } from '@/features/search/RouteForm';
 import { AskBox } from '@/features/search/AskBox';
+import { Loading, RowsSkeleton } from '@/components/Skeleton';
 import { SurveyMap } from '@/components/SurveyMap';
 import { cityName, firstName, formatDate, modeWord, seatsLabel } from '@/lib/format';
 import { stateOf } from '@/lib/reading';
@@ -95,9 +96,9 @@ export function Search() {
                 </button>
               </div>
             ) : isPending ? (
-              <div className="locked">
-                <p>Opening the board for this route.</p>
-              </div>
+              <Loading what="Opening the board for this route.">
+                <RowsSkeleton rows={3} cols={4} />
+              </Loading>
             ) : data.length === 0 ? (
               <div className="locked">
                 <p>

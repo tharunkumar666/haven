@@ -65,6 +65,17 @@ export function How() {
               </p>
             </li>
           </ol>
+          {/*
+            The assistant lives on the board, because it answers from the
+            board and there is nothing to answer from anywhere else. It was
+            invisible until someone had already searched, so it is named here
+            instead of left to be stumbled on.
+          */}
+          <p className="note mt">
+            Once a board is open you can also ask it a question in plain words, under the
+            list: <em>is anyone leaving before 8am?</em> It reads that day&rsquo;s board and
+            nothing else, so it never knows a surname, an address, or another route.
+          </p>
         </div>
       </section>
 

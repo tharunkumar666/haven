@@ -4,6 +4,7 @@ import { listChats } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { Avatar } from '@/components/Avatar';
 import { Empty, LoadFail } from '@/components/States';
+import { Loading, RowsSkeleton } from '@/components/Skeleton';
 import { cityName, firstName, formatDate, timeAgo } from '@/lib/format';
 
 /** Every conversation you are in, one row per trip. */
@@ -44,7 +45,9 @@ export function Chats() {
               {isError ? (
                 <LoadFail onRetry={() => refetch()} />
               ) : isPending ? (
-                <p className="note">Opening your conversations.</p>
+                <Loading what="Opening your conversations.">
+                  <RowsSkeleton rows={3} cols={2} />
+                </Loading>
               ) : !data || data.length === 0 ? (
                 <Empty
                   title="No conversations yet"

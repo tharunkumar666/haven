@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { REPORT_REASONS, type ReportReason } from '@saath-home/shared';
+import { Loading, TripSkeleton } from '@/components/Skeleton';
 import {
   blockUser,
   cancelTrip,
@@ -124,7 +125,9 @@ export function TripDetail() {
     return (
       <section className="gap-s">
         <div className="container">
-          <p className="lead">Opening this trip.</p>
+          <Loading what="Opening this trip.">
+            <TripSkeleton />
+          </Loading>
         </div>
       </section>
     );
