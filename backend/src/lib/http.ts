@@ -1,4 +1,5 @@
 import type { APIGatewayProxyEventV2WithJWTAuthorizer } from 'aws-lambda';
+import { isCollegeEmail } from '../preSignUp.js';
 
 /** The shape every error leaves as, matching ApiError in shared/src/types.ts. */
 export class HttpError extends Error {
@@ -68,11 +69,41 @@ export interface Caller {
   email: string;
 }
 
+/**
+ * Who may hold an account at all, checked on every authenticated request.
+ *
+ * Haven is students only, and the college address is what makes that true.
+ * The rule is enforced at sign up by the preSignUp Lambda, and again here,
+ * because a check that only runs in a browser is a courtesy: this one is on
+ * the server, past the browser's reach.
+ *
+ * The one exemption is an administrator, and nothing in this repository says
+ * who that is. It is membership of a group held on the account in Cognito,
+ * which arrives as a claim on the token the pool signed. Changing who is
+ * exempt is a change to the account, not a deploy, and no address is written
+ * down here or sent to anyone's browser.
+ */
+const ADMIN_GROUP = 'admin';
+
+function inAdminGroup(claims: Record<string, unknown>): boolean {
+  const raw = claims['cognito:groups'];
+  // The authorizer hands arrays over as either a real array or the string
+  // "[admin other]", so both shapes are read the same way.
+  const names = Array.isArray(raw)
+    ? raw.map(String)
+    : String(raw ?? '').replace(/^\[|\]$/g, '').split(/[\s,]+/);
+  return names.includes(ADMIN_GROUP);
+}
+
 export function callerOf(event: APIGatewayProxyEventV2WithJWTAuthorizer): Caller {
-  const claims = event.requestContext.authorizer?.jwt?.claims ?? {};
+  const claims = (event.requestContext.authorizer?.jwt?.claims ?? {}) as Record<string, unknown>;
   const userId = String(claims['sub'] ?? '');
   if (!userId) throw forbidden('Sign in first.');
-  return { userId, email: String(claims['email'] ?? '') };
+  const email = String(claims['email'] ?? '');
+  if (!isCollegeEmail(email) && !inAdminGroup(claims)) {
+    throw forbidden('Haven is for students. Sign in with your college address.');
+  }
+  return { userId, email };
 }
 
 export function body<T>(event: { body?: string | undefined; isBase64Encoded?: boolean }): T {

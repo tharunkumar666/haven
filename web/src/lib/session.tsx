@@ -50,6 +50,27 @@ export function isCollegeEmail(email: string): boolean {
   return /\.(ac\.in|edu|edu\.in|ernet\.in)$/.test(domain);
 }
 
+/**
+ * Whether the account that just signed in is an administrator.
+ *
+ * Nothing here says which accounts those are. Membership of the `admin` group
+ * is held on the account in Cognito and arrives as a claim on the token the
+ * pool has just issued, so the answer comes from the server every time. No
+ * address is listed in this app, and none is published to anyone's browser.
+ */
+const ADMIN_GROUP = 'admin';
+
+async function isAdmin(): Promise<boolean> {
+  if (!auth) return false;
+  try {
+    const session = await auth.fetchAuthSession();
+    const claim = session.tokens?.idToken?.payload?.['cognito:groups'];
+    return Array.isArray(claim) && claim.includes(ADMIN_GROUP);
+  } catch {
+    return false;
+  }
+}
+
 /** Cognito's messages are written for developers. These are for students. */
 function readable(e: unknown): string {
   const name = (e as { name?: string })?.name ?? '';
@@ -206,6 +227,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
                 ? 'Check your inbox for the code first.'
                 : 'That sign in needs another step we do not support yet.',
             );
+          }
+          // Haven is students only, and a college address is how that holds.
+          // The rule cannot be checked before the attempt, because the one
+          // kind of account that is exempt, an administrator's, is only known
+          // to be exempt once the pool has said so. So the attempt happens,
+          // the token is read, and anyone who is neither a student address nor
+          // an administrator is signed straight back out.
+          if (!isCollegeEmail(username) && !(await isAdmin())) {
+            await auth.signOut().catch(() => undefined);
+            throw new Error('Use your college address, the one ending in .ac.in or .edu.');
           }
           setPendingEmail(null);
           await loadProfile();
