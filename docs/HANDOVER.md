@@ -74,11 +74,37 @@ posting a trip were done from the local site, pointed at the same live API.
   were deleted afterwards
 - The board reading that trip back with its reading, first name and college only
 
-## Built and deployed, but never tried against the live API
+## The two-account flow, checked on 20 Dec
 
-Asking to join, accept and decline, the trip chat, the parent link, report and
-block, and cancelling a trip. They worked against the old local store. Test them
-with two accounts before filming.
+Run against the deployed API with the two real accounts, by invoking the API
+Lambda with each account's claims, which needs no passwords and no second
+browser. Every line is what the deployed code actually returned:
+
+| Step | Result |
+|---|---|
+| Non-member reads the chat | 403, "Only the people on this trip can read its chat." |
+| Asks to join | 204 |
+| Poster sees the request | 200 |
+| Asks a second time | 400, "You have already asked to join this trip." |
+| Poster accepts | 204 |
+| New member sends a message | 200 |
+| Poster reads the chat and sees it | 200 |
+| Asks to join another trip, poster declines | 204 |
+| Asks again after the decline | 403, "That request was already answered." |
+| Declined person reads that chat | 403 |
+| Poster makes a parent link, opened with no account | 200, route, times, first names and the reading. No chat, no meeting point, no ids |
+| Report, block, list blocks, unblock | 204 / 204 / 200 / 204 |
+
+Two things were fixed because of this run: the parent link was sending the
+alert's `PK`, `SK` and `tripId`, which hands a trip id to somebody who was
+given a link and nothing else.
+
+Still never tried: cancelling a trip, and signing up from scratch with a code
+emailed to a real mailbox.
+
+**The demo trip now has two members and one chat message** from this test. That
+is deliberate: it makes a better recording than an empty trip. The test report
+row was deleted.
 
 ## Not working or not built
 
@@ -104,17 +130,16 @@ separates a hired cab from a student's own car.
 
 ## Left to do, in order
 
-1. Test the untried features above with two accounts. This is the only item
-   that could still change what the README claims
-2. Remove or finish the trip screen's alert checkboxes, so the app does not
+1. Remove or finish the trip screen's alert checkboxes, so the app does not
    promise emails it does not send. The profile's own alerts checkbox now works
-3. Record the video. It has to show AWS being used
-4. Write the submission text, including the AI tools list from `README.md`
-5. Fill in the submission form. Its URL is still blank in `docs/RULES.md`, along
+2. Record the video. It has to show AWS being used
+3. Write the submission text, including the AI tools list from `README.md`
+4. Fill in the submission form. Its URL is still blank in `docs/RULES.md`, along
    with the unticked checks there
 
-Done on 20 Dec: the README now describes what exists, the assistant works and
-has a question box on the board, and the fog email reaches the people on a trip.
+Done on 20 Dec: the two-account flow is tested, the README now describes what
+exists, the assistant works and has a question box, and the fog email reaches
+the people on a trip.
 
 ## Test account
 

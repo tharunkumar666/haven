@@ -58,15 +58,14 @@ Checked end to end against the live AWS stack:
   of the board the asker can already see, so a women-only trip or someone who
   blocked them is not in the model's context to leak
 
-Deployed, and working against the local store, but not yet exercised against
-the live API:
-
-- Ask to join with a note; the poster accepts or declines. No payments, ever
-- A chat per trip, open only to the people on it
+- Ask to join with a note; the poster accepts or declines. No payments, ever.
+  A decline is final, and asking twice is refused
+- A chat per trip, closed to everyone who is not on it
 - Women-only trips, set by the poster. Haven verifies a college email, not
   gender, so it is their choice and their approval, not a check Haven can make
 - The meeting point, shown to members only
-- A read-only link to send a parent: route, time and first names, no chat
+- A read-only link to send a parent: route, time, first names and the reading.
+  No chat, no meeting point, and not even the trip id
 - Report and block, both ways
 - 112 and the women's helpline 1091 on every trip
 
