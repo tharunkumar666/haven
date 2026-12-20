@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 /**
@@ -6,12 +7,21 @@ import { defineConfig } from 'vitest/config';
  */
 export default defineConfig({
   test: {
-    include: ['{backend,web,shared}/src/**/*.test.ts'],
+    include: ['{backend,web,shared}/src/**/*.test.{ts,tsx}'],
     environment: 'node',
   },
   resolve: {
-    // The source uses NodeNext style `./x.js` specifiers, which are the
-    // compiled names. Vitest reads the TypeScript, so they are mapped back.
-    alias: [{ find: /^(\.{1,2}\/.*)\.js$/, replacement: '$1' }],
+    // The same two aliases the web build uses, so a component under test
+    // resolves its imports the way it does when it ships.
+    alias: [
+      {
+        find: '@saath-home/shared',
+        replacement: fileURLToPath(new URL('./shared/src/index.ts', import.meta.url)),
+      },
+      { find: /^@\//, replacement: fileURLToPath(new URL('./web/src/', import.meta.url)) },
+      // The source uses NodeNext style `./x.js` specifiers, which are the
+      // compiled names. Vitest reads the TypeScript, so they are mapped back.
+      { find: /^(\.{1,2}\/.*)\.js$/, replacement: '$1' },
+    ],
   },
 });

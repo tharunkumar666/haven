@@ -89,7 +89,7 @@ export function Profile() {
                   {me.college}. Home is {cityName(me.homeCity)}.
                 </p>
               </div>
-              <Avatar name={me.name} src={me.avatarUrl} size={56} />
+              <Avatar name={me.name} src={me.avatarUrl} size={56} decorative />
             </>
           ) : (
             <div>
@@ -209,7 +209,7 @@ export function Profile() {
                   {blocked.data.map((b) => (
                     <li key={b.userId}>
                       <span>
-                        <Avatar name={b.name} /> <b>{b.name}</b>, {b.college}
+                        <Avatar name={b.name} decorative /> <b>{b.name}</b>, {b.college}
                       </span>
                       <button
                         className="linkish"
