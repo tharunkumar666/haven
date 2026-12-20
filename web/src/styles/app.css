@@ -27,6 +27,41 @@ h2 { max-width: 22ch; }
 section { padding-top: var(--section-gap); }
 section.gap-s { padding-top: var(--section-gap-s); }
 section.gap-l { padding-top: var(--section-gap-l); }
+
+/* ---- the working screens ---- */
+/*
+ * A page under the route strip is a tool, not an article, and it is framed
+ * the same at both ends.
+ *
+ * The section gaps above are the rhythm between editorial blocks on the home
+ * page. Under a 24px header bar they read as a hole, and because they are
+ * padding-top only the page was lopsided: a large gap above the first card
+ * and none at all below the last, which left it sitting on the footer rule.
+ *
+ * One value, used top and bottom, so the frame is even however many cards
+ * there are. It scales with the viewport rather than stepping at a
+ * breakpoint, so a tablet is not handed either the phone's or the laptop's
+ * spacing: about 40px on a phone, 43 on a tablet, 56 on a laptop, 64 at the
+ * widest, where the container has stopped growing.
+ */
+.strip + section.gap-s,
+.strip + section.gap-l { padding-top: var(--page-gap); }
+
+/* Nothing sits on the footer rule. A band carries its own bottom padding
+   already, so it is left alone rather than given a second helping. */
+main > :last-child:not(.band) { padding-bottom: var(--page-gap); }
+
+/*
+ * Hold the footer at the bottom of a short page.
+ *
+ * With two chats on a tall screen the footer landed mid window with bare
+ * paper beneath it, measured at 294px below the footer on a 1100px window.
+ * Nothing was wrong with the footer; there was simply no shell telling it
+ * where the page ends.
+ */
+#root { display: flex; flex-direction: column; min-height: 100dvh; }
+#root > main { flex: 1 0 auto; }
+#root > .foot { flex-shrink: 0; }
 .band { padding-block: var(--section-gap-s); margin-top: var(--section-gap); }
 
 /* ---- the mark ---- */
