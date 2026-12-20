@@ -87,7 +87,7 @@ with two accounts before filming.
 | Who gets the fog email | Everyone on the trip who switched alerts on, at the address on their own profile, plus the alert address. Sent on a Poor or a Rough reading. **SES is in sandbox, so only verified addresses actually receive**; the rest are rejected and logged. Leaving sandbox is a request to AWS, about a day |
 | The stored address | Taken from the Cognito ID token when a profile is saved, so a profile saved before 20 Dec has none. Re-save the profile once, or no email can reach that person |
 | Email on a join request | Not written, although the trip screen shows alert checkboxes that do nothing |
-| Trip assistant (Bedrock) | The endpoint is deployed but has never been called, and no screen uses it. Nova in Sydney is unconfirmed |
+| Trip assistant (Bedrock) | Works. Nova Lite answers in Sydney on `apac.amazon.nova-lite-v1:0`, and `POST /assistant` was called against the live board on 20 Dec: it read the real trip and answered from it, with the daily quota counting down. **No screen uses it**, so it is reachable only by API |
 | Live chat | Messages save, but the other person sees them only after reloading. No WebSocket exists |
 | Turnstile | A widget exists in Cloudflare, not connected to the app |
 | Tests | None |
@@ -116,12 +116,20 @@ separates a hired cab from a student's own car.
 
 ## Test account
 
-`demo.student@iiitd.ac.in` is in the Cognito pool with a profile and one trip,
-Delhi to Lucknow on 21 Dec. Its password is not written here because this repo is
-public. Set a new one in CloudShell:
+The demo account is in the Cognito pool with a profile and one trip, Delhi to
+Lucknow on 21 Dec. On 20 Dec its email was changed from `demo.student@iiitd.ac.in`
+to the owner's own mailbox, so that SES, which is still in sandbox, can actually
+deliver the fog alert to it during the video. **Sign in with that address, not
+the old one.** The address itself is written nowhere in this repo: it lives only
+as a Cognito attribute and a field on the profile item.
+
+Its password is not written here because this repo is public. Set a new one in
+CloudShell. The pool wants at least 10 characters with an upper case letter, a
+lower case letter and a digit. The username is the account's `sub`, which does
+not change when the email does:
 
 ```sh
-aws cognito-idp admin-set-user-password --user-pool-id ap-southeast-2_HEmkA90sw --username demo.student@iiitd.ac.in --password '<new password>' --permanent
+aws cognito-idp admin-set-user-password --region ap-southeast-2 --user-pool-id ap-southeast-2_HEmkA90sw --username c90ef488-b091-7047-31b6-2cc81a07699e --password '<new password>' --permanent
 ```
 
 To make a second account, run `admin-create-user` first with
@@ -137,4 +145,10 @@ To make a second account, run `admin-create-user` first with
 - The `OPTIONS` route must stay unauthenticated, or every save fails in the
   browser while curl still works.
 - `sv/` is an old project's source. It must never be committed; delete it.
+- The college address rule is enforced at sign up only, by the `preSignUp`
+  Lambda. The sign in form deliberately does not repeat it: the account already
+  exists and was vetted when it was made, so a second check there gates nothing
+  and only locks out an address that has since changed. Do not add an allow list
+  of permitted addresses to the front end. The browser would have to be told
+  which addresses are on it, which publishes them.
 - Keep text off the map drawing. Check 375, 1440 and 1920 widths.
